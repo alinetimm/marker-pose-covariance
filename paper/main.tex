@@ -1,0 +1,418 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{url}
+\graphicspath{{figures/}{../figures/}}
+
+\input{numbers}
+\input{numbers_checks}
+
+\newcommand{\vect}[1]{\mathbf{#1}}
+
+\begin{document}
+
+\title{Does the Covariance of a Fiducial Marker Pose Match Its Error?\\
+A Bench Study for UAV Landing on a Moving Deck}
+
+\author{\IEEEauthorblockN{Aline Timm}
+\IEEEauthorblockA{PPGMC, Universidade Federal do Rio Grande (FURG)\\
+Rio Grande, Brazil}}
+
+\maketitle
+
+\begin{abstract}
+A UAV that lands on a moving deck needs the pose of the deck and a measure of how much that pose can be
+trusted. Fiducial marker pipelines give the first and can compute the second as a first-order covariance
+from their own Jacobian. This work asks whether that covariance matches the real error, using a chessboard printed on the same rigid
+sheet as an ArUco marker as an independent reference in every frame and the normalised estimation error
+squared (NEES) as the test, over five webcam recordings. With the corner noise measured between frames, the
+covariance is optimistic in every condition, with a median NEES of \EtwoMedianFixed{} against an expected
+\chiMedian{} in slow rocking motion. Much of this gap is present with the target standing still and is close
+to the residual of the marker against the reference in the calibration photos. Motion adds a second part, in
+which the rolling shutter of the camera is measurable but does not explain the inconsistency. A noise model
+with a static term and a term that grows with marker speed, fitted on one recording, lowers the median NEES
+to \EtwoMedianSpeed{} on the others without making the covariance consistent. Tracking points around the
+marker kept a usable pose for about half a second of occlusion.
+\end{abstract}
+
+\section{Introduction}
+We humans rarely act on a single glance at something that moves. When the scene shakes or blurs we look
+again, wait for it to settle and only then commit, because what we see comes with a sense of how much that
+view is worth. A pilot approaching a rolling deck works this way.
+
+An unmanned aerial vehicle (UAV) landing on an unmanned surface vehicle (USV) faces the same problem
+without that sense built in. Visual landing pipelines estimate the pose of the platform at every frame, often
+from a fiducial marker, and pass it on to an estimator or a controller~\cite{polvara2018drones,baca2019,
+falanga2017}. In the doctoral work this study belongs to, the decision layer follows Active Inference, where
+each observation enters the model weighted by its precision, that is, by the inverse of its expected
+variance~\cite{parr2022}. If that precision is wrong, then the agent either underweights good observations or
+acts with confidence on bad ones.
+
+A marker pipeline can supply this precision at almost no cost. The four corners of the marker define a
+least-squares pose problem, and the inverse of its information matrix, scaled by the corner noise, gives a
+first-order covariance. But does this covariance describe the real error? Answering the question requires
+the true pose of the marker in every frame, which usually means a simulator or a motion capture system.
+
+This work answers it on a bench. A chessboard and an ArUco marker were printed on the same rigid sheet, so
+the $\geoCorners$ board corners give a reference pose for the four-corner marker in every frame, without
+external equipment. The consistency of the marker covariance is measured with the NEES over recordings of
+still poses, slow rocking, strong tilts and occlusion by a hand. Three hypotheses guided the experiments.
+H1 states that, with the corner noise measured between frames, the covariance is consistent at moderate
+tilts. H2 states that consistency degrades above 60\,deg of tilt and near the frontal view, where the
+planar pose ambiguity appears. H3 states that, during an occlusion, tracking keeps a usable pose for a few
+frames, and a covariance that grows with time stays consistent.
+
+The plan changed as the data came in, and those changes are reported as results. The contributions are an
+evaluation of first-order marker covariance against an independent 6-DoF reference on real video; a
+separation of the error the covariance misses into a static part, which the calibration already measures,
+and a part that grows with speed, in which the rolling shutter of the camera is quantified, together with a
+corner noise model that covers both and uses only the marker; and a tracker on the texture around the marker
+that carries the pose and a growing covariance through short occlusions.
+
+\section{Related Work}
+Visual landing on a moving platform has been approached with learned and with model-based pipelines.
+Polvara et al.~\cite{polvara2018} learn a landing policy directly from low-resolution images with deep
+Q-networks in simulation, and the same group addressed the deck of a USV perturbed by
+waves~\cite{polvara2018drones}. Báča et al.~\cite{baca2019} land a hexacopter on a car moving at about
+15\,km/h with a monocular camera and model predictive control.
+Falanga et al.~\cite{falanga2017} land a quadrotor on a moving platform with onboard sensing only. The present
+study looks at one step these systems share, the pose of the platform from a single camera frame, and at how
+much that pose can be trusted.
+
+Square fiducial markers such as ArUco~\cite{garrido2014} and AprilTag~\cite{olson2011} encode an
+identifier inside a black border and give the pose from its four corners. Kalaitzakis et
+al.~\cite{kalaitzakis2021} compare four marker families experimentally.
+ Adámek et al.~\cite{adamek2023} measure pose estimates of planar markers in
+real and simulated scenes, fit analytical functions to their variance over the measurement range and use
+them to fuse several markers for 2D localisation. Vakhitov et al.~\cite{vakhitov2021} carry the uncertainty
+of image points and lines into the camera pose. Whether a covariance agrees with the error it describes is
+commonly tested with the NEES, which follows a chi-square distribution when both agree~\cite{barshalom2001}.
+This study applies that test per frame to the covariance a marker pipeline computes from its own Jacobian,
+against an independent reference.
+
+A square seen nearly head-on admits two poses with similar reprojection error~\cite{schweighofer2006}. The
+IPPE method~\cite{collins2014} returns both, which allows counting how often the chosen one is wrong.
+
+\section{Method}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.42\columnwidth]{fig1_setup}
+\caption{Target on its board: reference chessboard, marker with its axes and the 3$\sigma$ ellipse of the
+tip of its normal (100\,mm long, ellipse enlarged five times for visibility).}
+\label{fig:setup}
+\end{figure}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.72\textwidth]{fig2_pipeline}
+\caption{Pipeline. The chessboard path (dashed) only measures the error; the marker pose and its
+covariance never use it.}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Target, camera and calibration}
+The target is one A4 sheet on a rigid wooden board with a chessboard of $\geoCornersX\times\geoCornersY$
+inner corners ($\geoSquare$\,mm squares) and an ArUco marker (\geoDictionary, $\geoMarker$\,mm). The
+chessboard is the reference and the marker plays the deck. Poses map target points to the camera,
+$\vect{X}_c = \vect{R}\vect{X} + \vect{t}$.
+
+The camera is modelled as a pinhole with two radial distortion terms and calibrated from photos of the
+chessboard~\cite{zhang2000}. A printed sheet glued to wood is not flat, and treating it as flat biases the
+intrinsics. The 3D position of every board corner is therefore estimated together with the intrinsics, and
+each marker corner is then placed in the target frame by intersecting the rays from all photos. A capture
+tool kept only photos with the whole board visible, sharp and still.
+Five-fold cross-validation gives the stability of the intrinsics and the error on photos left out of the
+fit.
+
+\subsection{Reference and marker poses}
+The reference pose $(\vect{R}_b,\vect{t}_b)$ comes from PnP on the $\geoCorners$ board corners with their
+measured 3D positions. A solution behind the camera, which the solver sometimes returns for a planar
+target, is mirrored to the front and refined.
+
+The ArUco detector gives the four marker corners. Each one is refined as the intersection of straight lines
+fitted to the black-to-white transitions of the two marker edges that meet there, because the standard
+sub-pixel refinement targets X-shaped corners and the outer corner of a marker is L-shaped.
+IPPE~\cite{collins2014} then gives both marker poses from the measured corner positions, and the one with
+the lower reprojection error is kept. The pose the marker should have follows from the reference and the
+fixed placement $(\vect{R}_{bm},\vect{t}_{bm})$ of the marker on the target,
+\begin{equation}
+\vect{R}_e = \vect{R}_b\vect{R}_{bm}, \qquad \vect{t}_e = \vect{R}_b\vect{t}_{bm} + \vect{t}_b .
+\end{equation}
+The error vector $\vect{e} = [\delta\boldsymbol{\theta}^\top, \delta\vect{t}^\top]^\top$ is defined by
+\begin{equation}
+\vect{R}_m = \exp([\delta\boldsymbol{\theta}]_\times)\,\vect{R}_e, \qquad \vect{t}_m = \vect{t}_e + \delta\vect{t},
+\end{equation}
+and the rotation error is the geodesic angle $\|\delta\boldsymbol{\theta}\|$.
+
+\subsection{Covariance and consistency}
+With $\vect{J}$ the Jacobian of the projected marker corners with respect to the same left perturbation
+$[\delta\boldsymbol{\theta}, \delta\vect{t}]$, taken by central differences, and $\sigma$ the corner noise
+in pixels,
+\begin{equation}
+\boldsymbol{\Sigma}_m = \sigma^2 (\vect{J}^\top\vect{J})^{-1}.
+\end{equation}
+The board pose has its own covariance $\boldsymbol{\Sigma}_b$ from its $\geoCorners$ corners, carried to the
+expected marker pose by
+\begin{equation}
+\boldsymbol{\Sigma}_e = \vect{A}\boldsymbol{\Sigma}_b\vect{A}^\top, \quad
+\vect{A} = \begin{bmatrix} \vect{I} & \vect{0} \\ -[\vect{R}_b\vect{t}_{bm}]_\times & \vect{I} \end{bmatrix}.
+\end{equation}
+The NEES of a frame is $\epsilon = \vect{e}^\top(\boldsymbol{\Sigma}_m + \boldsymbol{\Sigma}_e)^{-1}\vect{e}$.
+If the covariance is right, $\epsilon$ follows $\chi^2_6$, with mean 6 (the ANEES over frames), median
+$\chiMedian$ and 95\% of the frames between $\chiLow$ and $\chiHigh$~\cite{barshalom2001}.
+
+Four noise models are compared. (a) Fixed $\sigma$ is the corner noise between consecutive frames, measured
+on the residual of the marker corners against their prediction from the board in the same frame, which
+cancels the motion of the target. (b) Residual $\sigma$ comes from the frame itself,
+$\hat\sigma^2 = \mathrm{RSS}/(8-6)$. (c) Effective $\sigma$ is model (a) scaled so that the median NEES of
+recording E1 equals the $\chi^2_6$ median. (d) Speed $\sigma$ follows
+\begin{equation}
+\sigma^2(v) = \sigma_0^2 + (c\,v)^2,
+\end{equation}
+where $v$ is the mean motion of the marker corners since the previous frame, in pixels per frame. Model (d)
+needs neither the board nor future frames, so a landing UAV could use it. Models (c) and (d) are fitted on E1
+alone, and every other recording is an independent test.
+
+\subsection{Rolling shutter}
+The webcam reads its rows one after the other, so a corner at row $y$ is imaged $\tau y$ after the first row,
+where $\tau$ is the time to read one row. For each recording, $\tau$ is estimated as the value that, once the
+motion of each board corner during $\tau y$ is undone, leaves the smallest reprojection residual of the
+board; a synthetic test with known $\tau$ checked the estimator. The residual of the marker corners against
+their prediction from the board is then regressed on the image velocity of the marker, and the slope gives
+the delay between marker and board.
+
+\subsection{Pose during occlusion}
+When the marker is not detected, three estimators start from the last frame whose detection is clean and
+unambiguous. The first holds the last pose, the second tracks the four marker corners with
+Lucas-Kanade~\cite{lucas1981}, and the third tracks points on the target around the marker, whose
+homography from the start frame carries the four corners along. The region of these ring points excludes the marker and the chessboard, so
+the reference never enters the estimate. The tracker declares the target lost when too few points remain or
+the corners jump faster than the marker moved before the loss. After $k$ frames without detection the covariance grows as
+\begin{equation}
+\boldsymbol{\Sigma}_k = \boldsymbol{\Sigma} + k\,\vect{Q},
+\end{equation}
+with a diagonal $\vect{Q}$ fitted, per estimator, on half of the synthetic occlusions of E2 from the median
+squared error in bins of $k$.
+
+\section{Experimental Setup}
+The camera is a Logitech C270 webcam with fixed focus, recording at $\camWidth\times\camHeight$ pixels and
+30 frames per second with exposure, gain and white balance locked. Calibration used $\calibPhotos$ photos,
+of which $\calibFrames$ with distinct poses entered the fit. Fig.~\ref{fig:setup} shows the target and
+Fig.~\ref{fig:pipeline} the pipeline.
+
+The recordings follow a protocol written before any data were taken, and two of its conditions changed on
+contact with the bench. E1 was planned as a still target in front of a fixed camera, but a hand-held target
+drifted by more than three pixels within seconds, so the target stood on a chair and the camera moved
+between still poses. A second still recording, mostly frontal at $\EfarDistance$\,m, appears as Far. In E2
+the target rocks slowly by hand, as a deck would roll, E3 adds strong tilts and passes through the frontal
+view, and in E5 a hand covers the marker $\occReal$ times. E1 and Far keep the JPEG of each camera frame. E2,
+E3 and E5 were hand-held and compressed by the recording application with the VP8 codec. A glare condition,
+with a plastic film over the target, was dropped because the film prevented the detection of the reference.
+For the occlusion study a grey patch was painted over the marker in E2 and E3 for windows of 15, 30 and 60
+frames, $\occWindows$ windows in all, leaving the board visible. Table~\ref{tab:results} gives the number of
+frames of each recording.
+
+\section{Results}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig3_error_time}
+\caption{Marker error in E2 for one rotation and one translation component, with the $\pm2\sigma$ bands of
+the fixed and speed noise models. The vertical axes are cut at 1.15 times the 99.5th percentile of the
+error, which clips the first second.}
+\label{fig:time}
+\end{figure}
+
+\subsection{Calibration}
+The fit reached an RMS reprojection error of $\calibRMS$\,px, and $\calibHeldLow$ to $\calibHeldHigh$\,px
+on photos left out of it. Across the five folds the focal length varied by $\calibSdFocal$\,px (standard
+deviation) and the principal point by $\calibSdCentre$\,px. The sheet departs from a plane by up to
+$\calibBend$\,mm. Predicting the marker corners from the board pose gives $\calibMarkerNominal$\,px of error
+with the printed marker position and $\calibMarkerMeasured$\,px with the measured one, whose corners sit
+$\calibShiftLow$ to $\calibShiftHigh$\,mm from the printed design. Without measuring the shape of the
+target, the reference would carry an error larger than the one it is meant to detect.
+
+\subsection{Error and consistency}
+The marker pose is accurate, with a median error of $\EtwoRot$\,deg and $\EtwoTrans$\,mm in E2
+(Table~\ref{tab:results}). Its covariance is not. With fixed noise ($\sigma = \sigmaMarkerMjpg$\,px for E1
+and $\sigmaMarkerVpeight$\,px for the VP8 recordings), the median NEES is $\EtwoMedianFixed$ in E2 and
+$\EthreeMedianFixed$ in E3 against an expected $\chiMedian$, and at most $\EthreeInsideFixed$\% of the
+frames fall inside the 95\% interval. Residual noise, model (b), lowers the median to $\EtwoMedianResidual$
+and $\EthreeMedianResidual$ without reaching consistency (Table~\ref{tab:results}). The error stays outside the
+$\pm2\sigma$ band of fixed noise for most of the recording (Fig.~\ref{fig:time}).
+
+Much of the gap is there before the target moves. Below 0.3\,px per frame the median NEES of fixed noise is
+already $\EoneSpeedAFixed$ in E1, $\EtwoSpeedAFixed$ in E2 and $\EthreeSpeedAFixed$ in E3. The effective
+model, a constant $\sigma = \sigmaEffective$\,px or $\sigmaFactor$ times the noise between frames, brings
+the slowest frames of E1 to $\EoneSpeedAEffective$. That $\sigma$ is close to the residual of the calibration,
+where the marker corners predicted from the board fall $\calibMarkerMeasured$\,px (RMS distance) from the
+detected ones on photos left out of the fit, or $\calibMarkerMeasured/\sqrt{2}$\,px per coordinate.
+
+Motion adds a second part (Fig.~\ref{fig:speed}). Above 10\,px per frame the median NEES of E3 is
+$\EthreeSpeedEFixed$ with fixed noise and $\EthreeSpeedEEffective$ with effective noise, and the speed
+model, with $\sigma_0 = \speedBase$\,px and $c = \speedGain$ fitted on E1, brings it to
+$\EthreeSpeedESpeed$. Over whole recordings the speed model lowers the median NEES to $\EtwoMedianSpeed$ in
+E2 and $\EthreeMedianSpeed$ in E3, a little below the effective model ($\EtwoMedianEffective$ and
+$\EthreeMedianEffective$), with $\EtwoInsideSpeed$\% and $\EthreeInsideSpeed$\% of the frames inside the
+interval. Its ANEES, $\EtwoAneesSpeed$ and $\EthreeAneesSpeed$, stays above 6. In E2 the excess is spread over
+many frames, and the top 5\% carry only $\chkTailTopShareEtwo$\% of the NEES sum. The ANEES of $\EfiveAneesSpeed$ in E5 comes from
+$\chkTailTopFramesEfive$ frames, $\chkNearLossTop$ of them within $\chkNearLossWindow$ frames of a lost
+detection, a vicinity that holds $\chkNearLossAll$\% of all frames.
+
+\subsection{Rolling shutter}
+The row time comes out between $\chkTauEtwo$ and $\chkTauEthree$\,\textmu s in E1, Far, E2 and E3 and at
+$\chkTauEfive$\,\textmu s in E5, against an upper bound of $\chkLineBound$\,\textmu s for a frame period of
+$\chkFramePeriod$\,ms spread over 960 rows. Above 10\,px per frame the board residual rises from
+$\chkBlurEtwoA$\,px at rest to between $\chkBlurEtwoE$ and $\chkBlurEfarE$\,px, and undoing the rolling
+shutter brings it back to between $\chkBlurUndoneEtwoE$ and $\chkBlurUndoneEthreeE$\,px. In E2, where the marker is
+imaged $\chkRowGapEtwo$ rows below the board, the marker residual grows with the image velocity as if the
+marker were seen $\chkLagXEtwo$ to $\chkLagYEtwo$\,ms after the board, less than the row gap alone
+predicts. The sign reverses in E1 and Far, where the target was upside down and the marker above the board.
+Subtracting a correction linear in the velocity, fitted on E1, raises the median NEES of the speed model
+from $\chkDiscBeforeEtwo$ to $\chkDiscVelEtwo$ in E2 and from $\chkDiscBeforeEthree$ to $\chkDiscVelEthree$
+in E3. In E1 and E2 the image velocity explains no more than $R^2 = \chkErrRsqTransXEtwo$ of any error
+component.
+
+\subsection{Tilt and ambiguity}
+Strong tilts did not degrade the marker. The rotation error falls with tilt (Fig.~\ref{fig:tilt}a), and in
+E3 its median goes from $\EthreeTiltARot$\,deg below 15\,deg of tilt to $\EthreeTiltERot$\,deg above
+60\,deg, over $\EthreeTiltEFrames$ frames. The median NEES of the speed model does not grow above 60\,deg
+either (Fig.~\ref{fig:tilt}b), and in E2 and E3 it is highest at intermediate tilts. The frontal view
+behaves differently. The other IPPE solution is closer to the reference in $\EoneTiltAWrong$\% of the E1
+frames below 15\,deg, and in $\EfarTiltAWrong$\% of the Far frames below 15\,deg. Far, a still recording with a
+median marker speed of $\chkFarSpeed$\,px per frame, is also where the speed model fails the most, with a
+median NEES of $\EfarMedianSpeed$. Among its $\chkFarHigh$ frames above the interval, the other IPPE
+solution is closer to the reference in $\chkFarHighWrong$\%, against $\chkFarWrong$\% over the whole
+recording.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig5_tilt}
+\caption{Effect of the tilt of the target, in bins of 15\,deg with at least 30 frames. (a) Median rotation
+error. (b) Median NEES with the speed model; dashed, the $\chi^2_6$ median. (c) Frames where the other IPPE
+solution was closer to the reference.}
+\label{fig:tilt}
+\end{figure*}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig7_speed}
+\caption{Median NEES against the speed of the marker in the independent recordings E2, E3 and E5.}
+\label{fig:speed}
+\end{figure}
+
+\subsection{Occlusion}
+Holding the last pose gives a median error of $\occHoldEtwoRot$\,deg and $\occHoldEtwoTrans$\,mm over the E2
+test windows. Ring tracking gives $\occRingEtwoRot$\,deg and $\occRingEtwoTrans$\,mm and loses the target in
+$\occRingEtwoLost$\% of the frames. Tracking the four corners, the method of the original plan, loses
+$\occCornersEtwoLost$\% of the frames, since a full cover leaves nothing to track (Fig.~\ref{fig:occlusion}).
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{fig6_occlusion}
+\caption{Synthetic occlusions of E2 (test windows) and E3, against the frames since the marker was lost.
+Medians over the tracks still alive. The 95th percentile drops after 30 frames because the tracks with large
+errors were already lost, not because the tracking improves.}
+\label{fig:occlusion}
+\end{figure*}
+
+With ring tracking the error grows slowly with $k$, from a median of $\occRingEtwoKARot$\,deg and
+$\occRingEtwoKATrans$\,mm in the first five frames to $\occRingEtwoKBRot$\,deg and $\occRingEtwoKBTrans$\,mm
+from 6 to 15 frames. The median NEES with $\boldsymbol{\Sigma}_k$ stays below the $\chi^2_6$ median
+($\occRingEtwoKANees$ and $\occRingEtwoKBNees$), but the share of frames inside the interval falls from
+$\occRingEtwoKAInside$\% to $\occRingEtwoKBInside$\%. Beyond 30 frames, $\occRingEtwoKDLost$\% of the tracks
+are lost. On the real occlusions of E5 the median error is $\occRingEfiveRot$\,deg and
+$\occRingEfiveTrans$\,mm.
+
+\begin{table*}[t]
+\caption{Marker error and consistency per recording. The $\chi^2_6$ median is \chiMedian, the ANEES should
+be 6 and 95\% of the frames should fall inside the interval. E1 is the fit set of models (c) and (d).}
+\label{tab:results}
+\centering
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+ & & & \multicolumn{2}{c}{Median error} & \multicolumn{4}{c}{Median NEES} & \multicolumn{2}{c}{Speed $\sigma$} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-9}\cmidrule(lr){10-11}
+Recording & Frames & Detected (\%) & deg & mm & Fixed & Residual & Effective & Speed & ANEES & In 95\% \\
+\midrule
+E1 (fit) & $\EoneFrames$ & $\EoneBoth$ & $\EoneRot$ & $\EoneTrans$ & $\EoneMedianFixed$ & $\EoneMedianResidual$ & $\EoneMedianEffective$ & $\EoneMedianSpeed$ & $\EoneAneesSpeed$ & $\EoneInsideSpeed$ \\
+Far & $\EfarFrames$ & $\EfarBoth$ & $\EfarRot$ & $\EfarTrans$ & $\EfarMedianFixed$ & $\EfarMedianResidual$ & $\EfarMedianEffective$ & $\EfarMedianSpeed$ & $\EfarAneesSpeed$ & $\EfarInsideSpeed$ \\
+E2 & $\EtwoFrames$ & $\EtwoBoth$ & $\EtwoRot$ & $\EtwoTrans$ & $\EtwoMedianFixed$ & $\EtwoMedianResidual$ & $\EtwoMedianEffective$ & $\EtwoMedianSpeed$ & $\EtwoAneesSpeed$ & $\EtwoInsideSpeed$ \\
+E3 & $\EthreeFrames$ & $\EthreeBoth$ & $\EthreeRot$ & $\EthreeTrans$ & $\EthreeMedianFixed$ & $\EthreeMedianResidual$ & $\EthreeMedianEffective$ & $\EthreeMedianSpeed$ & $\EthreeAneesSpeed$ & $\EthreeInsideSpeed$ \\
+E5 & $\EfiveFrames$ & $\EfiveBoth$ & $\EfiveRot$ & $\EfiveTrans$ & $\EfiveMedianFixed$ & $\EfiveMedianResidual$ & $\EfiveMedianEffective$ & $\EfiveMedianSpeed$ & $\EfiveAneesSpeed$ & $\EfiveInsideSpeed$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Discussion}
+H1 does not hold, and not for the reason the plan expected. The covariance built from the noise between
+frames is optimistic in every recording, by a factor of about $\sigmaFactor$ in standard deviation, and a
+large share of that factor is there before anything moves. The noise between frames only sees what changes
+from one frame to the next. Whatever stays fixed for a given pose, a small error in the camera model, a bias
+in the refinement of the corners, an offset between where the marker is assumed to be and where it is, never
+shows up in it. The calibration had already measured this floor, since the marker corners predicted from the
+board missed the detected ones by about the same amount on photos left out of the fit. The bench cannot tell
+how much of it belongs to the marker and how much to the reference, and a landing would keep the first and
+lose the second.
+
+Where does the rest come from? The rolling shutter was the main suspect, because board and marker sit at
+different rows and are read at different instants. The test confirmed the mechanism. The webcam spends
+nearly its whole frame period reading rows, most of the rise of the board residual with speed is shear
+rather than blur, and the marker appears late or early relative to the board depending on which of the two
+is lower in the image. Part of what the bench calls marker error under motion is therefore a timing offset
+between marker and reference. But it is a small part. Removing it as a linear correction made the NEES worse on the recordings it was not
+fitted on, and the image velocity explains little of the variance of the error. The inconsistency does not
+come mainly from the rolling shutter, and a correction would have to act on the image, with a pose model
+that accounts for the row timing of both marker and board~\cite{aitaider2006}.
+
+The speed model works mostly through its static term. Its base $\sigma_0$ is close to the effective
+$\sigma$, and over whole recordings the model gains little on a constant inflation. The speed term matters in the
+fast frames, where it takes the median NEES of E2 above 10\,px per frame from $\EtwoSpeedEEffective$ to
+$\EtwoSpeedESpeed$. About a quarter of the frames still fall outside the interval, so the model fixes the median
+without describing the spread.
+
+H2 holds only in part. The planar ambiguity appeared near the frontal view and was more frequent at
+$\EfarDistance$\,m, where the marker covers fewer pixels, and in that still recording it accounts for much of
+the inconsistency. Strong tilts, against the hypothesis, made the marker more accurate, and the rotation
+error kept falling up to the largest tilts recorded. The likely reason is that a tilted square shows strong
+perspective, which removes the ambiguity and constrains the rotation better than a square seen head-on.
+
+H3 needed a change of method before it could be tested. Tracking the four corners assumed a partial
+occlusion, and a hand covers the whole marker. Points on the target around it kept the pose usable for about
+half a second, below one degree and two millimetres in the median. The covariance grown with $k$ follows the
+median error by design, since $\vect{Q}$ was fitted to it, but not its spread. For longer occlusions the
+tracker is lost more often than not. Holding the last pose is no alternative, with a median error of
+$\occHoldEtwoKBRot$\,deg already between 6 and 15 frames.
+
+The bench reproduces the geometry of a landing and not its environment. The motion was made by hand,
+there was no water, wind or glare, and a single camera was used. For the decision layer of the thesis the consequence
+is direct. The precision of a marker observation should start from the residual that the calibration
+measures on photos it did not fit, several times larger than the noise between frames, and fall with the
+speed of the marker and the time since its last detection. A constant precision taken from the noise of a
+still image would make the agent trust the deck the most exactly when it moves the most.
+
+\section{Conclusion}
+This work asked whether the covariance that a fiducial marker pipeline computes for its pose matches the
+real error. On a bench with an independent reference printed on the same sheet, it does not. The covariance
+from the corner noise between frames is optimistic by a factor of about $\sigmaFactor$ in standard
+deviation. A large share of the gap is static and of the size the calibration had already measured, and the
+rest grows with speed, with a rolling shutter that is measurable but does not account for it. A noise model
+with a static and a speed term reduces the inconsistency by an order of magnitude without removing it. The next
+steps are to separate the static error of the marker from that of the reference, to estimate the pose with
+the row timing of the camera, and to repeat the protocol in simulation and on field recordings from a USV.
+One question stays open beyond this bench. If a robot can learn from its own errors how much to trust each of
+its observations, can it also learn how much to trust those of a partner?
+
+\section*{Acknowledgment}
+% Confirme o texto com a política da disciplina sobre uso de LLM. Acrescente financiamento, se houver.
+A large language model assistant (Claude, Anthropic) was used to write and test parts of the analysis code
+and to draft parts of the text. The author recorded the data and reviewed the code, the figures and every
+statement of the paper.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+
+
+
+
+
+
+\end{document}
