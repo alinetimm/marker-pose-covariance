@@ -1,0 +1,14 @@
+# Dados e vídeos brutos
+data/
+
+# Ambiente Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Gravações da demo
+video/*.mp4
+
+# Pacote gerado para o Overleaf
+paper/overleaf.zip
