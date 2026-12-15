@@ -10,9 +10,9 @@ figura foi alterado.
 
 1. **Os dados estão completos** em `data/raw` (fora do git): 298 fotos de `E0_stills`, E1 a E5 e os `.csv`.
    As contagens de quadros de E1, Far, E2, E3 e E5 são as da Tabela I.
-2. **O `.tex` e o `.bib` do PDF** estão em `revision/original/`. O `.tex` usa 109 macros que
-   `paper/numbers.tex` e `paper/numbers_checks.tex` não definem. Faltam esses dois arquivos na versão do
-   Overleaf. Sem eles, o gabarito é o que aparece impresso no PDF.
+2. **O `.tex`, o `.bib`, o `numbers.tex` e o `numbers_checks.tex` do PDF** estão em `revision/original/`.
+   Juntos, definem todas as macros do artigo. São a fonte da coluna `old` de `numbers_old_new.csv` e o
+   gabarito das análises a reescrever. Os scripts que os geraram não estão nesta máquina.
 3. **O código que gerou o PDF não está no repositório.** Faltam as análises por trás dessas macros:
    pseudo-marcador (`\ppScatter`), reposição do marcador (`\plShiftMm`), cantos correlacionados
    (`\ecEtwo`), máxima verossimilhança (`\mlBase`), bootstrap em blocos (`\btSpeedEtwoLow`), 6F(6,2)
