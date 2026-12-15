@@ -16,6 +16,9 @@ final tilt of each photo.
 
 Run: .venv/bin/python scripts/capture_stills.py
 Then: .venv/bin/python calib/calibrate.py --fotos data/raw/E0_stills
+
+For the target with 5 markers, add --alvo deck5 to both commands; the photos go to
+data/raw/D_stills.
 """
 import argparse
 import re
@@ -75,6 +78,11 @@ def nominal_camera(focal_px, size=(WIDTH, HEIGHT)):
     return np.array([[focal_px, 0, size[0] / 2], [0, focal_px, size[1] / 2], [0, 0, 1]])
 
 
+def detect_board(gray, geo):
+    """Corners of the chessboard, or of the target whose geometry brings its own detector."""
+    return geo.get("detector", cantos_tabuleiro)(gray, geo)
+
+
 def estimate_pose(corners, objp, K):
     """Tilt (deg), board normal and distance (mm) from a nominal K."""
     ok, rvec, tvec = cv2.solvePnP(objp, corners, K, None)
@@ -99,7 +107,7 @@ def light_hint(gray, corners):
 
 def evaluate(gray, geo, K, limits, previous=None, dt_s=None):
     """Check one frame. `previous` holds the corners of the frame before it."""
-    check = Check(corners=cantos_tabuleiro(gray, geo))
+    check = Check(corners=detect_board(gray, geo))
     if check.corners is None:
         check.problems.append("tabuleiro incompleto")
         return check
@@ -133,7 +141,7 @@ class Session:
         for path in sorted(self.folder.glob("still_*.png")):
             self.next_index = max(self.next_index, int(re.search(r"\d+", path.stem)[0]) + 1)
             gray = cv2.imread(str(path), cv2.IMREAD_GRAYSCALE)
-            corners = None if gray is None else cantos_tabuleiro(gray, geo)
+            corners = None if gray is None else detect_board(gray, geo)
             if corners is None:
                 print(f"Aviso: tabuleiro não detectado em {path.name}; ela não entra na contagem.")
                 continue
@@ -313,6 +321,12 @@ def lock_controls(device, exposure, gain, white_balance):
     print(f"Travado: exposição {exposure}, ganho {gain}, balanço de branco {white_balance} K.")
 
 
+def read_controls(device):
+    """Every control the camera reports, read back from it: {name: value}."""
+    return {m[1]: int(m[2]) for m in re.finditer(r"^\s*(\w+) 0x[0-9a-f]+ \(\w+\)\s*:.*?\bvalue=(-?\d+)",
+                                                 v4l2(device, "--list-ctrls"), re.M)}
+
+
 def find_camera():
     """The /dev/videoN number changes when the camera is plugged back in; the by-id link does not."""
     links = sorted(Path("/dev/v4l/by-id").glob("*-video-index0"))
@@ -381,7 +395,8 @@ def run(cap, session, geo, K, limits):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--device", help="video device (default: first camera found)")
-    ap.add_argument("--out", type=Path, default=ROOT / "data/raw/E0_stills")
+    ap.add_argument("--alvo", choices=["tabuleiro", "deck5"], default="tabuleiro", help="which printed target")
+    ap.add_argument("--out", type=Path, help="default: data/raw/E0_stills, or data/raw/D_stills for the deck")
     ap.add_argument("--exposure", type=int, default=150, help="exposure_time_absolute, in units of 100 us")
     ap.add_argument("--gain", type=int, default=8)
     ap.add_argument("--white-balance", type=int, default=4000, help="colour temperature (K)")
@@ -392,8 +407,13 @@ def main(argv=None):
                     help="max mean corner speed against the previous frame (px/frame)")
     a = ap.parse_args(argv)
 
-    geo = carregar_geometria()
     K = nominal_camera(a.focal_px)
+    if a.alvo == "deck5":
+        from src.deck.guidance import DeckGuide
+        geo = DeckGuide(K).geo()
+    else:
+        geo = carregar_geometria()
+    a.out = a.out or ROOT / ("data/raw/D_stills" if a.alvo == "deck5" else "data/raw/E0_stills")
     session = Session(a.out, geo, K)
     print(f"{len(session.photos)} fotos já em {a.out}.")
     a.device = a.device or find_camera()

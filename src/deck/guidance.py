@@ -1,0 +1,72 @@
+"""Live guidance with the deck target, for the capture scripts written for the chessboard.
+
+Those scripts follow a fixed grid of board corners. Here the grid is virtual: it is the
+projection of 4 x 3 points of the target through the pose of all corners detected in the
+frame, so it exists even when part of the ChArUco does not decode. Guidance only.
+"""
+from types import SimpleNamespace
+
+import cv2
+import numpy as np
+
+from src.deck.detect import MarkerDetector
+from src.deck.target import default_target
+from src.pose import solve_in_front
+
+GRID = (4, 3)
+MIN_REFERENCE = 12         # of 28 valid corners, to call the reference visible
+PHOTO_MIN_MARKERS = 5
+GLARE_LEVEL = 250
+
+
+class DeckGuide:
+    def __init__(self, K, target=None):
+        self.target = target or default_target()
+        self.K = np.asarray(K, float)
+        self.markers = MarkerDetector(self.target)
+        self.charuco = cv2.aruco.CharucoDetector(self.target.board)
+        self.index = {int(i): k for k, i in enumerate(self.target.ref_ids)}
+        xs, ys = np.meshgrid(np.linspace(-150, 150, GRID[0]), np.linspace(-105, 105, GRID[1]))
+        self.grid = np.stack([xs.ravel(), ys.ravel(), np.zeros(xs.size)], 1).astype(np.float32)
+
+    def look(self, gray):
+        """Detections of one frame and the virtual grid, or corners=None without a pose."""
+        markers = self.markers(gray)
+        cc, ci, _, _ = self.charuco.detectBoard(gray)
+        ref = {} if ci is None else {int(i): c.ravel() for c, i in zip(cc.reshape(-1, 2), ci.ravel())
+                                     if int(i) in self.index}
+        points = [self.target.markers[i] for i in markers] + [self.target.ref_points[self.index[i]][None] for i in ref]
+        image = [c for c, _ in markers.values()] + [c[None] for c in ref.values()]
+        out = SimpleNamespace(markers=markers, reference=len(ref), corners=None, outlines={})
+        if sum(map(len, points)) >= 4:
+            ok, rvec, tvec = solve_in_front(np.vstack(points), np.vstack(image), self.K, None)
+            if ok:
+                out.corners = cv2.projectPoints(self.grid, rvec, tvec, self.K, None)[0].astype(np.float32)
+                out.outlines = {i: cv2.projectPoints(c, rvec, tvec, self.K, None)[0].reshape(4, 2)
+                                for i, c in self.target.markers.items()}
+        return out
+
+    def photo_corners(self, gray, geo=None):
+        """Grid of a frame good enough for calibration: the 5 markers and most of the reference."""
+        seen = self.look(gray)
+        if len(seen.markers) < PHOTO_MIN_MARKERS or seen.reference < MIN_REFERENCE:
+            return None
+        return seen.corners
+
+    def geo(self):
+        """What capture_stills.py and record_video.py need to know about the target."""
+        return {"padrao": GRID, "objp_tabuleiro": self.grid, "detector": self.photo_corners}
+
+
+def glare_by_marker(gray, outlines):
+    """{id: saturated share of the marker}. The outline comes from the pose, because strong
+    glare also keeps the marker from being detected."""
+    out = {}
+    for i, corners in outlines.items():
+        x0, y0 = np.maximum(np.floor(corners.min(0)).astype(int), 0)
+        x1, y1 = np.maximum(np.ceil(corners.max(0)).astype(int) + 1, 0)
+        crop = gray[y0:y1, x0:x1]
+        if crop.size:
+            mask = cv2.fillConvexPoly(np.zeros(crop.shape, np.uint8), (corners - [x0, y0]).astype(np.int32), 1) > 0
+            out[i] = float((crop[mask] >= GLARE_LEVEL).mean()) if mask.any() else 0.0
+    return out
