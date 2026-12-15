@@ -6,42 +6,40 @@ mesmo pipeline central e os mesmos `results/*.json`. O `marker-pose-covariance` 
 `scripts/08_checks.py`, `src/checks.py` e `paper/numbers_checks.tex`. Nenhum script, resultado ou
 figura foi alterado.
 
-## 0. Achados que bloqueiam a Fase 1 (atualizado em 15 dez.)
+## 0. Estado da base (atualizado em 15 dez., depois da chegada dos dados)
 
-1. **Os dados estão incompletos.** O download do Drive (`data-20261214T191812Z-1-003.zip`) é a parte
-   3 de um arquivo dividido. Situação por gravação:
-
-   | Gravação | Vídeo | Parquets | O que dá para fazer hoje |
-   |---|---|---|---|
-   | E1 (ajuste) | **falta** (`E1_take05.mjpg`, `.csv`) | **faltam** | nada por quadro; só os agregados de `results/` |
-   | Far | sim (`E1_take04.mjpg`, `.csv`) | faltam | reprocessar tudo |
-   | E2 | **falta** (`E2.webm`) | `frames/E2` (com cantos) | tudo que sai dos cantos; não a oclusão nem o reajuste de retas |
-   | E3 | **falta** (`E3.webm`) | `nees/E3` (sem cantos) | só estatística sobre o NEES já calculado |
-   | E5 | sim (`E5.webm`) | `nees/E5` | reprocessar tudo |
-   | E1_webm (só σ do VP8) | **falta** | **faltam** | nada |
-   | E0_stills | 101 de 297 fotos candidatas | não se aplica | não dá para refazer as 5 dobras |
-
-   E1 ajusta os modelos (c) e (d) e os baselines A e B. Sem ela, a Fase 1 não fecha.
-2. **O `.tex` e o `.bib` do PDF chegaram** em 14 dez. e estão em `revision/original/`. O `.tex` usa 109
-   macros que `paper/numbers.tex` e `paper/numbers_checks.tex` não definem, portanto não compila com o
-   que está no repositório. Faltam o `numbers.tex` e o `numbers_checks.tex` do mesmo projeto do Overleaf.
+1. **Os dados estão completos** em `data/raw` (fora do git): 298 fotos de `E0_stills`, E1 a E5 e os `.csv`.
+   As contagens de quadros de E1, Far, E2, E3 e E5 são as da Tabela I.
+2. **O `.tex` e o `.bib` do PDF** estão em `revision/original/`. O `.tex` usa 109 macros que
+   `paper/numbers.tex` e `paper/numbers_checks.tex` não definem. Faltam esses dois arquivos na versão do
+   Overleaf. Sem eles, o gabarito é o que aparece impresso no PDF.
 3. **O código que gerou o PDF não está no repositório.** Faltam as análises por trás dessas macros:
    pseudo-marcador (`\ppScatter`), reposição do marcador (`\plShiftMm`), cantos correlacionados
    (`\ecEtwo`), máxima verossimilhança (`\mlBase`), bootstrap em blocos (`\btSpeedEtwoLow`), 6F(6,2)
    (`\rfMedian`) e opções de refinamento de cantos (`\crEdgesLow`). `08_checks.py` cobre parte do
    rolling shutter e da ambiguidade, com macros `\chk...` de outros nomes.
-4. **A diferença entre os números do repositório e do PDF está explicada.** O texto descreve um
-   refinamento Levenberg-Marquardt depois do IPPE, e `src/pose.py` não o faz. Teste feito sobre os
-   cantos gravados de E2, com os σ e o modelo de velocidade de `results/`:
+4. **A base foi reproduzida.** O pipeline do repositório, rodado sem alterações numa cópia:
+   - calibração: 156 fotos, RMS 0.2213 px, K igual até a terceira casa, dobras com 0.218 a 0.243 px;
+   - `sigma.json` e `nees.json`: nenhuma entrada difere mais de 0.4%;
+   - `checks.json`: 6 de 746 entradas diferem mais de 1%, com máximo de 2%.
 
-   | E2 | Erro (deg) | Erro (mm) | NEES fixed | NEES effective | NEES speed |
-   |---|---|---|---|---|---|
-   | Repositório (sem LM) | 0.52 | 1.44 | 97.64 | 10.39 | 9.39 |
-   | Com LM no marcador | 0.47 | 1.41 | 95.26 | 10.24 | 9.11 |
-   | PDF | 0.47 | 1.4 | 95.3 | 10.4 | 9.3 |
+   Falta no repositório o refinamento Levenberg-Marquardt depois do IPPE, descrito no artigo. Com ele, o
+   fator vai a 3.97, o modelo de velocidade a σ0 = 0.33 px e c = 0.07, e a Tabela I do PDF se reproduz:
 
-   Fixed e erro batem com o PDF. Effective e speed diferem porque usam os ajustes antigos de E1 (fator
-   4.00 contra 3.97). Um LM extra na pose do tabuleiro não muda nada. O teste cobre só E2.
+   | Com LM | Erro (deg / mm) | Fixed | Residual | Effective | Speed | ANEES | In 95% |
+   |---|---|---|---|---|---|---|---|
+   | E1 | 0.54 / 2.2 | 84.3 | 80.4 | 5.3 | 5.3 | 9.1 | 75 |
+   | Far | 2.17 / 9.1 | 185.4 | 88.9 | 11.8 | 12.0 | 27.6 | 54 |
+   | E2 | 0.47 / 1.4 | 95.3 | 36.3 | 10.4 | 9.3 | 12.0 | 72 |
+   | E3 | 0.45 / 1.3 | 89.0 | 21.8 | 9.8 | 8.1 | 19.5 | 73 |
+   | E5 | 0.31 / 1.0 | 23.4 | 15.0 | 2.6 | 3.0 | 141.4 | 93 |
+
+   Duas células diferem do PDF na última casa: residual de E1 (80.3) e erro de rotação de Far (2.18).
+5. **A oclusão não se reproduz por inteiro.** O resultado é determinístico nesta máquina, mas o
+   rastreamento "ring" perde 37.8% dos quadros de ajuste contra 33.9% em `results/occlusion.json`. Isso
+   muda o Q ajustado e o NEES do ring. A versão do OpenCV é uma causa possível, não confirmada. Com LM só na
+   detecção, o ring dá 0.77 deg e 1.75 mm em E2 (PDF: 0.76 e 1.5) e 0.49 deg e 0.74 mm em E5 (PDF: 0.34 e
+   1.0). "Hold" dá 7.70 deg e 13.1 mm, como no PDF. A diferença do ring ainda não foi identificada.
 
 ### Pontos em que o pedido de revisão não bate com o artigo
 
@@ -65,10 +63,10 @@ A numeração do PDF não segue os nomes dos arquivos: Fig. 4 = `fig5_tilt`, Fig
 | Tabela I, ANEES e In 95% (speed) | `\EoneAneesSpeed`, `\EoneInsideSpeed` | `06_numbers.py : video_macros` | idem | sim, versão antiga |
 | σ fixo (0.09 / 0.13 px), σ do tabuleiro | `\sigmaMarkerMjpg` ... | `06_numbers.py : sigma_macros` | `02_measure_sigma.py : difference_scale` | sim |
 | Fator 3.97, σ0, c | `\sigmaFactor`, `\speedBase`, `\speedGain` | `06_numbers.py : sigma_macros` | `03_nees.py : main` + `covariance.fit_speed_sigma` | sim, versão antiga (4.00) |
-| Fig. 3 (erro no tempo, E2) | `fig3_error_time` | `05_figures.py : error_over_time` | `data/proc/nees/E2.parquet` | **não** (parquet ausente) |
-| Fig. 4 (inclinação, 3 painéis) | `fig5_tilt` | `05_figures.py : tilt` | `data/proc/nees/*.parquet`, colunas `err_rot_deg`, `nees_speed`, `second_closer` | **não** |
-| Fig. 5 (NEES × velocidade) | `fig7_speed` | `05_figures.py : speed` | `data/proc/nees/{E2,E3,E5}.parquet` | **não** |
-| Fig. 6 (oclusão) | `fig6_occlusion` | `05_figures.py : occlusion` | `data/proc/occlusion/` de `04_occlusion.py : run_window` | **não** |
+| Fig. 3 (erro no tempo, E2) | `fig3_error_time` | `05_figures.py : error_over_time` | `data/proc/nees/E2.parquet` | sim, reprocessado em 15 dez. |
+| Fig. 4 (inclinação, 3 painéis) | `fig5_tilt` | `05_figures.py : tilt` | `data/proc/nees/*.parquet`, colunas `err_rot_deg`, `nees_speed`, `second_closer` | sim, reprocessado em 15 dez. |
+| Fig. 5 (NEES × velocidade) | `fig7_speed` | `05_figures.py : speed` | `data/proc/nees/{E2,E3,E5}.parquet` | sim, reprocessado em 15 dez. |
+| Fig. 6 (oclusão) | `fig6_occlusion` | `05_figures.py : occlusion` | `data/proc/occlusion/` de `04_occlusion.py : run_window` | sim, reprocessado em 15 dez. |
 | Números da oclusão (`\occRing...`) | `numbers.tex` | `06_numbers.py` (seção occlusion) | `results/occlusion.json` | sim, versão antiga |
 
 ## 2. Respostas 0.a a 0.g
@@ -134,6 +132,8 @@ não precisa trocar o critério, só declará-lo e avaliá-lo junto dos limiares
 Dois pontos de atenção:
 - Se nenhum quadro passa, o código usa `start - 1` sem verificar nada. Essa queda silenciosa precisa
   ser contada.
+  Contagem com LM: nenhuma das 105 janelas sintéticas nem das 7 oclusões de E5 caiu nesse caso. Sem LM,
+  caiu 1 janela de E2.
 - O tabuleiro entra em outros pontos da oclusão sintética. Ele posiciona a mancha cinza
   (`true_corners`) e decide quais quadros são pontuados (`if not row["board_ok"]`). Ele não entra na
   escolha da âncora.
@@ -192,10 +192,12 @@ Faixas exatas da Fig. 5 (px/quadro), lidas dos parquets disponíveis. A figura j
 | E5 | 98 | 87 | 86 | 69 | 27 | 35 | 34 | 17 | 21 |
 | Total | 165 | 280 | 378 | 631 | 452 | 570 | 336 | 117 | 40 |
 
-Faixas de 10° da legenda da Fig. 4 (E1 e Far dependem de reprocessamento):
+Faixas de 10° da legenda da Fig. 4 de todas as gravações:
 
 | Gravação | 0–10 | 10–20 | 20–30 | 30–40 | 40–50 | 50–60 | 60–70 |
 |---|---|---|---|---|---|---|---|
+| E1 | 2434 | 10036 | 358 | 651 | 1207 | 1722 | 0 |
+| Far | 4251 | 586 | 134 | 16 | 2 | 2 | 1 |
 | E2 | 138 | 389 | 330 | 176 | 76 | 0 | 0 |
 | E3 | 192 | 356 | 160 | 126 | 259 | 190 | 103 |
 | E5 | 0 | 392 | 76 | 3 | 3 | 0 | 0 |
@@ -218,18 +220,15 @@ return {"sd": np.std(params, axis=0), "held_out": held_out, ...}
 
 Só o desvio dos parâmetros e o erro em fotos fora do ajuste são guardados (`camera.yaml → validation`,
 `relatorio.md`). Os cinco K e as cinco distorções não são escritos. As dobras saem de
-`order[k::FOLDS]`, então são reproduzíveis se as 156 fotos de `data/raw/E0_stills` estiverem
-disponíveis. Só há 101 das 297 candidatas nesta máquina.
+`order[k::FOLDS]` com semente fixa. As 156 fotos estão em `data/raw/E0_stills`, e o ajuste reproduz os
+erros originais das dobras. As cinco calibrações podem ser regeradas na tarefa 1.1.
 
 ## 3. O que a Fase 1 precisa
 
-1. As partes 1 e 2 do download do Drive: `E1_take05.mjpg` e `.csv`, `E1.webm`, `E2.webm`, `E3.webm`, o
-   restante de `E0_stills` e `data/proc/`.
-2. Os scripts da versão que gerou o PDF, ou a decisão de reescrever as análises a partir do texto. Se
-   forem reescritas, o critério de aceite é reproduzir os números do PDF antes de mudar qualquer coisa.
-3. `numbers.tex` e `numbers_checks.tex` do projeto do Overleaf. Eles servem de coluna `old` em
-   `numbers_old_new.csv` e de gabarito para o item 2.
+1. Incluir o LM no pipeline antes de qualquer reanálise.
+2. Reescrever as análises do item 0.3, caso os scripts do PDF não apareçam. Critério de aceite:
+   reproduzir o número do PDF antes de mudar o método.
+3. Achar a diferença do código de oclusão (item 0.5).
 
-Ambiente: Python 3.10 com OpenCV 4.5.4, sem pandas e sem pyarrow. O `venv` não funciona por falta do
-pacote `python3-venv`. Um `pip install --target` com OpenCV 5.1.0 funciona e foi usado nas conferências
-acima. Não há LaTeX (`pdflatex`, `latexdiff`), necessário nas Fases 2 e 3.
+Ambiente: Python 3.10. O `venv` não funciona por falta do pacote `python3-venv`. Um `pip install --target`
+com OpenCV 5.1.0 funciona e foi usado aqui. Não há LaTeX (`pdflatex`, `latexdiff`), necessário na Fase 3.
