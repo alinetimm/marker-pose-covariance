@@ -57,4 +57,7 @@ Taxa de referência (`results/deck5/synthetic_reference_rate.json`):
 - Fase A aprovada. Alvo 2xA4 impresso.
 - Não há captura de movimento nem braço robótico: só a webcam C270 e uma pessoa. A referência continua sendo o
   ChArUco. A covariância dela entra somada no NEES, e o artigo declara esse limite.
-- D1, D2 e D4 seguem em aberto.
+- D1: modelo de velocidade por máxima verossimilhança. D4: resíduo a 99% e razão de ambiguidade 3.
+- D2: pose usável até 15° e 20 mm. Com esse limite, o tempo mediano de pose usável na oclusão (anel, E2 e E3) é
+  37 quadros. `revision/numbers_old_new.csv` ainda traz os limites antigos e será refeito na Fase E.
+- D9: valores provisórios do balanço, por enquanto.

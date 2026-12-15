@@ -1,4 +1,415 @@
 limits,method,group,k,survival
+"15 deg, 20 mm (D2)",hold,E2 and E3,1,0.9753
+"15 deg, 20 mm (D2)",hold,E2 and E3,2,0.9753
+"15 deg, 20 mm (D2)",hold,E2 and E3,3,0.9753
+"15 deg, 20 mm (D2)",hold,E2 and E3,4,0.9625
+"15 deg, 20 mm (D2)",hold,E2 and E3,5,0.9111
+"15 deg, 20 mm (D2)",hold,E2 and E3,6,0.8855
+"15 deg, 20 mm (D2)",hold,E2 and E3,7,0.8723
+"15 deg, 20 mm (D2)",hold,E2 and E3,8,0.8458
+"15 deg, 20 mm (D2)",hold,E2 and E3,9,0.8190
+"15 deg, 20 mm (D2)",hold,E2 and E3,10,0.8190
+"15 deg, 20 mm (D2)",hold,E2 and E3,11,0.7518
+"15 deg, 20 mm (D2)",hold,E2 and E3,12,0.7250
+"15 deg, 20 mm (D2)",hold,E2 and E3,13,0.6847
+"15 deg, 20 mm (D2)",hold,E2 and E3,14,0.6579
+"15 deg, 20 mm (D2)",hold,E2 and E3,15,0.6030
+"15 deg, 20 mm (D2)",hold,E2 and E3,16,0.6030
+"15 deg, 20 mm (D2)",hold,E2 and E3,17,0.5548
+"15 deg, 20 mm (D2)",hold,E2 and E3,18,0.5307
+"15 deg, 20 mm (D2)",hold,E2 and E3,19,0.4583
+"15 deg, 20 mm (D2)",hold,E2 and E3,20,0.4329
+"15 deg, 20 mm (D2)",hold,E2 and E3,21,0.4058
+"15 deg, 20 mm (D2)",hold,E2 and E3,22,0.3787
+"15 deg, 20 mm (D2)",hold,E2 and E3,23,0.3787
+"15 deg, 20 mm (D2)",hold,E2 and E3,24,0.3787
+"15 deg, 20 mm (D2)",hold,E2 and E3,25,0.3787
+"15 deg, 20 mm (D2)",hold,E2 and E3,26,0.3787
+"15 deg, 20 mm (D2)",hold,E2 and E3,27,0.3787
+"15 deg, 20 mm (D2)",hold,E2 and E3,28,0.3517
+"15 deg, 20 mm (D2)",hold,E2 and E3,29,0.3517
+"15 deg, 20 mm (D2)",hold,E2 and E3,30,0.3517
+"15 deg, 20 mm (D2)",hold,E2 and E3,31,0.3517
+"15 deg, 20 mm (D2)",hold,E2 and E3,32,0.3517
+"15 deg, 20 mm (D2)",hold,E2 and E3,33,0.3517
+"15 deg, 20 mm (D2)",hold,E2 and E3,34,0.2814
+"15 deg, 20 mm (D2)",hold,E2 and E3,35,0.2814
+"15 deg, 20 mm (D2)",hold,E2 and E3,36,0.2110
+"15 deg, 20 mm (D2)",hold,E2 and E3,37,0.2110
+"15 deg, 20 mm (D2)",hold,E2 and E3,38,0.2110
+"15 deg, 20 mm (D2)",hold,E2 and E3,39,0.2110
+"15 deg, 20 mm (D2)",hold,E2 and E3,40,0.2110
+"15 deg, 20 mm (D2)",hold,E2 and E3,41,0.2110
+"15 deg, 20 mm (D2)",hold,E2 and E3,42,0.2110
+"15 deg, 20 mm (D2)",hold,E2 and E3,43,0.2110
+"15 deg, 20 mm (D2)",hold,E2 and E3,44,0.2110
+"15 deg, 20 mm (D2)",hold,E2 and E3,45,0.2110
+"15 deg, 20 mm (D2)",hold,E2 and E3,46,0.2110
+"15 deg, 20 mm (D2)",hold,E2 and E3,47,0.2110
+"15 deg, 20 mm (D2)",hold,E2 and E3,48,0.1407
+"15 deg, 20 mm (D2)",hold,E2 and E3,49,0.1407
+"15 deg, 20 mm (D2)",hold,E2 and E3,50,0.1407
+"15 deg, 20 mm (D2)",hold,E2 and E3,51,0.0000
+"15 deg, 20 mm (D2)",hold,E5,1,1.0000
+"15 deg, 20 mm (D2)",hold,E5,2,1.0000
+"15 deg, 20 mm (D2)",hold,E5,3,1.0000
+"15 deg, 20 mm (D2)",hold,E5,4,1.0000
+"15 deg, 20 mm (D2)",hold,E5,5,1.0000
+"15 deg, 20 mm (D2)",hold,E5,6,1.0000
+"15 deg, 20 mm (D2)",hold,E5,7,1.0000
+"15 deg, 20 mm (D2)",hold,E5,8,1.0000
+"15 deg, 20 mm (D2)",hold,E5,9,1.0000
+"15 deg, 20 mm (D2)",hold,E5,10,1.0000
+"15 deg, 20 mm (D2)",hold,E5,11,1.0000
+"15 deg, 20 mm (D2)",hold,E5,12,1.0000
+"15 deg, 20 mm (D2)",hold,E5,13,1.0000
+"15 deg, 20 mm (D2)",hold,E5,14,1.0000
+"15 deg, 20 mm (D2)",hold,E5,15,1.0000
+"15 deg, 20 mm (D2)",hold,E5,16,1.0000
+"15 deg, 20 mm (D2)",hold,E5,17,1.0000
+"15 deg, 20 mm (D2)",hold,E5,18,1.0000
+"15 deg, 20 mm (D2)",hold,E5,19,1.0000
+"15 deg, 20 mm (D2)",hold,E5,20,1.0000
+"15 deg, 20 mm (D2)",hold,E5,21,1.0000
+"15 deg, 20 mm (D2)",hold,E5,22,1.0000
+"15 deg, 20 mm (D2)",hold,E5,23,1.0000
+"15 deg, 20 mm (D2)",hold,E5,24,1.0000
+"15 deg, 20 mm (D2)",hold,E5,25,1.0000
+"15 deg, 20 mm (D2)",hold,E5,26,1.0000
+"15 deg, 20 mm (D2)",hold,E5,27,1.0000
+"15 deg, 20 mm (D2)",hold,E5,28,1.0000
+"15 deg, 20 mm (D2)",hold,E5,29,1.0000
+"15 deg, 20 mm (D2)",hold,E5,30,1.0000
+"15 deg, 20 mm (D2)",hold,E5,31,1.0000
+"15 deg, 20 mm (D2)",hold,E5,32,1.0000
+"15 deg, 20 mm (D2)",hold,E5,33,1.0000
+"15 deg, 20 mm (D2)",hold,E5,34,1.0000
+"15 deg, 20 mm (D2)",hold,E5,35,1.0000
+"15 deg, 20 mm (D2)",hold,E5,36,1.0000
+"15 deg, 20 mm (D2)",hold,E5,37,1.0000
+"15 deg, 20 mm (D2)",hold,E5,38,1.0000
+"15 deg, 20 mm (D2)",hold,E5,39,1.0000
+"15 deg, 20 mm (D2)",hold,E5,40,1.0000
+"15 deg, 20 mm (D2)",hold,E5,41,1.0000
+"15 deg, 20 mm (D2)",hold,E5,42,1.0000
+"15 deg, 20 mm (D2)",hold,E5,43,1.0000
+"15 deg, 20 mm (D2)",hold,E5,44,1.0000
+"15 deg, 20 mm (D2)",hold,E5,45,1.0000
+"15 deg, 20 mm (D2)",hold,E5,46,1.0000
+"15 deg, 20 mm (D2)",hold,E5,47,1.0000
+"15 deg, 20 mm (D2)",hold,E5,48,1.0000
+"15 deg, 20 mm (D2)",hold,E5,49,1.0000
+"15 deg, 20 mm (D2)",hold,E5,50,1.0000
+"15 deg, 20 mm (D2)",hold,E5,51,1.0000
+"15 deg, 20 mm (D2)",hold,E5,52,1.0000
+"15 deg, 20 mm (D2)",hold,E5,53,1.0000
+"15 deg, 20 mm (D2)",hold,E5,54,1.0000
+"15 deg, 20 mm (D2)",hold,E5,55,1.0000
+"15 deg, 20 mm (D2)",hold,E5,56,1.0000
+"15 deg, 20 mm (D2)",hold,E5,57,1.0000
+"15 deg, 20 mm (D2)",hold,E5,58,1.0000
+"15 deg, 20 mm (D2)",hold,E5,59,1.0000
+"15 deg, 20 mm (D2)",hold,E5,60,1.0000
+"15 deg, 20 mm (D2)",hold,E5,61,1.0000
+"15 deg, 20 mm (D2)",hold,E5,62,1.0000
+"15 deg, 20 mm (D2)",hold,E5,63,1.0000
+"15 deg, 20 mm (D2)",hold,E5,64,1.0000
+"15 deg, 20 mm (D2)",hold,E5,65,1.0000
+"15 deg, 20 mm (D2)",hold,E5,66,1.0000
+"15 deg, 20 mm (D2)",hold,E5,67,1.0000
+"15 deg, 20 mm (D2)",hold,E5,68,1.0000
+"15 deg, 20 mm (D2)",hold,E5,69,1.0000
+"15 deg, 20 mm (D2)",hold,E5,70,1.0000
+"15 deg, 20 mm (D2)",hold,E5,71,1.0000
+"15 deg, 20 mm (D2)",hold,E5,72,1.0000
+"15 deg, 20 mm (D2)",hold,E5,73,1.0000
+"15 deg, 20 mm (D2)",hold,E5,74,1.0000
+"15 deg, 20 mm (D2)",hold,E5,75,1.0000
+"15 deg, 20 mm (D2)",hold,E5,76,1.0000
+"15 deg, 20 mm (D2)",hold,E5,77,1.0000
+"15 deg, 20 mm (D2)",hold,E5,78,1.0000
+"15 deg, 20 mm (D2)",hold,E5,79,1.0000
+"15 deg, 20 mm (D2)",hold,E5,80,1.0000
+"15 deg, 20 mm (D2)",hold,E5,81,1.0000
+"15 deg, 20 mm (D2)",hold,E5,82,1.0000
+"15 deg, 20 mm (D2)",hold,E5,83,1.0000
+"15 deg, 20 mm (D2)",hold,E5,84,1.0000
+"15 deg, 20 mm (D2)",hold,E5,85,1.0000
+"15 deg, 20 mm (D2)",hold,E5,86,1.0000
+"15 deg, 20 mm (D2)",hold,E5,87,1.0000
+"15 deg, 20 mm (D2)",hold,E5,88,1.0000
+"15 deg, 20 mm (D2)",hold,E5,89,1.0000
+"15 deg, 20 mm (D2)",hold,E5,90,1.0000
+"15 deg, 20 mm (D2)",hold,E5,91,1.0000
+"15 deg, 20 mm (D2)",hold,E5,92,1.0000
+"15 deg, 20 mm (D2)",hold,E5,93,1.0000
+"15 deg, 20 mm (D2)",hold,E5,94,1.0000
+"15 deg, 20 mm (D2)",hold,E5,95,1.0000
+"15 deg, 20 mm (D2)",hold,E5,96,1.0000
+"15 deg, 20 mm (D2)",hold,E5,97,1.0000
+"15 deg, 20 mm (D2)",hold,E5,98,1.0000
+"15 deg, 20 mm (D2)",hold,E5,99,1.0000
+"15 deg, 20 mm (D2)",hold,E5,100,1.0000
+"15 deg, 20 mm (D2)",hold,E5,101,1.0000
+"15 deg, 20 mm (D2)",hold,E5,102,1.0000
+"15 deg, 20 mm (D2)",hold,E5,103,1.0000
+"15 deg, 20 mm (D2)",hold,E5,104,1.0000
+"15 deg, 20 mm (D2)",hold,E5,105,1.0000
+"15 deg, 20 mm (D2)",hold,E5,106,1.0000
+"15 deg, 20 mm (D2)",hold,E5,107,1.0000
+"15 deg, 20 mm (D2)",hold,E5,108,1.0000
+"15 deg, 20 mm (D2)",hold,E5,109,1.0000
+"15 deg, 20 mm (D2)",hold,E5,110,1.0000
+"15 deg, 20 mm (D2)",hold,E5,111,1.0000
+"15 deg, 20 mm (D2)",hold,E5,112,1.0000
+"15 deg, 20 mm (D2)",hold,E5,113,1.0000
+"15 deg, 20 mm (D2)",hold,E5,114,1.0000
+"15 deg, 20 mm (D2)",hold,E5,115,1.0000
+"15 deg, 20 mm (D2)",hold,E5,116,1.0000
+"15 deg, 20 mm (D2)",hold,E5,117,1.0000
+"15 deg, 20 mm (D2)",hold,E5,118,1.0000
+"15 deg, 20 mm (D2)",hold,E5,119,1.0000
+"15 deg, 20 mm (D2)",hold,E5,120,1.0000
+"15 deg, 20 mm (D2)",hold,E5,121,1.0000
+"15 deg, 20 mm (D2)",hold,E5,122,1.0000
+"15 deg, 20 mm (D2)",hold,E5,123,1.0000
+"15 deg, 20 mm (D2)",hold,E5,124,1.0000
+"15 deg, 20 mm (D2)",hold,E5,125,1.0000
+"15 deg, 20 mm (D2)",hold,E5,126,1.0000
+"15 deg, 20 mm (D2)",hold,E5,127,1.0000
+"15 deg, 20 mm (D2)",hold,E5,128,1.0000
+"15 deg, 20 mm (D2)",hold,E5,129,1.0000
+"15 deg, 20 mm (D2)",hold,E5,130,1.0000
+"15 deg, 20 mm (D2)",hold,E5,131,1.0000
+"15 deg, 20 mm (D2)",hold,E5,132,1.0000
+"15 deg, 20 mm (D2)",hold,E5,133,1.0000
+"15 deg, 20 mm (D2)",hold,E5,134,1.0000
+"15 deg, 20 mm (D2)",hold,E5,135,1.0000
+"15 deg, 20 mm (D2)",hold,E5,136,1.0000
+"15 deg, 20 mm (D2)",hold,E5,137,1.0000
+"15 deg, 20 mm (D2)",hold,E5,138,1.0000
+"15 deg, 20 mm (D2)",hold,E5,139,1.0000
+"15 deg, 20 mm (D2)",hold,E5,140,1.0000
+"15 deg, 20 mm (D2)",hold,E5,141,1.0000
+"15 deg, 20 mm (D2)",hold,E5,142,1.0000
+"15 deg, 20 mm (D2)",hold,E5,143,1.0000
+"15 deg, 20 mm (D2)",hold,E5,144,1.0000
+"15 deg, 20 mm (D2)",hold,E5,145,1.0000
+"15 deg, 20 mm (D2)",hold,E5,146,1.0000
+"15 deg, 20 mm (D2)",hold,E5,147,1.0000
+"15 deg, 20 mm (D2)",hold,E5,148,1.0000
+"15 deg, 20 mm (D2)",hold,E5,149,1.0000
+"15 deg, 20 mm (D2)",hold,E5,150,1.0000
+"15 deg, 20 mm (D2)",ring,E2 and E3,1,0.9753
+"15 deg, 20 mm (D2)",ring,E2 and E3,2,0.9630
+"15 deg, 20 mm (D2)",ring,E2 and E3,3,0.9503
+"15 deg, 20 mm (D2)",ring,E2 and E3,4,0.8989
+"15 deg, 20 mm (D2)",ring,E2 and E3,5,0.8861
+"15 deg, 20 mm (D2)",ring,E2 and E3,6,0.8732
+"15 deg, 20 mm (D2)",ring,E2 and E3,7,0.8732
+"15 deg, 20 mm (D2)",ring,E2 and E3,8,0.8732
+"15 deg, 20 mm (D2)",ring,E2 and E3,9,0.8598
+"15 deg, 20 mm (D2)",ring,E2 and E3,10,0.8329
+"15 deg, 20 mm (D2)",ring,E2 and E3,11,0.8329
+"15 deg, 20 mm (D2)",ring,E2 and E3,12,0.8195
+"15 deg, 20 mm (D2)",ring,E2 and E3,13,0.7658
+"15 deg, 20 mm (D2)",ring,E2 and E3,14,0.7658
+"15 deg, 20 mm (D2)",ring,E2 and E3,15,0.7658
+"15 deg, 20 mm (D2)",ring,E2 and E3,16,0.7426
+"15 deg, 20 mm (D2)",ring,E2 and E3,17,0.7426
+"15 deg, 20 mm (D2)",ring,E2 and E3,18,0.7426
+"15 deg, 20 mm (D2)",ring,E2 and E3,19,0.7194
+"15 deg, 20 mm (D2)",ring,E2 and E3,20,0.6962
+"15 deg, 20 mm (D2)",ring,E2 and E3,21,0.6497
+"15 deg, 20 mm (D2)",ring,E2 and E3,22,0.6497
+"15 deg, 20 mm (D2)",ring,E2 and E3,23,0.6257
+"15 deg, 20 mm (D2)",ring,E2 and E3,24,0.6257
+"15 deg, 20 mm (D2)",ring,E2 and E3,25,0.6257
+"15 deg, 20 mm (D2)",ring,E2 and E3,26,0.6016
+"15 deg, 20 mm (D2)",ring,E2 and E3,27,0.6016
+"15 deg, 20 mm (D2)",ring,E2 and E3,28,0.6016
+"15 deg, 20 mm (D2)",ring,E2 and E3,29,0.6016
+"15 deg, 20 mm (D2)",ring,E2 and E3,30,0.6016
+"15 deg, 20 mm (D2)",ring,E2 and E3,31,0.6016
+"15 deg, 20 mm (D2)",ring,E2 and E3,32,0.6016
+"15 deg, 20 mm (D2)",ring,E2 and E3,33,0.6016
+"15 deg, 20 mm (D2)",ring,E2 and E3,34,0.6016
+"15 deg, 20 mm (D2)",ring,E2 and E3,35,0.6016
+"15 deg, 20 mm (D2)",ring,E2 and E3,36,0.5515
+"15 deg, 20 mm (D2)",ring,E2 and E3,37,0.5515
+"15 deg, 20 mm (D2)",ring,E2 and E3,38,0.4512
+"15 deg, 20 mm (D2)",ring,E2 and E3,39,0.4011
+"15 deg, 20 mm (D2)",ring,E2 and E3,40,0.4011
+"15 deg, 20 mm (D2)",ring,E2 and E3,41,0.4011
+"15 deg, 20 mm (D2)",ring,E2 and E3,42,0.3509
+"15 deg, 20 mm (D2)",ring,E2 and E3,43,0.3509
+"15 deg, 20 mm (D2)",ring,E2 and E3,44,0.3008
+"15 deg, 20 mm (D2)",ring,E2 and E3,45,0.2507
+"15 deg, 20 mm (D2)",ring,E2 and E3,46,0.2507
+"15 deg, 20 mm (D2)",ring,E2 and E3,47,0.2005
+"15 deg, 20 mm (D2)",ring,E2 and E3,48,0.2005
+"15 deg, 20 mm (D2)",ring,E2 and E3,49,0.2005
+"15 deg, 20 mm (D2)",ring,E2 and E3,50,0.2005
+"15 deg, 20 mm (D2)",ring,E2 and E3,51,0.2005
+"15 deg, 20 mm (D2)",ring,E2 and E3,52,0.2005
+"15 deg, 20 mm (D2)",ring,E2 and E3,53,0.2005
+"15 deg, 20 mm (D2)",ring,E2 and E3,54,0.1504
+"15 deg, 20 mm (D2)",ring,E2 and E3,55,0.1504
+"15 deg, 20 mm (D2)",ring,E2 and E3,56,0.1003
+"15 deg, 20 mm (D2)",ring,E2 and E3,57,0.1003
+"15 deg, 20 mm (D2)",ring,E2 and E3,58,0.1003
+"15 deg, 20 mm (D2)",ring,E2 and E3,59,0.1003
+"15 deg, 20 mm (D2)",ring,E2 and E3,60,0.1003
+"15 deg, 20 mm (D2)",ring,E5,1,1.0000
+"15 deg, 20 mm (D2)",ring,E5,2,1.0000
+"15 deg, 20 mm (D2)",ring,E5,3,1.0000
+"15 deg, 20 mm (D2)",ring,E5,4,1.0000
+"15 deg, 20 mm (D2)",ring,E5,5,1.0000
+"15 deg, 20 mm (D2)",ring,E5,6,1.0000
+"15 deg, 20 mm (D2)",ring,E5,7,1.0000
+"15 deg, 20 mm (D2)",ring,E5,8,1.0000
+"15 deg, 20 mm (D2)",ring,E5,9,1.0000
+"15 deg, 20 mm (D2)",ring,E5,10,1.0000
+"15 deg, 20 mm (D2)",ring,E5,11,1.0000
+"15 deg, 20 mm (D2)",ring,E5,12,1.0000
+"15 deg, 20 mm (D2)",ring,E5,13,1.0000
+"15 deg, 20 mm (D2)",ring,E5,14,1.0000
+"15 deg, 20 mm (D2)",ring,E5,15,1.0000
+"15 deg, 20 mm (D2)",ring,E5,16,1.0000
+"15 deg, 20 mm (D2)",ring,E5,17,1.0000
+"15 deg, 20 mm (D2)",ring,E5,18,1.0000
+"15 deg, 20 mm (D2)",ring,E5,19,1.0000
+"15 deg, 20 mm (D2)",ring,E5,20,1.0000
+"15 deg, 20 mm (D2)",ring,E5,21,1.0000
+"15 deg, 20 mm (D2)",ring,E5,22,1.0000
+"15 deg, 20 mm (D2)",ring,E5,23,1.0000
+"15 deg, 20 mm (D2)",ring,E5,24,1.0000
+"15 deg, 20 mm (D2)",ring,E5,25,1.0000
+"15 deg, 20 mm (D2)",ring,E5,26,1.0000
+"15 deg, 20 mm (D2)",ring,E5,27,1.0000
+"15 deg, 20 mm (D2)",ring,E5,28,1.0000
+"15 deg, 20 mm (D2)",ring,E5,29,1.0000
+"15 deg, 20 mm (D2)",ring,E5,30,1.0000
+"15 deg, 20 mm (D2)",ring,E5,31,1.0000
+"15 deg, 20 mm (D2)",ring,E5,32,1.0000
+"15 deg, 20 mm (D2)",ring,E5,33,0.8000
+"15 deg, 20 mm (D2)",ring,E5,34,0.8000
+"15 deg, 20 mm (D2)",ring,E5,35,0.8000
+"15 deg, 20 mm (D2)",ring,E5,36,0.8000
+"15 deg, 20 mm (D2)",ring,E5,37,0.8000
+"15 deg, 20 mm (D2)",ring,E5,38,0.8000
+"15 deg, 20 mm (D2)",ring,E5,39,0.8000
+"15 deg, 20 mm (D2)",ring,E5,40,0.8000
+"15 deg, 20 mm (D2)",ring,E5,41,0.8000
+"15 deg, 20 mm (D2)",ring,E5,42,0.8000
+"15 deg, 20 mm (D2)",ring,E5,43,0.8000
+"15 deg, 20 mm (D2)",ring,E5,44,0.8000
+"15 deg, 20 mm (D2)",ring,E5,45,0.8000
+"15 deg, 20 mm (D2)",ring,E5,46,0.8000
+"15 deg, 20 mm (D2)",ring,E5,47,0.8000
+"15 deg, 20 mm (D2)",ring,E5,48,0.8000
+"15 deg, 20 mm (D2)",ring,E5,49,0.8000
+"15 deg, 20 mm (D2)",ring,E5,50,0.8000
+"15 deg, 20 mm (D2)",ring,E5,51,0.8000
+"15 deg, 20 mm (D2)",ring,E5,52,0.8000
+"15 deg, 20 mm (D2)",ring,E5,53,0.8000
+"15 deg, 20 mm (D2)",ring,E5,54,0.8000
+"15 deg, 20 mm (D2)",ring,E5,55,0.8000
+"15 deg, 20 mm (D2)",ring,E5,56,0.8000
+"15 deg, 20 mm (D2)",ring,E5,57,0.8000
+"15 deg, 20 mm (D2)",ring,E5,58,0.8000
+"15 deg, 20 mm (D2)",ring,E5,59,0.8000
+"15 deg, 20 mm (D2)",ring,E5,60,0.8000
+"15 deg, 20 mm (D2)",ring,E5,61,0.8000
+"15 deg, 20 mm (D2)",ring,E5,62,0.5333
+"15 deg, 20 mm (D2)",ring,E5,63,0.5333
+"15 deg, 20 mm (D2)",ring,E5,64,0.5333
+"15 deg, 20 mm (D2)",ring,E5,65,0.5333
+"15 deg, 20 mm (D2)",ring,E5,66,0.5333
+"15 deg, 20 mm (D2)",ring,E5,67,0.5333
+"15 deg, 20 mm (D2)",ring,E5,68,0.5333
+"15 deg, 20 mm (D2)",ring,E5,69,0.5333
+"15 deg, 20 mm (D2)",ring,E5,70,0.5333
+"15 deg, 20 mm (D2)",ring,E5,71,0.5333
+"15 deg, 20 mm (D2)",ring,E5,72,0.5333
+"15 deg, 20 mm (D2)",ring,E5,73,0.5333
+"15 deg, 20 mm (D2)",ring,E5,74,0.5333
+"15 deg, 20 mm (D2)",ring,E5,75,0.5333
+"15 deg, 20 mm (D2)",ring,E5,76,0.5333
+"15 deg, 20 mm (D2)",ring,E5,77,0.5333
+"15 deg, 20 mm (D2)",ring,E5,78,0.5333
+"15 deg, 20 mm (D2)",ring,E5,79,0.5333
+"15 deg, 20 mm (D2)",ring,E5,80,0.5333
+"15 deg, 20 mm (D2)",ring,E5,81,0.5333
+"15 deg, 20 mm (D2)",ring,E5,82,0.5333
+"15 deg, 20 mm (D2)",ring,E5,83,0.5333
+"15 deg, 20 mm (D2)",ring,E5,84,0.5333
+"15 deg, 20 mm (D2)",ring,E5,85,0.5333
+"15 deg, 20 mm (D2)",ring,E5,86,0.5333
+"15 deg, 20 mm (D2)",ring,E5,87,0.5333
+"15 deg, 20 mm (D2)",ring,E5,88,0.5333
+"15 deg, 20 mm (D2)",ring,E5,89,0.5333
+"15 deg, 20 mm (D2)",ring,E5,90,0.5333
+"15 deg, 20 mm (D2)",ring,E5,91,0.5333
+"15 deg, 20 mm (D2)",ring,E5,92,0.5333
+"15 deg, 20 mm (D2)",ring,E5,93,0.5333
+"15 deg, 20 mm (D2)",ring,E5,94,0.5333
+"15 deg, 20 mm (D2)",ring,E5,95,0.5333
+"15 deg, 20 mm (D2)",ring,E5,96,0.5333
+"15 deg, 20 mm (D2)",ring,E5,97,0.5333
+"15 deg, 20 mm (D2)",ring,E5,98,0.5333
+"15 deg, 20 mm (D2)",ring,E5,99,0.5333
+"15 deg, 20 mm (D2)",ring,E5,100,0.5333
+"15 deg, 20 mm (D2)",ring,E5,101,0.5333
+"15 deg, 20 mm (D2)",ring,E5,102,0.5333
+"15 deg, 20 mm (D2)",ring,E5,103,0.5333
+"15 deg, 20 mm (D2)",ring,E5,104,0.5333
+"15 deg, 20 mm (D2)",ring,E5,105,0.2667
+"15 deg, 20 mm (D2)",ring,E5,106,0.2667
+"15 deg, 20 mm (D2)",ring,E5,107,0.2667
+"15 deg, 20 mm (D2)",ring,E5,108,0.2667
+"15 deg, 20 mm (D2)",ring,E5,109,0.2667
+"15 deg, 20 mm (D2)",ring,E5,110,0.2667
+"15 deg, 20 mm (D2)",ring,E5,111,0.2667
+"15 deg, 20 mm (D2)",ring,E5,112,0.2667
+"15 deg, 20 mm (D2)",ring,E5,113,0.2667
+"15 deg, 20 mm (D2)",ring,E5,114,0.2667
+"15 deg, 20 mm (D2)",ring,E5,115,0.2667
+"15 deg, 20 mm (D2)",ring,E5,116,0.2667
+"15 deg, 20 mm (D2)",ring,E5,117,0.2667
+"15 deg, 20 mm (D2)",ring,E5,118,0.2667
+"15 deg, 20 mm (D2)",ring,E5,119,0.2667
+"15 deg, 20 mm (D2)",ring,E5,120,0.2667
+"15 deg, 20 mm (D2)",ring,E5,121,0.2667
+"15 deg, 20 mm (D2)",ring,E5,122,0.2667
+"15 deg, 20 mm (D2)",ring,E5,123,0.2667
+"15 deg, 20 mm (D2)",ring,E5,124,0.2667
+"15 deg, 20 mm (D2)",ring,E5,125,0.2667
+"15 deg, 20 mm (D2)",ring,E5,126,0.2667
+"15 deg, 20 mm (D2)",ring,E5,127,0.2667
+"15 deg, 20 mm (D2)",ring,E5,128,0.2667
+"15 deg, 20 mm (D2)",ring,E5,129,0.2667
+"15 deg, 20 mm (D2)",ring,E5,130,0.2667
+"15 deg, 20 mm (D2)",ring,E5,131,0.2667
+"15 deg, 20 mm (D2)",ring,E5,132,0.2667
+"15 deg, 20 mm (D2)",ring,E5,133,0.2667
+"15 deg, 20 mm (D2)",ring,E5,134,0.2667
+"15 deg, 20 mm (D2)",ring,E5,135,0.2667
+"15 deg, 20 mm (D2)",ring,E5,136,0.2667
+"15 deg, 20 mm (D2)",ring,E5,137,0.2667
+"15 deg, 20 mm (D2)",ring,E5,138,0.2667
+"15 deg, 20 mm (D2)",ring,E5,139,0.2667
+"15 deg, 20 mm (D2)",ring,E5,140,0.2667
+"15 deg, 20 mm (D2)",ring,E5,141,0.2667
+"15 deg, 20 mm (D2)",ring,E5,142,0.2667
+"15 deg, 20 mm (D2)",ring,E5,143,0.2667
+"15 deg, 20 mm (D2)",ring,E5,144,0.2667
+"15 deg, 20 mm (D2)",ring,E5,145,0.2667
+"15 deg, 20 mm (D2)",ring,E5,146,0.2667
+"15 deg, 20 mm (D2)",ring,E5,147,0.2667
+"15 deg, 20 mm (D2)",ring,E5,148,0.2667
+"15 deg, 20 mm (D2)",ring,E5,149,0.2667
+"15 deg, 20 mm (D2)",ring,E5,150,0.2667
 "1 deg, 5 mm (provisional)",hold,E2 and E3,1,0.7778
 "1 deg, 5 mm (provisional)",hold,E2 and E3,2,0.5926
 "1 deg, 5 mm (provisional)",hold,E2 and E3,3,0.2346

@@ -3,7 +3,7 @@
 Same windows and trackers as scripts/04_occlusion.py, with the two steps the paper
 describes and that script lacks: a 13 px margin between the ring points and the painted
 cover, and Levenberg-Marquardt after IPPE. "Usable" means the pose is tracked and its
-error stays below both limits; the limits are provisional until decision D2.
+error stays below both limits; the limit of decision D2 is 15 deg and 20 mm.
 
 Writes results/rev1/occlusion.json, survival.csv and data/proc/rev1/occlusion.parquet
 """
@@ -20,9 +20,9 @@ from src.pose import Pose  # noqa: E402
 from src.rev1.core import *  # noqa: E402,F403
 
 MARGIN_PX = 13
-LIMITS = {"1 deg, 5 mm (provisional)": (1.0, 5.0), "2 deg, 10 mm (provisional)": (2.0, 10.0)}
+LIMITS = {"15 deg, 20 mm (D2)": (15.0, 20.0), "1 deg, 5 mm (provisional)": (1.0, 5.0), "2 deg, 10 mm (provisional)": (2.0, 10.0)}
 K_BINS = [0, 5, 15, 30, 60, 1000]
-MODEL = "speed, bins"            # replaced by the model chosen in D1
+MODEL = "speed, likelihood"      # D1
 
 
 def ring_mask(shape, R, t, model, board_points, camera):
