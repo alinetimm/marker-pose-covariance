@@ -133,9 +133,11 @@ def evaluate(gray, geo, K, limits, previous=None, dt_s=None):
 
 class Session:
     """Photos saved so far, restored from the folder on start."""
+    photo_target, turned_target = PHOTO_TARGET, 0
 
     def __init__(self, folder, geo, K, size=(WIDTH, HEIGHT)):
         self.folder, self.size = Path(folder), size
+        self.photo_target, self.turned_target = geo.get("photo_targets", (PHOTO_TARGET, 0))
         self.folder.mkdir(parents=True, exist_ok=True)
         self.photos, self.next_index = [], 1
         for path in sorted(self.folder.glob("still_*.png")):
@@ -172,6 +174,12 @@ class Session:
                 count[tilt_side(p["normal"])] += 1
         return count
 
+    @property
+    def turned(self):
+        """Photos with the rows of the target closer to vertical in the image."""
+        rows = (p["corners"].reshape(-1, 2)[1] - p["corners"].reshape(-1, 2)[0] for p in self.photos)
+        return sum(abs(d[1]) > abs(d[0]) for d in rows)
+
     def is_repeat(self, check):
         """True if a saved photo already has about the same position and orientation."""
         for p in self.photos:
@@ -197,8 +205,10 @@ class Session:
             return f"incline com o lado {SIDE_LABEL[side]} mais perto da camera ({sides[side]}/{SIDE_TARGET})", None
         if self.n_tilted < TILTED_TARGET:
             return f"incline mais de {TILT_TARGET_DEG:.0f} graus ({self.n_tilted}/{TILTED_TARGET})", None
-        if len(self.photos) < PHOTO_TARGET:
-            return f"varie posicao e inclinacao ({len(self.photos)}/{PHOTO_TARGET} fotos)", None
+        if self.turned_target and self.turned < self.turned_target:
+            return f"gire o alvo 90 graus, de pe na imagem ({self.turned}/{self.turned_target})", None
+        if len(self.photos) < self.photo_target:
+            return f"varie posicao e inclinacao ({len(self.photos)}/{self.photo_target} fotos)", None
         return "meta atingida: aperte Q para sair", None
 
     @property

@@ -17,6 +17,7 @@ GRID = (4, 3)
 MIN_REFERENCE = 12         # of 28 valid corners, to call the reference visible
 PHOTO_MIN_MARKERS = 5
 GLARE_LEVEL = 250
+PHOTO_TARGETS = 150, 45     # photos, and photos with the target turned 90 degrees
 
 
 class DeckGuide:
@@ -55,7 +56,8 @@ class DeckGuide:
 
     def geo(self):
         """What capture_stills.py and record_video.py need to know about the target."""
-        return {"padrao": GRID, "objp_tabuleiro": self.grid, "detector": self.photo_corners}
+        return {"padrao": GRID, "objp_tabuleiro": self.grid, "detector": self.photo_corners,
+                "photo_targets": PHOTO_TARGETS}
 
 
 def glare_by_marker(gray, outlines):
