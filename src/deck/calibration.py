@@ -23,7 +23,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from src.deck.detect import MarkerDetector
+from src.deck.detect import MarkerDetector, marker_gap_share, refine_x_corners, square_sides
 from src.deck.target import ROOT, load_target
 from src.geometry import log_so3
 from src.pose import solve_in_front
@@ -53,8 +53,11 @@ def detect_image(gray, name="", target=None):
     cc, ci, _, _ = cv2.aruco.CharucoDetector(target.board).detectBoard(gray)
     index = {int(i): k for k, i in enumerate(target.ref_ids)}
     found = [] if ci is None else [(index[int(i)], c) for c, i in zip(cc.reshape(-1, 2), ci.ravel()) if int(i) in index]
-    return {"name": name, "size": gray.shape[::-1], "k": np.array([k for k, _ in found], int),
-            "uv": np.array([c for _, c in found], float).reshape(-1, 2),
+    k, uv = np.array([k for k, _ in found], int), np.array([c for _, c in found], float).reshape(-1, 2)
+    sides = square_sides(target.ref_points[k], uv, target.geo["referencia"]["casa_mm"]) if len(k) >= 6 else None
+    if sides is not None:
+        uv = refine_x_corners(gray, uv, sides, marker_gap_share(target.geo))
+    return {"name": name, "size": gray.shape[::-1], "k": k, "uv": uv,
             "markers": {i: c for i, (c, refined) in MarkerDetector(target)(gray).items() if refined}}
 
 
@@ -208,7 +211,7 @@ def drop_corner_outliers(photos, residuals):
     size = [np.linalg.norm(r, axis=1) for r in residuals]
     limit = CORNER_OUTLIER * np.median(np.concatenate(size)) / 1.1774     # median of a Rayleigh, in sigmas
     kept = [{**f, "k": f["k"][e <= limit], "uv": f["uv"][e <= limit]} for f, e in zip(photos, size)]
-    return kept, int(sum((e > limit).sum() for e in size))
+    return kept, int(sum((e > limit).sum() for e in size)), limit
 
 
 def turned_share(poses):
@@ -219,7 +222,7 @@ def turned_share(poses):
 def fit(photos, nominal, marker_ids):
     """Camera, measured reference corners and measured deck corners, in the deck frame."""
     p, poses, points, _ = bundle_adjust(photos, nominal)
-    photos, dropped = drop_corner_outliers(photos, _residuals(photos, p, poses, points))
+    photos, dropped, limit = drop_corner_outliers(photos, _residuals(photos, p, poses, points))
     photos = [f for f in photos if len(f["k"]) >= MIN_REFERENCE]
     p, poses, points, rms = bundle_adjust(photos, nominal)
     seen = np.bincount(np.concatenate([f["k"] for f in photos]), minlength=len(nominal)) >= MIN_VIEWS
@@ -229,23 +232,34 @@ def fit(photos, nominal, marker_ids):
     K, dist = _camera(p)
     board = board_poses(photos, points, K, dist)
     return {"K": K, "dist": dist, "rms": rms, "points": points, "seen": seen, "poses": board, "p": p, "used": photos,
-            "dropped": dropped, "corners": sum(len(f["k"]) for f in photos) + dropped,
+            "dropped": dropped, "limit_px": limit, "corners": sum(len(f["k"]) for f in photos) + dropped,
             "deck": intersect_markers(photos, board, K, dist, marker_ids)}
 
 
 def cross_validate(photos, nominal, target):
     """Refit on 4/5 of the photos and score the rest."""
     order = np.random.default_rng(SEED).permutation(len(photos))
-    out = {"held_out_px": [], "params": [], "seam_mm": [], "deck_nominal_px": [], "deck_measured_px": []}
+    out = {"held_out_px": [], "params": [], "seam_mm": [], "deck_nominal_px": [], "deck_measured_px": [],
+           "held_out_dropped": 0, "held_out_corners": 0}
     for k in range(FOLDS):
         test = set(order[k::FOLDS].tolist())
         train = [f for i, f in enumerate(photos) if i not in test]
         held = [photos[i] for i in sorted(test)]
         c = fit(train, nominal, target.markers)
+        error = lambda f, pose: np.linalg.norm(cv2.projectPoints(
+            c["points"][f["k"]], cv2.Rodrigues(pose[0])[0], pose[1], c["K"], c["dist"])[0].reshape(-1, 2) - f["uv"], axis=1)
         poses = board_poses(held, c["points"], c["K"], c["dist"])
-        sq = [((cv2.projectPoints(c["points"][f["k"]], cv2.Rodrigues(R)[0], t, c["K"], c["dist"])[0].reshape(-1, 2)
-                - f["uv"]) ** 2).sum(1) for f, (R, t) in zip(held, poses)]
-        out["held_out_px"].append(float(np.sqrt(np.concatenate(sq).mean())))
+        total, kept = sum(len(f["k"]) for f in held), []
+        for f, pose in zip(held, poses):             # the outlier limit of the training photos
+            good = error(f, pose) <= c["limit_px"]
+            if good.sum() >= MIN_REFERENCE:
+                kept.append({**f, "k": f["k"][good], "uv": f["uv"][good]})
+        held = kept
+        poses = board_poses(held, c["points"], c["K"], c["dist"])
+        e = np.concatenate([error(f, pose) for f, pose in zip(held, poses)])
+        out["held_out_px"].append(float(np.sqrt((e ** 2).mean())))
+        out["held_out_dropped"] += int(total - len(e))
+        out["held_out_corners"] += int(total)
         out["params"].append(c["p"])
         out["seam_mm"].append(seam_report(c["points"][c["seen"]], nominal[c["seen"]])["shift_mm"])
         for key, corners in (("deck_nominal_px", target.markers), ("deck_measured_px", c["deck"])):
@@ -336,7 +350,8 @@ def write_outputs(r, target, folder, source):
           f"- RMS de reprojeção: {r['rms']:.4f} px (pare se passar de {RMS_STOP_PX} px)",
           f"- Cantos de referência descartados por erro acima de {CORNER_OUTLIER:.0f}σ: {r['dropped']} de {r['corners']}",
           f"- Fotos com o alvo girado cerca de 90°: {r['turned']:.0%} (mínimo {MIN_TURNED:.0%})",
-          f"- Erro em fotos fora do ajuste: {min(v['held_out_px']):.3f} a {max(v['held_out_px']):.3f} px nos {FOLDS} grupos",
+          f"- Erro em fotos fora do ajuste: {min(v['held_out_px']):.3f} a {max(v['held_out_px']):.3f} px nos {FOLDS} grupos "
+          f"({v['held_out_dropped']} de {v['held_out_corners']} cantos descartados pelo mesmo limite)",
           f"- Distância: {min(r['distance']):.0f} a {max(r['distance']):.0f} mm; inclinação até {max(r['tilt']):.0f}°",
           f"- Curvatura da placa (faixa de alturas em torno do melhor plano): {r['bend_mm']:.2f} mm",
           "", "## Câmera", "", "| Parâmetro | Valor | Desvio entre os 5 ajustes |", "|---|---|---|"]

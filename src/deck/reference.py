@@ -13,6 +13,7 @@ from dataclasses import dataclass
 import cv2
 import numpy as np
 
+from src.deck.detect import marker_gap_share, refine_x_corners, square_sides
 from src.deck.estimator import refine
 from src.geometry import exp_so3, log_so3
 from src.pose import solve_in_front
@@ -42,6 +43,12 @@ class Reference:
     corners: np.ndarray
     source: str                    # DECODED or SEEDED
 
+    @property
+    def cov(self):
+        """Covariance with the noise of the reference's own residual."""
+        n = len(self.ids)
+        return self.rms_px ** 2 * n / (2 * n - 6) * self.unit_cov
+
 
 class ReferenceEstimator:
     def __init__(self, target, camera, config=None, seeded=True):
@@ -52,6 +59,7 @@ class ReferenceEstimator:
         # The four squares around a corner, half a square away: two diagonals of opposite colour.
         s = target.geo["referencia"]["casa_mm"]
         self.square, self.history, self.frame = s, [], -1
+        self.gap_share = marker_gap_share(target.geo)
         # Seeding looks for X corners, and the paint around them tells one from the next.
         self.near = np.array([[-1, -1, 0], [1, 1, 0], [1, -1, 0], [-1, 1, 0]], float) * 0.08 * s
         columns = target.geo["referencia"]["casas"][0] - 1
@@ -65,7 +73,9 @@ class ReferenceEstimator:
         if ci is None:
             return np.empty(0, int), np.empty((0, 2))
         pairs = [(self.index[int(i)], c) for c, i in zip(cc.reshape(-1, 2), ci.ravel()) if int(i) in self.index]
-        return np.array([k for k, _ in pairs], int), np.array([c for _, c in pairs], float).reshape(-1, 2)
+        k, uv = np.array([k for k, _ in pairs], int), np.array([c for _, c in pairs], float).reshape(-1, 2)
+        sides = square_sides(self.points[k], uv, self.square) if len(k) >= 6 else None
+        return k, uv if sides is None else refine_x_corners(gray, uv, sides, self.gap_share)
 
     def fit(self, k, uv, start=None):
         """Pose on corners k, dropping those that do not fit. None if too few remain."""
@@ -135,7 +145,8 @@ class ReferenceEstimator:
                 at = self.project(self.points, R, t)
                 side = np.linalg.norm(self.project(self.points + [self.square, 0, 0], R, t) - at, axis=1)
                 side = np.minimum(side, np.linalg.norm(self.project(self.points + [0, self.square, 0], R, t) - at, axis=1))
-                share = 0.3 if step == 0 else 0.2
+                # Wide at first, to reach the corner. The last round stays clear of the ChArUco markers.
+                share = (0.3, 0.2)[step] if step < c.search_rounds - 1 else self.gap_share
                 win = int(np.clip(share * np.median(side), 2, 12))
                 margin = win + 2
                 inside = np.flatnonzero((at > margin).all(1) & (at[:, 0] < w - margin) & (at[:, 1] < h - margin))
@@ -146,9 +157,12 @@ class ReferenceEstimator:
                                        SUBPIX).reshape(-1, 2).astype(float)
                 moved = np.linalg.norm(got - at[inside], axis=1)
                 ok = moved < win                     # cornerSubPix gives the start back when it fails
-                found = self.fit_seeded(inside[ok], got[ok], (R, t))
-                if found is None:
+                better = self.fit_seeded(inside[ok], got[ok], (R, t))
+                last = step == c.search_rounds - 1
+                if better is None or last and (better.rms_px > c.max_rms_px or len(better.ids) < 0.8 * len(found.ids)):
+                    found = found if last else None         # strong blur: the wide window is the one that holds
                     break
+                found = better
                 R, t = found.R, found.t
             if found is None:
                 continue
@@ -174,9 +188,9 @@ class ReferenceEstimator:
         finally:
             c.max_rms_px, c.max_corner_px = strict, limit
 
-    def step(self, gray):
-        """Reference of the next frame of a sequence, or None."""
-        self.frame += 1
+    def step(self, gray, frame=None):
+        """Reference of the next frame of a sequence, or None. `frame` tells how many were skipped."""
+        self.frame = self.frame + 1 if frame is None else frame
         k, uv = self.decode(gray)
         found = self.fit(k, uv)
         if found is None and self.seeded and self.history:

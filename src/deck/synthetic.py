@@ -107,8 +107,9 @@ class DeckRenderer:
         factor = PX_PER_MM / (self.K[0, 0] / t[2])
         source, reduction = _page_at(int(np.clip(round(np.log(max(factor, 0.5)) / np.log(1.1)), -7, 40)))
         x0, y0 = self.geo["origem_do_alvo_no_referencial_do_deque_mm"][:2]
-        mx = ((px - x0) * PX_PER_MM - reduction // 2) / reduction
-        my = ((py - y0) * PX_PER_MM - reduction // 2) / reduction
+        # An edge drawn at column n of the page lies between pixels n - 1 and n, at index n - 0.5.
+        mx = ((px - x0) * PX_PER_MM - 0.5 - reduction // 2) / reduction
+        my = ((py - y0) * PX_PER_MM - 0.5 - reduction // 2) / reduction
         behind = s <= 0
         mx[behind], my[behind] = -10, -10
         image = cv2.remap(source, mx.astype(np.float32), my.astype(np.float32), cv2.INTER_LINEAR,

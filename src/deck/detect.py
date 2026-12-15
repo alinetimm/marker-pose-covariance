@@ -100,3 +100,40 @@ class MarkerDetector:
             refined = refine_edges(gray, c)
             out[i] = (c.astype(float), False) if refined is None else (refined, True)
         return out
+
+
+X_CORNER = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 40, 1e-3)
+
+
+def square_sides(plane_points, uv, square_mm):
+    """Shorter side, in px, of the board square at each detected corner, from a homography."""
+    xy = np.asarray(plane_points, float)[:, :2]
+    H = cv2.findHomography(xy, np.asarray(uv, float), cv2.RANSAC, 3.0)[0]
+    if H is None:
+        return None
+    move = lambda p: cv2.perspectiveTransform(p.reshape(-1, 1, 2), H).reshape(-1, 2)
+    at = move(xy)
+    return np.minimum(*(np.linalg.norm(move(xy + step) - at, axis=1) for step in ([square_mm, 0.0], [0.0, square_mm])))
+
+
+def refine_x_corners(gray, uv, sides, gap_share):
+    """X corners refined in a window that ends before the ChArUco marker inside the square.
+
+    gap_share is the white gap between marker and square, over the side of the square. With
+    the default window of CharucoDetector the border of that marker enters the fit: in
+    synthetic images at 2.3 m it moves the corners by 0.3 px and the pose by 0.5 degrees.
+    """
+    out = np.array(uv, float)
+    windows = np.clip(np.asarray(sides) * gap_share, 2, 8).astype(int)
+    for w in np.unique(windows):
+        pick = windows == w
+        at = out[pick].astype(np.float32).reshape(-1, 1, 2)
+        new = cv2.cornerSubPix(gray, at.copy(), (int(w), int(w)), (-1, -1), X_CORNER).reshape(-1, 2)
+        ok = np.abs(new - at.reshape(-1, 2)).max(1) < 2.0
+        out[pick] = np.where(ok[:, None], new, out[pick])
+    return out
+
+
+def marker_gap_share(geo):
+    ref = geo["referencia"]
+    return (ref["casa_mm"] - ref["marcador_mm"]) / 2 / ref["casa_mm"]
