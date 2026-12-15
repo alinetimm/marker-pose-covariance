@@ -51,3 +51,10 @@ Taxa de referência (`results/deck5/synthetic_reference_rate.json`):
   notebook. Aqui o processamento levou 14.8 ms por quadro (mediana). Com 4 núcleos não perdeu quadros, e com 2
   não acompanhou.
 - Rolling shutter: o renderizador não o simula.
+
+## Decisões da Aline (15 dez.)
+
+- Fase A aprovada. Alvo 2xA4 impresso.
+- Não há captura de movimento nem braço robótico: só a webcam C270 e uma pessoa. A referência continua sendo o
+  ChArUco. A covariância dela entra somada no NEES, e o artigo declara esse limite.
+- D1, D2 e D4 seguem em aberto.
