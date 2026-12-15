@@ -30,48 +30,69 @@ existem. A contribuição é a confiança que se mede sem referência.
 
 ## 2. Alvo
 
-Arquivos em `alvo/deck5/` (gerados por `gerar_deck.py`):
+A Aline só tem impressora A4 (15 dez.). O alvo escolhido é o **2xA4**: 420 × 297 mm, montado com duas
+folhas A4 em retrato e um adesivo central. Arquivos em `alvo/deck5/` (gerados por `gerar_deck.py`):
 
-| | A3 paisagem (recomendado) | A4 paisagem (reserva) |
-|---|---|---|
-| Deque | ArUco DICT_4X4_50, ids 0 a 4 | igual |
-| Marcadores dos cantos | 70 mm | 46 mm |
-| Marcador central | 50 mm | 34 mm |
-| Espalhamento dos centros | 300 × 180 mm | 200 × 120 mm |
-| Referência | ChArUco 13 × 9, casa 30 mm, ids 5 em diante | casa 20 mm |
-| Cantos de referência válidos (em X) | 44 de 96 | 44 de 96 |
+- `deck5_2xA4_1_esquerda.pdf`, `deck5_2xA4_2_direita.pdf`: as duas metades;
+- `deck5_2xA4_3_adesivo_centro.pdf`: o marcador central (com uma cópia de reserva);
+- `geometria_deck5_2xA4.json`: posições nominais dos 20 cantos do deque e dos cantos de referência;
+- `deck5_2xA4_preview.png`: o alvo montado.
+
+| | 2xA4 (escolhido) | A3 (se houver gráfica) | A4 (reserva) |
+|---|---|---|---|
+| Deque | ArUco DICT_4X4_50, ids 0 a 4 | igual | igual |
+| Marcadores dos cantos | 70 mm | 70 mm | 46 mm |
+| Marcador central | 50 mm | 50 mm | 34 mm |
+| Espalhamento dos centros | 270 × 180 mm | 300 × 180 mm | 200 × 120 mm |
+| Referência | ChArUco 12 × 9, casa 30 mm, ids 5 em diante | 13 × 9, casa 30 mm | 13 × 9, casa 20 mm |
+| Cantos de referência válidos (em X) | 28 de 88 | 44 de 96 | 44 de 96 |
+
+No 2xA4 a emenda cai na divisa entre as colunas 6 e 7 do ChArUco e passa pelo buraco central. Os 4
+cantos de referência sobre a emenda ficam fora da lista de válidos. O buraco central tem 4 × 3 casas, e
+o marcador central entra como adesivo e cobre a emenda nesse trecho. Pequenos desalinhamentos da emenda
+não importam, porque a calibração por fotos mede a posição 3D de cada canto.
 
 O marcador central é menor que os dos cantos. Na aproximação final, os cantos saem do campo de visão e o
 centro continua visível. O id 0 é o mesmo do estudo atual.
 
 A referência ChArUco substitui o tabuleiro de xadrez. Ela tem três vantagens:
-- os cantos ficam espalhados pela folha toda, com braço de alavanca maior que o do tabuleiro antigo;
-- continua dando pose quando parte da folha está coberta (o tabuleiro antigo precisava de todos os
+- os cantos ficam espalhados pelo alvo todo, com braço de alavanca maior que o do tabuleiro antigo;
+- continua dando pose quando parte do alvo está coberta (o tabuleiro antigo precisava de todos os
   cantos);
 - os cantos são em X. Isso testa a hipótese do canto em L de M2 (ArUco em L contra ChArUco em X na mesma
   imagem).
 
+### Montagem do 2xA4
+
+1. Imprima as 3 folhas em 100% ("tamanho real", sem "ajustar à página"), de preferência em papel de 120
+   g/m² ou mais, e confira cada régua de 100 mm com uma régua de verdade.
+2. Recorte a folha **esquerda** na linha dos dois traços verticais (margens de cima e de baixo). Use
+   estilete e régua metálica. O corte passa rente à borda das casas pretas.
+3. Cole a folha **direita** na placa (MDF de 6 mm ou mais, ou outra placa plana e rígida), com cola em
+   bastão ou spray espalhada por igual.
+4. Cole a folha **esquerda** por cima da margem branca da direita, com a borda recortada encostada nos
+   traços da direita. As casas pretas e brancas das duas metades têm que continuar em linha reta.
+5. Recorte um adesivo central (70 × 70 mm, pelas marcas de canto) e cole no centro do buraco branco
+   central, cobrindo a emenda. O marcador fica com as bordas paralelas às do tabuleiro.
+6. Deixe secar sob peso. Antes de gravar, faça a calibração por fotos (seção 4), que mede onde cada
+   canto ficou de fato.
+
 ### Checagem sintética (`conferir_deteccao.py`)
 
-O script renderiza a página com o K de `calib/camera.yaml` em 4 distâncias (0.8, 1.2, 1.7, 2.5 m),
-4 inclinações (0, 30, 50, 65°) e 3 borrões horizontais (0, 2, 4 px), com ruído. É uma checagem do
-desenho, não um resultado do artigo.
+O script renderiza o alvo montado com o K de `calib/camera.yaml` em 4 distâncias (0.8, 1.2, 1.7,
+2.5 m), 4 inclinações (0, 30, 50, 65°) e 3 borrões horizontais (0, 2, 4 px), com ruído. É uma checagem
+do desenho, não um resultado do artigo.
 
-| A3 | Deque 5/5 | Referência ≥ 30 cantos |
+| 2xA4 | Deque 5/5 | Referência ≥ 70% dos cantos válidos |
 |---|---|---|
 | sem borrão | 16/16 vistas | 14/16 |
 | borrão 2 px | 16/16 | 7/16 |
 | borrão 4 px | 10/16 | 2/16 |
 
-| A4 | Deque 5/5 | Referência ≥ 30 cantos |
-|---|---|---|
-| sem borrão | 16/16 | 10/16 |
-| borrão 2 px | 12/16 | 3/16 |
-| borrão 4 px | 6/16 | 0/16 |
-
-Sem borrão, no A3, o erro de rotação mediano é 0.55° com o marcador central sozinho (máximo 130°, uma
-inversão do IPPE a 2.5 m e 65°) e 0.04° com os 5 marcadores (máximo 1.0°). No A4, 2.0° contra 0.13°.
-Nenhum id fora dos dois conjuntos foi detectado.
+Sem borrão, o erro de rotação mediano é 0.55° com o marcador central sozinho (máximo 130°, uma inversão
+do IPPE a 2.5 m e 65°) e 0.07° com os 5 marcadores (máximo 0.47°). Nenhum id fora dos dois conjuntos
+foi detectado. O A3 dá números quase iguais. O A4 numa folha só é pior: a referência fica com pelo menos 30 dos
+44 cantos em 10 de 16 vistas sem borrão, e o erro mediano do centro sozinho sobe para 2.0°.
 
 **Problema encontrado: a referência é mais frágil que o deque sob borrão.** Os marcadores do ChArUco
 têm módulos de 4 mm, e os do deque têm 12 mm. Com borrão, o ChArUco deixa de decodificar antes do
@@ -80,14 +101,10 @@ deque. Se nada for feito, os quadros rápidos ficam sem referência, que é o vi
 Duas medidas, nesta ordem:
 1. **Exposição curta e fixa** na gravação (ver seção 4). O borrão é a velocidade vezes o tempo de
    exposição, então 4 ms em vez de 15 ms reduz o borrão a cerca de um quarto.
-2. **Referência semeada.** Quando o ChArUco não decodifica, as posições dos 44 cantos em X são previstas
+2. **Referência semeada.** Quando o ChArUco não decodifica, as posições dos cantos em X são previstas
    a partir da pose de referência do quadro anterior e refinadas com `cornerSubPix`. A pose só é aceita
-   se o resíduo de PnP dos 44 cantos ficar abaixo de um limiar. A semente escolhe qual canto procurar.
+   se o resíduo de PnP dos cantos ficar abaixo de um limiar. A semente escolhe qual canto procurar.
    A posição final sai da imagem. A taxa de quadros com referência entra na tabela de cada gravação.
-
-**Recomendação: imprimir em A3** (gráfica ou copiadora) e colar numa placa rígida (MDF de 6 mm ou mais).
-Imprimir em dois A4 não serve: a emenda passaria pelo marcador central. A régua de 100 mm na margem
-confere a escala.
 
 ## 3. Algoritmo
 
@@ -161,7 +178,7 @@ medidos em operação) e citá-los. Uma plataforma com servo daria repetibilidad
 | II. Trabalhos relacionados | Os 5 temas da revisão + tabuleiros e mapas de marcadores | revisão + novo |
 | III. Um marcador não sabe o próprio erro | E1 a E5 enxutos: NEES 84 a 185, parte estática, velocidade, ambiguidade | artigo atual, cerca de 1 página |
 | IV. Estimador do deque | Passos 1 a 6 | novo |
-| V. Bancada e protocolo | Alvo A3, referência ChArUco, D0 a D8 | novo |
+| V. Bancada e protocolo | Alvo 2xA4, referência ChArUco, D0 a D8 | novo |
 | VI. Resultados | Ablação A a E por perturbação, gates, oclusão | novo |
 | VII. Discussão e limitações | Referência compartilhada, movimento manual, escala da bancada | revisão |
 
@@ -175,7 +192,7 @@ experimental:
 ## 6. O que falta da Aline
 
 1. Prazo de submissão do CROS 2027.
-2. Impressão em A3 e placa rígida.
+2. Placa rígida (MDF de 6 mm ou mais) para montar o alvo 2xA4.
 3. Se há na FURG captura de movimento, braço robótico ou plataforma com servo.
 4. Roll e pitch típicos do Whiteboat (amplitude e período), se existirem medidos.
 5. D2: tolerância de pouso do Hydrone em graus e mm.
