@@ -1,0 +1,53 @@
+# Fase A do deque de 5 marcadores: código antes da gravação
+
+Todos os números abaixo vêm de imagem ou ruído sintético. Servem para conferir o código e o desenho do
+alvo, e não entram no artigo.
+
+## O que existe
+
+| Tarefa | Arquivo | Conferência |
+|---|---|---|
+| A1 | `scripts/record_video.py`, `scripts/deck/guides.py` | `.json` por tomada com os controles lidos no início e no fim; guias D0 a D8 |
+| A2 | `calib/calibrate.py --alvo deck5`, `src/deck/calibration.py` | emenda de +0.50/−0.20 mm medida como +0.502/−0.200 mm; cantos do deque a menos de 0.05 mm |
+| A3 | `src/deck/estimator.py` | ANEES 6.03 com σ fixo e 6.41 com σ̂ online (o esperado é 6 e 6.375) |
+| A4 | `src/deck/reference.py` | tabela de borrão abaixo |
+| A5 | `src/deck/filter.py`, `src/deck/tracker.py` | em perda de até 0.9 s, NEES abaixo de 14.45 em 100% dos quadros, a ±10°/5 s e ±20°/1.5 s |
+| A6 | `scripts/deck/live_deck.py`, `video/ROTEIRO_DECK5.md` | 2040 de 2040 quadros a 30 Hz, gravando |
+
+Taxa de referência (`results/deck5/synthetic_reference_rate.json`):
+
+| Borrão | Só decodificando | Com a semente | Erro de rotação dos semeados, mediana e p95 |
+|---|---|---|---|
+| 0 px | 100% | 100% | |
+| 2 px | 99% | 100% | 1 quadro só |
+| 4 px | 65% | 100% | 0.10° e 0.27° |
+| 6 px | 47% | 100% | 0.14° e 0.50° |
+
+## O que muda o plano
+
+1. **A referência não é melhor que o deque.** Com o mesmo ruído por canto, o desvio de rotação da referência
+   é 1.1 a 1.7 vez o do deque, porque são 28 cantos em 300 × 210 mm contra 20 em 340 × 250 mm. Nas imagens
+   sintéticas ela errou mais que o deque em todas as vistas (`synthetic_reference_quality.json`). Para o
+   marcador central sozinho ela serve, com erro 3 a 13 vezes menor.
+2. **Sem referência a 3 m** se a sequência começa lá. Andando de perto para longe, a semente chegou a 3.2 m.
+   D7 deve começar perto.
+3. **A covariância de primeira ordem falha de frente e de longe** (`synthetic_frontal_limits.json`): de 0 a 3°,
+   o NEES fica abaixo de 14.45 em 96 a 97% dos quadros a 2 m, 89 a 95% a 2.5 m e 79 a 86% a 3 m. Afeta D8.
+4. **As fotos de calibração precisam do alvo girado 90°** em parte delas. Sem isso, o desvio da emenda em x
+   errou até 0.36 mm. O `capture_stills.py --alvo deck5` pede 45 fotos giradas de 150.
+5. **σ̂ online com um marcador não serve sozinho**: são 2 graus de liberdade. O padrão provisório combina σ̂
+   com o σ fixo. A escolha é D7.
+
+## Valores provisórios no código
+
+- Ruído: σ0 = 0.362 px e c = 0.116 (modelo de velocidade por máxima verossimilhança da Fase 1).
+- Gates: resíduo a 99%, consenso a 99.9%, razão de ambiguidade 3.
+- Filtro: perdido depois de 1.5 s sem marcador.
+- Balanço dos guias: ±10° em 4 a 6 s e ±20° em 1 a 2 s.
+
+## O que não foi testado
+
+- A câmera real, a leitura dos controles pelo `v4l2-ctl` (não está instalado nesta máquina) e a velocidade no
+  notebook. Aqui o processamento levou 14.8 ms por quadro (mediana). Com 4 núcleos não perdeu quadros, e com 2
+  não acompanhou.
+- Rolling shutter: o renderizador não o simula.

@@ -41,7 +41,7 @@ class FilterConfig:
     calm_s: float = 3.0               # and it decays back with this time constant
     gate_p: float = 0.9999            # measurement against prediction, chi2(6)
     max_rejections: int = 3           # then the measurement is believed and the filter restarts
-    max_coast_s: float = 1.0          # longer without a measurement: lost
+    max_coast_s: float = 1.5          # longer without a measurement: lost
     w_sd: float = 1.5                 # rad/s, at the start
     v_sd: float = 400.0               # mm/s, at the start
     lag_s: float = 0.3                # velocity changes are measured over this time
