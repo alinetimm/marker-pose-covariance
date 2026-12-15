@@ -132,6 +132,18 @@ def view(distance_mm, tilt_deg, azimuth_deg=30.0, offset_mm=(0.0, 0.0)):
     return R, t + np.array([*offset_mm, 0.0])
 
 
+
+def rocking(K, distance, azimuth, frames, speed_px, amplitude_deg=15.0):
+    """Poses of a rocking target whose corners move by about speed_px per frame at the fastest point."""
+    amplitude = np.radians(amplitude_deg)
+    omega = speed_px / (K[0, 0] / distance * 200 * amplitude)     # the corners are about 200 mm from the axis
+    R0, t0 = view(distance, 25, azimuth)
+    axis = np.array([np.sin(np.radians(azimuth)), np.cos(np.radians(azimuth)), 0.2])
+    axis /= np.linalg.norm(axis)
+    for k in range(frames):
+        yield cv2.Rodrigues(axis * amplitude * np.sin(omega * k))[0] @ R0, t0 + [20 * np.sin(omega * k), 0, 0]
+
+
 def marker_rect(target, marker_id, margin_mm=6.0, share=1.0):
     """Rectangle over a marker; share < 1 covers only that fraction of its width, from the left."""
     c = target.markers[marker_id]

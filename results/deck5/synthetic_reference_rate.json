@@ -1,0 +1,67 @@
+{
+ "scope": "synthetic images, nominal target, camera of calib/camera.yaml",
+ "distances_mm": [
+  800,
+  1200,
+  1700,
+  2200
+ ],
+ "by_blur_px": {
+  "0": {
+   "decoded_only": 144,
+   "with_seed": 144,
+   "seeded": 0,
+   "frames": 144,
+   "rot_deg_median_p95": [
+    0.046,
+    0.208
+   ]
+  },
+  "2": {
+   "decoded_only": 144,
+   "with_seed": 144,
+   "seeded": 0,
+   "frames": 144,
+   "rot_deg_median_p95": [
+    0.041,
+    0.31
+   ]
+  },
+  "4": {
+   "decoded_only": 97,
+   "with_seed": 144,
+   "seeded": 47,
+   "frames": 144,
+   "rot_deg_median_p95": [
+    0.042,
+    0.186
+   ],
+   "seeded_rot_deg_median_p95": [
+    0.105,
+    0.304
+   ],
+   "seeded_trans_mm_median_p95": [
+    0.49,
+    2.15
+   ]
+  },
+  "6": {
+   "decoded_only": 71,
+   "with_seed": 144,
+   "seeded": 73,
+   "frames": 144,
+   "rot_deg_median_p95": [
+    0.056,
+    0.217
+   ],
+   "seeded_rot_deg_median_p95": [
+    0.116,
+    0.271
+   ],
+   "seeded_trans_mm_median_p95": [
+    0.73,
+    3.44
+   ]
+  }
+ }
+}
