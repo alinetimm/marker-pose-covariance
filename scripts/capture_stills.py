@@ -18,10 +18,12 @@ Run: .venv/bin/python scripts/capture_stills.py
 Then: .venv/bin/python calib/calibrate.py --fotos data/raw/E0_stills
 
 For the target with 5 markers, add --alvo deck5 to both commands; the photos go to
-data/raw/D_stills.
+data/raw/D_stills. There the photos are taken by themselves: hold still for a moment in a
+view that is still missing, and a shutter sound confirms each one.
 """
 import argparse
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -45,6 +47,7 @@ PHOTO_TARGET = 25
 TILTED_TARGET = 9
 SIDE_TARGET = 4
 REPEAT_MOVE_PX = 15.0
+AUTO_FRAMES = 3              # good frames in a row before the automatic trigger
 DARK_BOARD, BRIGHT_BOARD = 70, 225   # mean gray inside the board region
 SIDE_LABEL = {"esquerda": "esquerdo", "direita": "direito", "topo": "de cima", "base": "de baixo"}
 WINDOW = "capture_stills"
@@ -109,7 +112,7 @@ def evaluate(gray, geo, K, limits, previous=None, dt_s=None):
     """Check one frame. `previous` holds the corners of the frame before it."""
     check = Check(corners=detect_board(gray, geo))
     if check.corners is None:
-        check.problems.append("tabuleiro incompleto")
+        check.problems.append(geo["problem"]() if "problem" in geo else "tabuleiro incompleto")
         return check
     pts = check.corners.reshape(-1, 2)
     h, w = gray.shape[:2]
@@ -180,12 +183,20 @@ class Session:
         rows = (p["corners"].reshape(-1, 2)[1] - p["corners"].reshape(-1, 2)[0] for p in self.photos)
         return sum(abs(d[1]) > abs(d[0]) for d in rows)
 
-    def is_repeat(self, check):
+    def wants(self, check):
+        """True if the automatic trigger should take this view."""
+        return not self.is_repeat(check) and len(self.photos) < self.photo_target
+
+    def status(self, check):
+        """Extra text lines of the live view."""
+        return []
+
+    def is_repeat(self, check, move_px=REPEAT_MOVE_PX, turn=MIN_NORMAL_CHANGE):
         """True if a saved photo already has about the same position and orientation."""
         for p in self.photos:
             moved = np.linalg.norm(p["corners"] - check.corners, axis=2).mean()
-            if moved < REPEAT_MOVE_PX and p["normal"] is not None and check.normal is not None \
-                    and np.linalg.norm(p["normal"][:2] - check.normal[:2]) < MIN_NORMAL_CHANGE:
+            if moved < move_px and p["normal"] is not None and check.normal is not None \
+                    and np.linalg.norm(p["normal"][:2] - check.normal[:2]) < turn:
                 return True
         return False
 
@@ -228,7 +239,7 @@ def banner(view, lines):
         cv2.putText(view, text, (10, 28 + 30 * i), cv2.FONT_HERSHEY_SIMPLEX, 0.7, color, 2, cv2.LINE_AA)
 
 
-def draw(frame, check, session, pattern, message):
+def draw(frame, check, session, pattern, message, auto=False):
     """Return an annotated copy; the frame itself stays clean for saving."""
     h, w = frame.shape[:2]
     view = frame.copy()
@@ -262,12 +273,15 @@ def draw(frame, check, session, pattern, message):
          f"cima {sides['topo']} baixo {sides['base']}", (255, 255, 255)),
         (f"Inclinacao: {fmt(check.tilt_deg, '.0f')} graus   Nitidez: {fmt(check.sharpness, '.0f')}   "
          f"Velocidade: {fmt(check.speed, '.2f')} px/quadro", (255, 255, 255)),
-        ("PRONTO: aperte espaco" if check.ok else "NAO SALVA: " + ", ".join(check.problems),
+        (("PRONTO" if auto else "PRONTO: aperte espaco") if check.ok else "NAO SALVA: " + ", ".join(check.problems),
          GREEN if check.ok else RED),
         ("Faca agora: " + step, YELLOW),
     ]
     if check.corners is not None and session.is_repeat(check):
         lines.append(("Pose repetida: mude antes de salvar", YELLOW))
+    lines += session.status(check)
+    if auto:
+        lines.append(("AUTOMATICO: segure parado que eu tiro a foto (A desliga)", GREEN))
     if check.light:
         lines.append((check.light, YELLOW))
     if message:
@@ -361,13 +375,20 @@ def open_camera(device, raw_jpeg=False):
     return cap
 
 
-def run(cap, session, geo, K, limits):
+def play(name):
+    """Short system sound, so the photos can be followed without looking at the screen."""
+    path, player = Path(f"/usr/share/sounds/freedesktop/stereo/{name}.oga"), shutil.which("paplay")
+    if path.exists() and player:
+        subprocess.Popen([player, str(path)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def run(cap, session, geo, K, limits, auto=False):
     grabber = FrameGrabber(cap)
     grabber.start()
     cv2.namedWindow(WINDOW, cv2.WINDOW_NORMAL)
     cv2.resizeWindow(WINDOW, WIDTH, HEIGHT)
     previous, previous_stamp, count = None, None, 0
-    message, message_until = "", 0.0
+    message, message_until, steady, finished = "", 0.0, 0, False
     try:
         while True:
             item = grabber.next_frame(count)
@@ -381,14 +402,23 @@ def run(cap, session, geo, K, limits):
             previous, previous_stamp = check.corners, stamp
 
             now = time.monotonic()
-            cv2.imshow(WINDOW, draw(frame, check, session, geo["padrao"], message if now < message_until else ""))
+            cv2.imshow(WINDOW, draw(frame, check, session, geo["padrao"], message if now < message_until else "", auto))
             key = cv2.waitKey(1) & 0xFF
             if key in (ord("q"), 27):
                 break
-            if key == ord(" "):
+            if key == ord("a"):
+                auto = not auto
+            steady = steady + 1 if auto and check.ok and session.wants(check) else 0
+            shoot = steady >= AUTO_FRAMES
+            if key == ord(" ") or shoot:
                 if check.ok:
+                    steady = 0
                     path = session.save(frame, check)
                     message = f"Salva: {path.name}"
+                    play("camera-shutter")
+                    if len(session.photos) >= session.photo_target and not finished:
+                        finished = True
+                        play("complete")
                     print(f"{path.name}: inclinação {check.tilt_deg:.1f}°, nitidez {check.sharpness:.0f}, "
                           f"cobertura {session.coverage:.0%}")
                 else:
@@ -413,6 +443,8 @@ def main(argv=None):
     ap.add_argument("--focal-px", type=float, default=1420, help="nominal focal length for the live tilt")
     ap.add_argument("--min-sharpness", type=float, default=Limits.min_sharpness,
                     help="min Laplacian variance inside the board region")
+    ap.add_argument("--auto", action=argparse.BooleanOptionalAction, default=None,
+                    help="take each useful photo without a key (default: on with --alvo deck5); A switches it")
     ap.add_argument("--max-speed", type=float, default=Limits.max_speed,
                     help="max mean corner speed against the previous frame (px/frame)")
     a = ap.parse_args(argv)
@@ -424,14 +456,19 @@ def main(argv=None):
     else:
         geo = carregar_geometria()
     a.out = a.out or ROOT / ("data/raw/D_stills" if a.alvo == "deck5" else "data/raw/E0_stills")
-    session = Session(a.out, geo, K)
+    if a.alvo == "deck5":
+        from deck.photo_session import DeckSession
+        session = DeckSession(a.out, geo, K)
+    else:
+        session = Session(a.out, geo, K)
     print(f"{len(session.photos)} fotos já em {a.out}.")
     a.device = a.device or find_camera()
     print(f"Câmera: {a.device}")
     cap = open_camera(a.device)
     try:
         lock_controls(a.device, a.exposure, a.gain, a.white_balance)
-        run(cap, session, geo, K, Limits(a.min_sharpness, a.max_speed))
+        run(cap, session, geo, K, Limits(a.min_sharpness, a.max_speed),
+            a.alvo == "deck5" if a.auto is None else a.auto)
     finally:
         cap.release()
     print(f"Total: {len(session.photos)} fotos, {session.n_tilted} acima de {TILT_TARGET_DEG:.0f}°, "

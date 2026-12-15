@@ -57,3 +57,20 @@ def default_target():
 def single_marker_model(points):
     """Marker model in the deck frame itself: no change of frame."""
     return MarkerModel(np.asarray(points, float), np.eye(3), np.zeros(3))
+
+
+MAX_ASSEMBLY_MM = 4.0
+
+
+def assembly_error_mm(points, uv):
+    """Median distance, on the sheet, between where corners are and where the drawing has them.
+
+    A flat sheet assembled as drawn maps to the image by one homography, up to lens distortion
+    and a bend of a few mm. Sheets glued with a gap do not, whatever the camera.
+    """
+    xy = np.asarray(points, float)[:, :2]
+    H = cv2.findHomography(np.asarray(uv, float), xy, 0)[0]
+    if H is None:
+        return float("inf")
+    on_sheet = cv2.perspectiveTransform(np.asarray(uv, float).reshape(-1, 1, 2), H).reshape(-1, 2)
+    return float(np.median(np.linalg.norm(on_sheet - xy, axis=1)))

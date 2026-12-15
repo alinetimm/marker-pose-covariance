@@ -24,7 +24,7 @@ import cv2
 import numpy as np
 
 from src.deck.detect import MarkerDetector, marker_gap_share, refine_x_corners, square_sides
-from src.deck.target import ROOT, load_target
+from src.deck.target import MAX_ASSEMBLY_MM, ROOT, assembly_error_mm, load_target
 from src.geometry import log_so3
 from src.pose import solve_in_front
 
@@ -57,7 +57,8 @@ def detect_image(gray, name="", target=None):
     sides = square_sides(target.ref_points[k], uv, target.geo["referencia"]["casa_mm"]) if len(k) >= 6 else None
     if sides is not None:
         uv = refine_x_corners(gray, uv, sides, marker_gap_share(target.geo))
-    return {"name": name, "size": gray.shape[::-1], "k": k, "uv": uv,
+    wrong = len(k) >= MIN_REFERENCE and assembly_error_mm(target.ref_points[k], uv) > MAX_ASSEMBLY_MM
+    return {"name": name, "size": gray.shape[::-1], "k": k, "uv": uv, "misassembled": bool(wrong),
             "markers": {i: c for i, (c, refined) in MarkerDetector(target)(gray).items() if refined}}
 
 
@@ -281,7 +282,10 @@ def deck_residuals(photos, result):
 
 def calibrate(photos, target, ruler_mm=100.0):
     """Everything the report needs. ruler_mm: the printed 100 mm ruler, measured with a real one."""
-    used = [f for f in photos if len(f["k"]) >= MIN_REFERENCE]
+    wrong = [f["name"] for f in photos if f.get("misassembled")]
+    if wrong:
+        print(f"AVISO: {len(wrong)} fotos mostram o alvo montado diferente do desenho e ficaram fora: {wrong[0]} a {wrong[-1]}")
+    used = [f for f in photos if len(f["k"]) >= MIN_REFERENCE and not f.get("misassembled")]
     if len(used) < MIN_PHOTOS:
         raise SystemExit(f"Only {len(used)} of {len(photos)} photos have {MIN_REFERENCE} reference corners or more.")
     nominal = target.ref_points * ruler_mm / 100.0
@@ -294,7 +298,7 @@ def calibrate(photos, target, ruler_mm=100.0):
     result.update(turned=turned_share(result["poses"]), validation=validation, seam=seam_report(result["points"][seen], nominal[seen]),
                   bend_mm=bend_mm(np.vstack([result["points"][seen], *result["deck"].values()])),
                   residuals=deck_residuals(used, result), tilt=tilt, distance=distance, ruler_mm=ruler_mm,
-                  total=len(photos))
+                  total=len(photos), misassembled=len(wrong))
     result["warnings"] = warnings_of(result, target)
     return result
 
@@ -347,6 +351,7 @@ def write_outputs(r, target, folder, source):
     L += [f"- **AVISO:** {w}" for w in r["warnings"]] or ["Nenhum aviso."]
     L += ["", "## Resumo", "", f"- Fotos: `{source}`, {r['total']} na pasta, {len(r['used'])} usadas "
           f"(pelo menos {MIN_REFERENCE} cantos de referência)",
+          f"- Fotos fora por mostrarem o alvo montado diferente do desenho: {r['misassembled']}",
           f"- RMS de reprojeção: {r['rms']:.4f} px (pare se passar de {RMS_STOP_PX} px)",
           f"- Cantos de referência descartados por erro acima de {CORNER_OUTLIER:.0f}σ: {r['dropped']} de {r['corners']}",
           f"- Fotos com o alvo girado cerca de 90°: {r['turned']:.0%} (mínimo {MIN_TURNED:.0%})",

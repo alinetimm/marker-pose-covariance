@@ -10,7 +10,7 @@ import cv2
 import numpy as np
 
 from src.deck.detect import MarkerDetector
-from src.deck.target import default_target
+from src.deck.target import MAX_ASSEMBLY_MM, assembly_error_mm, default_target
 from src.pose import solve_in_front
 
 GRID = (4, 3)
@@ -38,7 +38,9 @@ class DeckGuide:
                                      if int(i) in self.index}
         points = [self.target.markers[i] for i in markers] + [self.target.ref_points[self.index[i]][None] for i in ref]
         image = [c for c, _ in markers.values()] + [c[None] for c in ref.values()]
-        out = SimpleNamespace(markers=markers, reference=len(ref), corners=None, outlines={})
+        out = SimpleNamespace(markers=markers, reference=len(ref), corners=None, outlines={}, assembled=True)
+        if len(ref) >= MIN_REFERENCE:
+            out.assembled = assembly_error_mm(np.vstack(points), np.vstack(image)) <= MAX_ASSEMBLY_MM
         if sum(map(len, points)) >= 4:
             ok, rvec, tvec = solve_in_front(np.vstack(points), np.vstack(image), self.K, None)
             if ok:
@@ -50,14 +52,19 @@ class DeckGuide:
     def photo_corners(self, gray, geo=None):
         """Grid of a frame good enough for calibration: the 5 markers and most of the reference."""
         seen = self.look(gray)
+        self.problem = ""
         if len(seen.markers) < PHOTO_MIN_MARKERS or seen.reference < MIN_REFERENCE:
+            self.problem = f"vejo {len(seen.markers)}/5 marcadores e {seen.reference}/28 cantos"
+            return None
+        if not seen.assembled:
+            self.problem = "ALVO MONTADO ERRADO: as folhas nao batem com o desenho"
             return None
         return seen.corners
 
     def geo(self):
         """What capture_stills.py and record_video.py need to know about the target."""
         return {"padrao": GRID, "objp_tabuleiro": self.grid, "detector": self.photo_corners,
-                "photo_targets": PHOTO_TARGETS}
+                "photo_targets": PHOTO_TARGETS, "problem": lambda: self.problem}
 
 
 def glare_by_marker(gray, outlines):
