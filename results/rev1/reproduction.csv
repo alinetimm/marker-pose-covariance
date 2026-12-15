@@ -1,0 +1,174 @@
+key,published,rewritten,status
+EoneRot,0.54,0.545,equal
+EoneTrans,2.2,2.19,equal
+EoneAneesSpeed,9.1,9.11,equal
+EoneInsideSpeed,75,75.2,equal
+EoneMedianFixed,84.3,84.34,equal
+EoneSpeedAFixed,67.6,67.58,equal
+EoneSpeedEFixed,906.3,906.28,equal
+EoneMedianResidual,80.3,80.35,last digit
+EoneMedianEffective,5.3,5.35,equal
+EoneSpeedAEffective,4.3,4.29,equal
+EoneSpeedEEffective,57.5,57.47,equal
+EoneMedianSpeed,5.3,5.32,equal
+EoneSpeedASpeed,5.3,5.25,equal
+EoneSpeedESpeed,5.3,5.32,equal
+btEffectiveEoneLow,4.9,4.90,equal
+btEffectiveEoneHigh,6.0,6.02,equal
+btSpeedEoneLow,5.0,4.96,equal
+btSpeedEoneHigh,5.7,5.71,equal
+EfarRot,2.18,2.174,last digit
+EfarTrans,9.1,9.13,equal
+EfarAneesSpeed,27.6,27.61,equal
+EfarInsideSpeed,54,54.3,equal
+EfarMedianFixed,185.4,185.39,equal
+EfarSpeedAFixed,121.7,121.69,equal
+EfarSpeedEFixed,3288.7,3288.69,equal
+EfarMedianResidual,88.9,88.89,equal
+EfarMedianEffective,11.8,11.76,equal
+EfarSpeedAEffective,7.7,7.72,equal
+EfarSpeedEEffective,208.6,208.55,last digit
+EfarMedianSpeed,12.0,12.03,equal
+EfarSpeedASpeed,9.5,9.45,equal
+EfarSpeedESpeed,19.7,19.70,equal
+btEffectiveEfarLow,9.2,9.17,equal
+btEffectiveEfarHigh,14.2,14.25,equal
+btSpeedEfarLow,9.2,9.16,equal
+btSpeedEfarHigh,14.7,14.66,equal
+EtwoRot,0.47,0.471,equal
+EtwoTrans,1.4,1.41,equal
+EtwoAneesSpeed,12.0,12.04,equal
+EtwoInsideSpeed,72,71.9,equal
+EtwoMedianFixed,95.3,95.26,equal
+EtwoSpeedAFixed,92.2,92.21,equal
+EtwoSpeedEFixed,658.0,657.98,equal
+EtwoMedianResidual,36.3,36.33,equal
+EtwoMedianEffective,10.4,10.41,equal
+EtwoSpeedAEffective,10.8,10.77,equal
+EtwoSpeedEEffective,71.0,70.98,equal
+EtwoMedianSpeed,9.3,9.28,equal
+EtwoSpeedASpeed,13.2,13.17,equal
+EtwoSpeedESpeed,8.4,8.38,equal
+btEffectiveEtwoLow,8.2,8.21,equal
+btEffectiveEtwoHigh,13.2,13.15,equal
+btSpeedEtwoLow,7.7,7.71,equal
+btSpeedEtwoHigh,11.4,11.40,equal
+EthreeRot,0.45,0.447,equal
+EthreeTrans,1.3,1.28,equal
+EthreeAneesSpeed,19.5,19.53,equal
+EthreeInsideSpeed,73,73.2,equal
+EthreeMedianFixed,89.0,89.03,equal
+EthreeSpeedAFixed,23.1,23.07,equal
+EthreeSpeedEFixed,780.2,780.19,equal
+EthreeMedianResidual,21.8,21.82,equal
+EthreeMedianEffective,9.8,9.82,equal
+EthreeSpeedAEffective,2.6,2.59,equal
+EthreeSpeedEEffective,86.1,86.06,equal
+EthreeMedianSpeed,8.1,8.08,equal
+EthreeSpeedASpeed,3.2,3.18,equal
+EthreeSpeedESpeed,8.7,8.75,last digit
+btEffectiveEthreeLow,7.1,7.08,equal
+btEffectiveEthreeHigh,14.7,14.72,equal
+btSpeedEthreeLow,6.2,6.19,equal
+btSpeedEthreeHigh,10.5,10.51,equal
+EfiveRot,0.31,0.314,equal
+EfiveTrans,1.0,1.04,equal
+EfiveAneesSpeed,141.4,141.44,equal
+EfiveInsideSpeed,93,93.2,equal
+EfiveMedianFixed,23.4,23.37,equal
+EfiveSpeedAFixed,17.6,17.60,equal
+EfiveSpeedEFixed,694.3,694.34,equal
+EfiveMedianResidual,15.0,14.98,equal
+EfiveMedianEffective,2.6,2.65,equal
+EfiveSpeedAEffective,2.0,2.01,equal
+EfiveSpeedEEffective,77.4,77.40,equal
+EfiveMedianSpeed,3.0,2.98,equal
+EfiveSpeedASpeed,2.5,2.46,equal
+EfiveSpeedESpeed,4.2,4.23,equal
+btEffectiveEfiveLow,2.1,2.09,equal
+btEffectiveEfiveHigh,3.5,3.45,equal
+btSpeedEfiveLow,2.5,2.47,equal
+btSpeedEfiveHigh,3.5,3.52,equal
+sigmaFactor,3.97,3.971,equal
+speedBase,0.33,0.329,equal
+speedGain,0.07,0.068,equal
+sigmaEffective,0.36,0.365,equal
+ppPoses,31,31.0,equal
+ppScatter,1.7,1.70,equal
+ppBias,77,77.4,equal
+ppTotal,69,68.9,equal
+plShiftMm,1.8,1.85,last digit
+plShiftDeg,0.21,0.215,equal
+plFixedEone,96,91.3,within 5%
+plFixedEtwo,567,565.0,within 5%
+plFixedEthree,1084,1082.9,last digit
+bsMedEone,18.3,17.88,within 5%
+bsMedEtwo,14.5,14.43,last digit
+bsMedEthree,14.5,14.59,last digit
+bcMarkerOnlyEtwo,9.1,9.14,equal
+bcBothEtwo,6.0,6.04,equal
+bcBothEthree,5.6,5.65,equal
+ecRawMin,118,430.7,differs
+ecScale,24,97.9,differs
+ecEtwo,6.3,5.29,differs
+ecEthree,5.1,4.40,differs
+ecFar,28.6,21.80,differs
+rfLow,0.83,0.826,equal
+rfMedian,7.69,7.695,equal
+rfHigh,236,236.0,equal
+rfInsideEtwo,94,93.9,equal
+mlBase,0.36,0.362,equal
+mlGain,0.12,0.116,equal
+mlLow,2.1,2.10,equal
+mlHigh,8.2,8.20,equal
+mlInsideLow,60,60.1,equal
+mlInsideHigh,86,86.4,equal
+efNearAnees,3.4,3.38,equal
+efAfterAnees,111,110.8,equal
+amWrongEone,5.8,5.79,equal
+amGapMin,3.4,3.39,equal
+amWrongFar,31.9,31.87,equal
+amFarHigh,2227,2227.0,equal
+amFarHighWrong,61,61.2,equal
+amFarAll,27,27.3,equal
+amFarClean,7.1,7.13,equal
+crEdgesLow,0.09,0.094,equal
+crEdgesHigh,0.11,0.106,equal
+crOtherLow,0.12,0.123,equal
+crOtherHigh,0.16,0.156,equal
+rsTauEone,33.3,32.46,within 5%
+rsTauEoneLow,30.0,30.69,within 5%
+rsTauEoneHigh,34.5,34.49,equal
+rsTauEfar,35.0,34.89,last digit
+rsTauEfarLow,33.3,32.21,within 5%
+rsTauEfarHigh,36.7,38.32,within 5%
+rsTauEtwo,30.9,31.15,within 5%
+rsTauEtwoLow,27.4,27.55,last digit
+rsTauEtwoHigh,36.7,36.80,last digit
+rsTauEthree,34.9,34.56,within 5%
+rsTauEthreeLow,32.3,32.04,within 5%
+rsTauEthreeHigh,37.0,37.02,equal
+rsTauEfive,26.3,26.21,last digit
+rsTauEfiveLow,24.2,23.75,within 5%
+rsTauEfiveHigh,38.1,37.68,within 5%
+rsRestHigh,0.20,0.197,equal
+rsFastLow,0.33,0.325,last digit
+rsFastHigh,0.52,0.523,equal
+rsUndoneLow,0.22,0.217,equal
+rsUndoneHigh,0.27,0.267,equal
+rsRowGapEtwo,279,278.6,equal
+rsPredEtwo,8.6,8.68,last digit
+rsOlsXEtwo,3.6,2.91,differs
+rsOlsYEtwo,5.8,4.90,differs
+rsVelEtwo,10.6,10.22,within 5%
+rsRowsEtwo,7.6,7.52,last digit
+rsFastEtwo,35,35.0,equal
+rsRsqFastEtwo,0.92,0.934,last digit
+rsRowGapEthree,294,293.7,equal
+rsPredEthree,10.3,10.15,last digit
+rsOlsXEthree,1.6,1.42,differs
+rsOlsYEthree,4.1,4.17,last digit
+rsVelEthree,8.6,8.51,last digit
+rsRowsEthree,6.6,6.59,equal
+rsFastEthree,84,84.0,equal
+rsRsqFastEthree,0.51,0.570,differs
