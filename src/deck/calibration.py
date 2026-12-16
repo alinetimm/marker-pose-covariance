@@ -62,8 +62,14 @@ def detect_image(gray, name="", target=None):
             "markers": {i: c for i, (c, refined) in MarkerDetector(target)(gray).items() if refined}}
 
 
+N_CAMERA = 7                        # fx, fy, cx, cy, k1, k2, k3
+CAMERA_COLUMNS = [6, 7, 8, 9, 10, 11, 14]       # of the Jacobian of cv2.projectPoints
+
+
 def _camera(p):
-    return np.array([[p[0], 0, p[2]], [0, p[1], p[3]], [0, 0, 1.0]]), np.array([p[4], p[5], 0, 0, 0])
+    """k3 matters in the image corners of this lens: without it, held-out corners beyond 650 px
+    from the centre were 2 to 10 px off, and 0.5 px with it. Tangential terms gave no gain."""
+    return np.array([[p[0], 0, p[2]], [0, p[1], p[3]], [0, 0, 1.0]]), np.array([p[4], p[5], 0, 0, p[6]])
 
 
 def _residuals(photos, p, poses, points):
@@ -80,10 +86,11 @@ def bundle_adjust(photos, nominal, iterations=60):
     cv2.setNumThreads(1)          # threads change the order of the sums, and so the last digits
     _, K, dist, rvecs, tvecs = cv2.calibrateCamera(obj, img, size, None, None,
                                                    flags=cv2.CALIB_FIX_K3 | cv2.CALIB_ZERO_TANGENT_DIST)
-    p = np.array([K[0, 0], K[1, 1], K[0, 2], K[1, 2], *dist.ravel()[:2]])
+    p = np.array([K[0, 0], K[1, 1], K[0, 2], K[1, 2], *dist.ravel()[:2], 0.0])
     poses = np.hstack([np.array(rvecs).reshape(-1, 3), np.array(tvecs).reshape(-1, 3)])
     points = nominal.copy()
-    n_shared = 6 + points.size
+    c = N_CAMERA
+    n_shared = c + points.size
 
     def cost(p, poses, points):
         return sum((r ** 2).sum() for r in _residuals(photos, p, poses, points)) + \
@@ -93,18 +100,18 @@ def bundle_adjust(photos, nominal, iterations=60):
     for _ in range(iterations):
         K, dist = _camera(p)
         H, g = np.zeros((n_shared, n_shared)), np.zeros(n_shared)
-        H[6:, 6:] += np.eye(points.size) / PRIOR_MM ** 2
-        g[6:] += (points - nominal).ravel() / PRIOR_MM ** 2
+        H[c:, c:] += np.eye(points.size) / PRIOR_MM ** 2
+        g[c:] += (points - nominal).ravel() / PRIOR_MM ** 2
         blocks = []
         for i, f in enumerate(photos):
             proj, jac = cv2.projectPoints(points[f["k"]], poses[i, :3], poses[i, 3:], K, dist)
             r = (proj.reshape(-1, 2) - f["uv"]).ravel()
             A = jac[:, :6]
             B = np.zeros((len(r), n_shared))
-            B[:, :6] = jac[:, 6:12]
+            B[:, :c] = jac[:, CAMERA_COLUMNS]
             dP = jac[:, 3:6] @ cv2.Rodrigues(poses[i, :3])[0]
             for row, k in enumerate(f["k"]):
-                B[2 * row:2 * row + 2, 6 + 3 * k:9 + 3 * k] = dP[2 * row:2 * row + 2]
+                B[2 * row:2 * row + 2, c + 3 * k:c + 3 + 3 * k] = dP[2 * row:2 * row + 2]
             H += B.T @ B
             g += B.T @ r
             blocks.append((A.T @ A, A.T @ B, A.T @ r))
@@ -119,7 +126,7 @@ def bundle_adjust(photos, nominal, iterations=60):
                 solved.append((inverse, AB, Ar))
             step = -np.linalg.solve(S, rhs)
             pose_step = np.array([-inv @ (Ar + AB @ step) for inv, AB, Ar in solved])
-            trial = p + step[:6], poses + pose_step, points + step[6:].reshape(-1, 3)
+            trial = p + step[:c], poses + pose_step, points + step[c:].reshape(-1, 3)
             value = cost(*trial)
             if value <= current or damping > 1e8:
                 break
@@ -332,7 +339,7 @@ def write_outputs(r, target, folder, source):
     seen_ids = target.ref_ids[r["seen"]]
     (folder / "camera.yaml").write_text(yaml.safe_dump({
         "source": source, "image_width": int(r["used"][0]["size"][0]), "image_height": int(r["used"][0]["size"][1]),
-        "model": "radial k1,k2 (p1=p2=k3=0)", "rms_px": r["rms"], "n_frames": len(r["used"]),
+        "model": "radial k1,k2,k3 (p1=p2=0)", "rms_px": r["rms"], "n_frames": len(r["used"]),
         "max_tilt_deg": max(r["tilt"]), "K": r["K"].tolist(), "dist_k1_k2_p1_p2_k3": r["dist"].tolist(),
         "quality_warnings": r["warnings"], "stability_sd_fx_fy_cx_cy_px": sd[:4].tolist(),
         "validation": {k: v for k, v in r["validation"].items() if k.endswith("_px")},
@@ -360,8 +367,8 @@ def write_outputs(r, target, folder, source):
           f"- Distância: {min(r['distance']):.0f} a {max(r['distance']):.0f} mm; inclinação até {max(r['tilt']):.0f}°",
           f"- Curvatura da placa (faixa de alturas em torno do melhor plano): {r['bend_mm']:.2f} mm",
           "", "## Câmera", "", "| Parâmetro | Valor | Desvio entre os 5 ajustes |", "|---|---|---|"]
-    L += [f"| {n} | {x:.4f} | {e:.4f} |" for n, x, e in zip(("fx (px)", "fy (px)", "cx (px)", "cy (px)", "k1", "k2"),
-                                                          [K[0, 0], K[1, 1], K[0, 2], K[1, 2], d[0], d[1]], sd)]
+    L += [f"| {n} | {x:.4f} | {e:.4f} |" for n, x, e in zip(("fx (px)", "fy (px)", "cx (px)", "cy (px)", "k1", "k2", "k3"),
+                                                          [K[0, 0], K[1, 1], K[0, 2], K[1, 2], d[0], d[1], d[4]], sd)]
     L += ["", "## Emenda" if HAS_SEAM else "## Forma da folha", "",
           "Posição da metade direita em relação à esquerda, no meio do alvo, contra o desenho.", "",
           "| | x (mm) | y (mm) | z (mm) |", "|---|---|---|---|",

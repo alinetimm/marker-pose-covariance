@@ -63,7 +63,7 @@ def single_marker_model(points):
     return MarkerModel(np.asarray(points, float), np.eye(3), np.zeros(3))
 
 
-MAX_ASSEMBLY_MM = 4.0
+MAX_ASSEMBLY_MM = 6.0           # the lens alone gives up to 4 mm in the image corners; a 10 mm gap gives 9.8 or more
 
 
 def seam_offset_mm(points, uv):
