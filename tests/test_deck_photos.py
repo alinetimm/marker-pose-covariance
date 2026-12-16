@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import capture_stills as cs  # noqa: E402
 from deck.photo_session import DeckSession  # noqa: E402
 from src.deck import calibration as cal  # noqa: E402
-from src.deck.guidance import DeckGuide  # noqa: E402
+from src.deck.guidance import DeckGuide, centre_error_mm  # noqa: E402
 from src.deck.synthetic import DeckRenderer, view  # noqa: E402
 
 K = cs.nominal_camera(1420)
@@ -132,3 +132,14 @@ def test_photos_all_in_the_lower_half_ask_for_the_upper_one(tmp_path, renderer):
     for _ in range(5):
         session.add(check.corners + np.float32([0, 150]), check.tilt_deg, check.normal)
     assert session.empty_side == "CIMA"
+
+
+def test_a_turned_centre_sticker_is_reported(renderer):
+    guide = DeckGuide(K)
+    for distance, tilt in ((700, 0), (900, 45), (1800, 20)):
+        gray = renderer.render(*view(distance, tilt))
+        markers = guide.look(gray).markers
+        assert centre_error_mm(guide.target, markers) < 6
+        corners, refined = markers[4]
+        for turn in (1, 2, 3):
+            assert centre_error_mm(guide.target, {**markers, 4: (np.roll(corners, turn, 0), refined)}) > 40

@@ -16,6 +16,7 @@ from src.pose import solve_in_front
 GRID = (4, 3)
 MIN_REFERENCE = 12         # of 28 valid corners, to call the reference visible
 PHOTO_MIN_MARKERS = 5
+MAX_CENTRE_MM = 15.0        # the sticker is glued by hand; turned by 90 degrees it is 50 mm off
 GLARE_LEVEL = 250
 PHOTO_TARGETS = 150, 45     # photos, and photos with the target turned 90 degrees
 
@@ -65,12 +66,26 @@ class DeckGuide:
         if not seen.assembled:
             self.problem = f"ALVO MONTADO ERRADO: folhas {seen.gap_mm:.0f} mm fora do lugar"
             return None
+        if centre_error_mm(self.target, seen.markers) > MAX_CENTRE_MM:
+            self.problem = "MARCADOR DO CENTRO colado girado ou fora do lugar"
+            return None
         return seen.corners
 
     def geo(self):
         """What capture_stills.py and record_video.py need to know about the target."""
         return {"padrao": GRID, "objp_tabuleiro": self.grid, "detector": self.photo_corners,
                 "photo_targets": PHOTO_TARGETS, "problem": lambda: self.problem}
+
+
+def centre_error_mm(target, markers):
+    """Largest distance, on the sheet, from a corner of the centre sticker to its drawn place."""
+    others = [i for i in markers if i != CENTRE_ID]
+    if CENTRE_ID not in markers or len(others) < 2:
+        return 0.0
+    H = cv2.findHomography(np.vstack([markers[i][0] for i in others]).astype(float),
+                           np.vstack([target.markers[i][:, :2] for i in others]), 0)[0]
+    on_sheet = cv2.perspectiveTransform(np.asarray(markers[CENTRE_ID][0], float).reshape(-1, 1, 2), H).reshape(-1, 2)
+    return float(np.linalg.norm(on_sheet - target.markers[CENTRE_ID][:, :2], axis=1).max())
 
 
 def cut_advice(outlines, shape):
