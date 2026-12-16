@@ -89,6 +89,9 @@ class Guide:
     def observe(self, s):
         pass
 
+    def carry(self, previous):
+        """Start from the progress of the take that just ended. Most scenes start again."""
+
     def rate(self, attribute):
         if not self.recent:
             return 0.0
@@ -516,7 +519,8 @@ def run(cap, guide_class, folder, geo, K, record=None):
                     record.close(recorder, guide.summary())
                     print(f"{take.name}: {recorder.written} quadros, {recorder.late} atrasados. {guide.summary()}.")
                 else:
-                    guide = guide_class()
+                    previous_take, guide = guide, guide_class()
+                    guide.carry(previous_take)
                     take = next_take(folder, folder_scene(guide_class))
                     record.open(take, folder_scene(guide_class))
                     recorder.start_take(take)

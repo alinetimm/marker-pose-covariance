@@ -154,7 +154,7 @@ Cada gravação tem pelo menos 60 s e uma descrição escrita antes.
 
 | ID | Perturbação | Como | Objetivo |
 |---|---|---|---|
-| D0 | Parado | Alvo fixo, câmera em 12 poses (0.8, 1.3 e 1.8 m × 0, 20, 40 e 60°), 5 s cada | Erro estático por pose, comparação L × X |
+| D0 | Quase parado | Câmera ou alvo na mão, 12 faixas (perto, meio e longe, até 2.1 m × 0, 20, 40 e 60°), 5 s somados em cada, só quadros até 2 px/quadro | Ruído em baixa velocidade por faixa, comparação L × X |
 | D1 | Balanço lento | Roll e pitch de ±10° com período de 4 a 6 s | Caso nominal do convés |
 | D2 | Balanço rápido | Amplitude de ±20°, período de 1 a 2 s | Termo de velocidade, borrão |
 | D3 | Exposição | D2 repetido com 4 ms e com 15 ms | Borrão × rolling shutter |

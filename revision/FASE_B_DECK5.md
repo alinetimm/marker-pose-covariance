@@ -26,3 +26,11 @@ Pendente: a câmera da Seção III usa só k1 e k2; o efeito nos números dela n
 
 A Aline aprovou a Fase B em 16 de dezembro de 2026. Na D0, a distância maior passou de 2.2 para 1.8 m, porque a
 referência deixa de ser decodificada com 60° além de 2 m.
+
+## D0 sem apoio (16 de dezembro de 2026)
+
+A Aline grava sozinha e segura a câmera na mão. A regra antiga (deriva máxima de 3 px em 5 s seguidos) não
+era viável. Em `D0_take01`, a mediana do movimento foi de 1.28 px/quadro. Agora a D0 soma 5 s de quadros com
+até 2 px/quadro em cada uma das 12 faixas, em qualquer ordem e em mais de uma tomada. A referência dá a pose
+de cada quadro, então o alvo não precisa ficar imóvel. `D0_take01` completa 3 das 12 faixas.
+O artigo deve chamar a D0 de "quase parada" e informar o limite de velocidade.

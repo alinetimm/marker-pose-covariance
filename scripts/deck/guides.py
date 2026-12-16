@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import numpy as np
 
 from capture_stills import FPS, GREEN, RED, YELLOW, estimate_pose, light_hint
-from record_video import WHITE, Guide, Sample, StillPoses, tilt_side
+from record_video import WHITE, Guide, Sample, tilt_side
 from src.deck.guidance import MIN_REFERENCE, DeckGuide, glare_by_marker
 
 N_MARKERS = 5
@@ -55,15 +55,68 @@ class DeckScene(Guide):
         return []
 
 
-class DeckStill(StillPoses):
-    """D0: 12 poses, 5 s each. Beyond 2 m the reference stops decoding at 60 degrees."""
-    scene = "D0"
-    title = "D0: alvo APOIADO, sem tocar. Entre as poses, mova a WEBCAM"
-    poses = [(d, a) for d in (0.8, 1.3, 1.8) for a in (0, 20, 40, 60)]
-    hold_s = 5.0
+class DeckStill(DeckScene):
+    """D0: 5 s of slow frames in each of 12 ranges of distance and tilt, in any order.
 
-    def common_lines(self):
-        return []
+    The reference gives the true pose of every frame, so nothing has to stay still: a hand
+    tremor only has to be slow. The time adds up, and a fast moment does not reset it.
+    """
+    scene, title = "D0", "D0: devagar, pode segurar na mao. Qualquer ordem"
+    distances = [(0.55, 1.05, "PERTO"), (1.05, 1.55, "MEIO"), (1.55, 2.1, "LONGE")]
+    tilts = [(0, 12, "de frente"), (12, 30, "20 graus"), (30, 50, "40 graus"), (50, 72, "60 graus")]
+    hold_s, max_speed = 5.0, 2.0              # max_speed: px per frame, about 1 px of blur at 15 ms
+
+    def __init__(self):
+        super().__init__()
+        self.time = np.zeros((len(self.distances), len(self.tilts)))
+
+    def carry(self, previous):
+        self.time = previous.time.copy()
+
+    def cell(self, s):
+        if s.distance_m is None or s.tilt is None:
+            return None
+        for i, (a, b, _) in enumerate(self.distances):
+            for j, (c, d, _) in enumerate(self.tilts):
+                if a <= s.distance_m < b and c <= s.tilt < d:
+                    return i, j
+        return None
+
+    def observe(self, s):
+        cell = self.cell(s)
+        if cell and s.board and s.speed is not None and s.speed <= self.max_speed:
+            self.time[cell] += s.dt
+
+    @property
+    def full(self):
+        return self.time >= self.hold_s
+
+    @property
+    def done(self):
+        return bool(self.full.all())
+
+    def lines(self):
+        out = [(f"{name}: " + "   ".join(f"{t[2]} {'OK' if v >= self.hold_s else f'{v:.0f}/{self.hold_s:.0f} s'}"
+                                         for t, v in zip(self.tilts, row)), GREEN if row.min() >= self.hold_s else WHITE)
+               for (_, _, name), row in zip(self.distances, self.time)]
+        if self.done:
+            return out + [("As 12 faixas estao completas: aperte espaco para parar", GREEN)]
+        s = self.recent[-1] if self.recent else None
+        if s is None or not s.board or s.distance_m is None:
+            return out + [("Referencia nao visivel: aproxime ou ponha o alvo inteiro na imagem", RED)]
+        here = self.cell(s)
+        now = f"Agora {s.distance_m:.2f} m, {s.tilt:.0f} graus: "
+        if here and not self.full[here]:
+            if s.speed is not None and s.speed > self.max_speed:
+                return out + [(now + "mais devagar", YELLOW)]
+            return out + [(now + "CONTANDO, continue assim", GREEN)]
+        at = here or (int(np.argmin([abs(s.distance_m - (a + b) / 2) for a, b, _ in self.distances])),
+                      int(np.argmin([abs(s.tilt - (c + d) / 2) for c, d, _ in self.tilts])))
+        i, j = min(zip(*np.nonzero(~self.full)), key=lambda c: (abs(c[0] - at[0]), abs(c[1] - at[1])))
+        return out + [(now + f"va para {self.distances[i][2]} e {self.tilts[j][2]}", YELLOW)]
+
+    def summary(self):
+        return f"{int(self.full.sum())}/{self.full.size} faixas completas em {self.elapsed:.0f} s"
 
 
 class Rocking(DeckScene):

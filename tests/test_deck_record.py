@@ -99,15 +99,22 @@ def test_rocking_guides_measure_amplitude_and_period(scene, amplitude, period, e
     assert expected in tell(guide)
 
 
-def test_d0_walks_through_twelve_poses():
+def test_d0_adds_slow_time_in_any_order_and_never_resets():
     guide = guides.DECK_SCENES["D0"]()
-    grid = np.zeros((12, 1, 2))
-    for distance, tilt in guide.poses:
-        for _ in range(60):
-            guide.update(sample(tilt=tilt, distance_m=distance, corners=grid))
-            if guide.poses[min(guide.index, 11)] != (distance, tilt):
-                break
-    assert len(guide.poses) == 12 and guide.done and "12/12" in guide.summary()
+    views = [((a + b) / 2, (c + d) / 2) for a, b, _ in guide.distances for c, d, _ in guide.tilts][::-1]
+    for _ in range(2):                                   # two visits of half the time, with a fast moment after each
+        for distance, tilt in views:
+            assert not guide.done
+            for _ in range(int(np.ceil(guide.hold_s / 2 / DT)) + 1):
+                guide.update(sample(distance_m=distance, tilt=tilt, speed=1.3))
+            before = guide.time.copy()
+            guide.update(sample(distance_m=distance, tilt=tilt, speed=8.0))
+            guide.update(sample(distance_m=distance, tilt=tilt, speed=1.0, board=False))
+            assert np.array_equal(before, guide.time)
+    assert guide.done and "12/12" in guide.summary() and "espaco" in tell(guide)
+    after = guides.DECK_SCENES["D0"]()
+    after.carry(guide)
+    assert after.done
 
 
 def test_d4_counts_by_number_of_covered_markers():
