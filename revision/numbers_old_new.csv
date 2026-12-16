@@ -1,0 +1,862 @@
+key,old,new,script,function,recording
+EoneRot,0.54,0.545,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E1
+EoneTrans,2.2,2.19,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E1
+EoneAneesSpeed,9.1,9.11,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E1
+EoneInsideSpeed,75,75.2,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E1
+EoneMedianFixed,84.3,84.34,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E1
+EoneSpeedAFixed,67.6,67.58,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E1
+EoneSpeedEFixed,906.3,906.28,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E1
+EoneMedianResidual,80.3,80.35,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E1
+EoneMedianEffective,5.3,5.35,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E1
+EoneSpeedAEffective,4.3,4.29,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E1
+EoneSpeedEEffective,57.5,57.47,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E1
+EoneMedianSpeed,5.3,5.32,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E1
+EoneSpeedASpeed,5.3,5.25,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E1
+EoneSpeedESpeed,5.3,5.32,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E1
+btEffectiveEoneLow,4.9,4.1,scripts/rev1/23_models.py,stats.interval,E1
+btEffectiveEoneHigh,6.0,8.5,scripts/rev1/23_models.py,stats.interval,E1
+btSpeedEoneLow,5.0,4.0,scripts/rev1/23_models.py,stats.interval,E1
+btSpeedEoneHigh,5.7,7.6,scripts/rev1/23_models.py,stats.interval,E1
+EfarRot,2.18,2.174,scripts/rev1/12_reproduce.py,main: Table I and speed bins,Far
+EfarTrans,9.1,9.13,scripts/rev1/12_reproduce.py,main: Table I and speed bins,Far
+EfarAneesSpeed,27.6,27.61,scripts/rev1/12_reproduce.py,main: Table I and speed bins,Far
+EfarInsideSpeed,54,54.3,scripts/rev1/12_reproduce.py,main: Table I and speed bins,Far
+EfarMedianFixed,185.4,185.39,scripts/rev1/12_reproduce.py,main: Table I and speed bins,Far
+EfarSpeedAFixed,121.7,121.69,scripts/rev1/12_reproduce.py,main: Table I and speed bins,Far
+EfarSpeedEFixed,3288.7,3288.69,scripts/rev1/12_reproduce.py,main: Table I and speed bins,Far
+EfarMedianResidual,88.9,88.89,scripts/rev1/12_reproduce.py,main: Table I and speed bins,Far
+EfarMedianEffective,11.8,11.76,scripts/rev1/12_reproduce.py,main: Table I and speed bins,Far
+EfarSpeedAEffective,7.7,7.72,scripts/rev1/12_reproduce.py,main: Table I and speed bins,Far
+EfarSpeedEEffective,208.6,208.55,scripts/rev1/12_reproduce.py,main: Table I and speed bins,Far
+EfarMedianSpeed,12.0,12.03,scripts/rev1/12_reproduce.py,main: Table I and speed bins,Far
+EfarSpeedASpeed,9.5,9.45,scripts/rev1/12_reproduce.py,main: Table I and speed bins,Far
+EfarSpeedESpeed,19.7,19.70,scripts/rev1/12_reproduce.py,main: Table I and speed bins,Far
+btEffectiveEfarLow,9.2,5.1,scripts/rev1/23_models.py,stats.interval,Far
+btEffectiveEfarHigh,14.2,38.9,scripts/rev1/23_models.py,stats.interval,Far
+btSpeedEfarLow,9.2,6.0,scripts/rev1/23_models.py,stats.interval,Far
+btSpeedEfarHigh,14.7,47.2,scripts/rev1/23_models.py,stats.interval,Far
+EtwoRot,0.47,0.471,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E2
+EtwoTrans,1.4,1.41,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E2
+EtwoAneesSpeed,12.0,12.04,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E2
+EtwoInsideSpeed,72,71.9,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E2
+EtwoMedianFixed,95.3,95.26,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E2
+EtwoSpeedAFixed,92.2,92.21,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E2
+EtwoSpeedEFixed,658.0,657.98,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E2
+EtwoMedianResidual,36.3,36.33,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E2
+EtwoMedianEffective,10.4,10.41,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E2
+EtwoSpeedAEffective,10.8,10.77,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E2
+EtwoSpeedEEffective,71.0,70.98,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E2
+EtwoMedianSpeed,9.3,9.28,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E2
+EtwoSpeedASpeed,13.2,13.17,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E2
+EtwoSpeedESpeed,8.4,8.38,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E2
+btEffectiveEtwoLow,8.2,8.2,scripts/rev1/23_models.py,stats.interval,E2
+btEffectiveEtwoHigh,13.2,13.2,scripts/rev1/23_models.py,stats.interval,E2
+btSpeedEtwoLow,7.7,7.7,scripts/rev1/23_models.py,stats.interval,E2
+btSpeedEtwoHigh,11.4,11.4,scripts/rev1/23_models.py,stats.interval,E2
+EthreeRot,0.45,0.447,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E3
+EthreeTrans,1.3,1.28,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E3
+EthreeAneesSpeed,19.5,19.53,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E3
+EthreeInsideSpeed,73,73.2,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E3
+EthreeMedianFixed,89.0,89.03,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E3
+EthreeSpeedAFixed,23.1,23.07,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E3
+EthreeSpeedEFixed,780.2,780.19,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E3
+EthreeMedianResidual,21.8,21.82,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E3
+EthreeMedianEffective,9.8,9.82,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E3
+EthreeSpeedAEffective,2.6,2.59,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E3
+EthreeSpeedEEffective,86.1,86.06,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E3
+EthreeMedianSpeed,8.1,8.08,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E3
+EthreeSpeedASpeed,3.2,3.18,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E3
+EthreeSpeedESpeed,8.7,8.75,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E3
+btEffectiveEthreeLow,7.1,7.1,scripts/rev1/23_models.py,stats.interval,E3
+btEffectiveEthreeHigh,14.7,14.7,scripts/rev1/23_models.py,stats.interval,E3
+btSpeedEthreeLow,6.2,6.2,scripts/rev1/23_models.py,stats.interval,E3
+btSpeedEthreeHigh,10.5,10.5,scripts/rev1/23_models.py,stats.interval,E3
+EfiveRot,0.31,0.314,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E5
+EfiveTrans,1.0,1.04,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E5
+EfiveAneesSpeed,141.4,141.44,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E5
+EfiveInsideSpeed,93,93.2,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E5
+EfiveMedianFixed,23.4,23.37,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E5
+EfiveSpeedAFixed,17.6,17.60,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E5
+EfiveSpeedEFixed,694.3,694.34,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E5
+EfiveMedianResidual,15.0,14.98,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E5
+EfiveMedianEffective,2.6,2.65,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E5
+EfiveSpeedAEffective,2.0,2.01,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E5
+EfiveSpeedEEffective,77.4,77.40,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E5
+EfiveMedianSpeed,3.0,2.98,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E5
+EfiveSpeedASpeed,2.5,2.46,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E5
+EfiveSpeedESpeed,4.2,4.23,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E5
+btEffectiveEfiveLow,2.1,2.1,scripts/rev1/23_models.py,stats.interval,E5
+btEffectiveEfiveHigh,3.5,3.5,scripts/rev1/23_models.py,stats.interval,E5
+btSpeedEfiveLow,2.5,2.5,scripts/rev1/23_models.py,stats.interval,E5
+btSpeedEfiveHigh,3.5,3.5,scripts/rev1/23_models.py,stats.interval,E5
+sigmaFactor,3.97,3.971,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E1
+speedBase,0.33,0.329,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E1
+speedGain,0.07,0.068,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E1
+sigmaEffective,0.36,0.365,scripts/rev1/12_reproduce.py,main: Table I and speed bins,E1
+ppPoses,31,31.0,scripts/rev1/12_reproduce.py,main: still poses,E1
+ppScatter,1.7,1.70,scripts/rev1/12_reproduce.py,main: still poses,E1
+ppBias,77,77.4,scripts/rev1/12_reproduce.py,main: still poses,E1
+ppTotal,69,68.9,scripts/rev1/12_reproduce.py,main: still poses,E1
+plShiftMm,1.8,1.85,scripts/rev1/12_reproduce.py,main: marker placement,E1
+plShiftDeg,0.21,0.215,scripts/rev1/12_reproduce.py,main: marker placement,E1
+plFixedEone,96,91.3,scripts/rev1/12_reproduce.py,main: marker placement,E1
+plFixedEtwo,567,565.0,scripts/rev1/12_reproduce.py,main: marker placement,E2
+plFixedEthree,1084,1082.9,scripts/rev1/12_reproduce.py,main: marker placement,E3
+bsMedEone,18.3,18.1,scripts/rev1/21_static.py,main: A,E1
+bsMedEtwo,14.5,14.5,scripts/rev1/21_static.py,main: A,E2
+bsMedEthree,14.5,16.4,scripts/rev1/21_static.py,main: A,E3
+bcMarkerOnlyEtwo,9.1,9.14,scripts/rev1/12_reproduce.py,main: both sigmas,E2
+bcBothEtwo,6.0,6.04,scripts/rev1/12_reproduce.py,main: both sigmas,E2
+bcBothEthree,5.6,5.65,scripts/rev1/12_reproduce.py,main: both sigmas,E3
+ecRawMin,118,430.7,scripts/rev1/12_reproduce.py,main: correlated corners,all
+ecScale,24,97.9,scripts/rev1/12_reproduce.py,main: correlated corners,all
+ecEtwo,6.3,5.29,scripts/rev1/12_reproduce.py,main: correlated corners,E2
+ecEthree,5.1,4.40,scripts/rev1/12_reproduce.py,main: correlated corners,E3
+ecFar,28.6,21.80,scripts/rev1/12_reproduce.py,main: correlated corners,all
+rfLow,0.83,0.94,scripts/rev1/23_models.py,stats.residual_reference,all
+rfMedian,7.69,7.09,scripts/rev1/23_models.py,stats.residual_reference,all
+rfHigh,236,102.25,scripts/rev1/23_models.py,stats.residual_reference,all
+rfInsideEtwo,94,80,scripts/rev1/23_models.py,stats.residual_reference,E2
+mlBase,0.36,0.362,scripts/rev1/12_reproduce.py,main: maximum likelihood,E1
+mlGain,0.12,0.116,scripts/rev1/12_reproduce.py,main: maximum likelihood,E1
+mlLow,2.1,2.10,scripts/rev1/12_reproduce.py,main: maximum likelihood,E1
+mlHigh,8.2,8.20,scripts/rev1/12_reproduce.py,main: maximum likelihood,E1
+mlInsideLow,60,60.1,scripts/rev1/12_reproduce.py,main: maximum likelihood,E1
+mlInsideHigh,86,86.4,scripts/rev1/12_reproduce.py,main: maximum likelihood,E1
+efNearAnees,3.4,3.38,scripts/rev1/12_reproduce.py,main: losses in E5,all
+efAfterAnees,111,110.8,scripts/rev1/12_reproduce.py,main: losses in E5,all
+amWrongEone,5.8,5.79,scripts/rev1/12_reproduce.py,main: planar ambiguity,E1
+amGapMin,3.4,3.39,scripts/rev1/12_reproduce.py,main: planar ambiguity,all
+amWrongFar,31.9,31.87,scripts/rev1/12_reproduce.py,main: planar ambiguity,all
+amFarHigh,2227,2227.0,scripts/rev1/12_reproduce.py,main: planar ambiguity,all
+amFarHighWrong,61,61.2,scripts/rev1/12_reproduce.py,main: planar ambiguity,all
+amFarAll,27,27.3,scripts/rev1/12_reproduce.py,main: planar ambiguity,all
+amFarClean,7.1,7.13,scripts/rev1/12_reproduce.py,main: planar ambiguity,all
+crEdgesLow,0.09,0.094,scripts/rev1/12_reproduce.py,main: corner refinement,all
+crEdgesHigh,0.11,0.106,scripts/rev1/12_reproduce.py,main: corner refinement,all
+crOtherLow,0.12,0.123,scripts/rev1/12_reproduce.py,main: corner refinement,all
+crOtherHigh,0.16,0.156,scripts/rev1/12_reproduce.py,main: corner refinement,all
+rsTauEone,33.3,32.46,scripts/rev1/12_reproduce.py,main: rolling shutter,E1
+rsTauEoneLow,30.0,30.69,scripts/rev1/12_reproduce.py,main: rolling shutter,E1
+rsTauEoneHigh,34.5,34.49,scripts/rev1/12_reproduce.py,main: rolling shutter,E1
+rsTauEfar,35.0,34.89,scripts/rev1/12_reproduce.py,main: rolling shutter,Far
+rsTauEfarLow,33.3,32.21,scripts/rev1/12_reproduce.py,main: rolling shutter,Far
+rsTauEfarHigh,36.7,38.32,scripts/rev1/12_reproduce.py,main: rolling shutter,Far
+rsTauEtwo,30.9,31.15,scripts/rev1/12_reproduce.py,main: rolling shutter,E2
+rsTauEtwoLow,27.4,27.55,scripts/rev1/12_reproduce.py,main: rolling shutter,E2
+rsTauEtwoHigh,36.7,36.80,scripts/rev1/12_reproduce.py,main: rolling shutter,E2
+rsTauEthree,34.9,34.56,scripts/rev1/12_reproduce.py,main: rolling shutter,E3
+rsTauEthreeLow,32.3,32.04,scripts/rev1/12_reproduce.py,main: rolling shutter,E3
+rsTauEthreeHigh,37.0,37.02,scripts/rev1/12_reproduce.py,main: rolling shutter,E3
+rsTauEfive,26.3,26.21,scripts/rev1/12_reproduce.py,main: rolling shutter,E5
+rsTauEfiveLow,24.2,23.75,scripts/rev1/12_reproduce.py,main: rolling shutter,E5
+rsTauEfiveHigh,38.1,37.68,scripts/rev1/12_reproduce.py,main: rolling shutter,E5
+rsRestHigh,0.20,0.197,scripts/rev1/12_reproduce.py,main: rolling shutter,all
+rsFastLow,0.33,0.325,scripts/rev1/12_reproduce.py,main: rolling shutter,all
+rsFastHigh,0.52,0.523,scripts/rev1/12_reproduce.py,main: rolling shutter,all
+rsUndoneLow,0.22,0.217,scripts/rev1/12_reproduce.py,main: rolling shutter,all
+rsUndoneHigh,0.27,0.267,scripts/rev1/12_reproduce.py,main: rolling shutter,all
+rsRowGapEtwo,279,278.6,scripts/rev1/12_reproduce.py,main: rolling shutter,E2
+rsPredEtwo,8.6,8.68,scripts/rev1/12_reproduce.py,main: rolling shutter,E2
+rsOlsXEtwo,3.6,2.91,scripts/rev1/12_reproduce.py,main: rolling shutter,E2
+rsOlsYEtwo,5.8,4.90,scripts/rev1/12_reproduce.py,main: rolling shutter,E2
+rsVelEtwo,10.6,10.22,scripts/rev1/12_reproduce.py,main: rolling shutter,E2
+rsRowsEtwo,7.6,7.52,scripts/rev1/12_reproduce.py,main: rolling shutter,E2
+rsFastEtwo,35,35.0,scripts/rev1/12_reproduce.py,main: rolling shutter,E2
+rsRsqFastEtwo,0.92,0.934,scripts/rev1/12_reproduce.py,main: rolling shutter,E2
+rsRowGapEthree,294,293.7,scripts/rev1/12_reproduce.py,main: rolling shutter,E3
+rsPredEthree,10.3,10.15,scripts/rev1/12_reproduce.py,main: rolling shutter,E3
+rsOlsXEthree,1.6,1.42,scripts/rev1/12_reproduce.py,main: rolling shutter,E3
+rsOlsYEthree,4.1,4.17,scripts/rev1/12_reproduce.py,main: rolling shutter,E3
+rsVelEthree,8.6,8.51,scripts/rev1/12_reproduce.py,main: rolling shutter,E3
+rsRowsEthree,6.6,6.59,scripts/rev1/12_reproduce.py,main: rolling shutter,E3
+rsFastEthree,84,84.0,scripts/rev1/12_reproduce.py,main: rolling shutter,E3
+rsRsqFastEthree,0.51,0.570,scripts/rev1/12_reproduce.py,main: rolling shutter,E3
+bsFactorLow,1.6,1.6,scripts/rev1/21_static.py,main: A,all
+bsFactorHigh,1.8,1.8,scripts/rev1/21_static.py,main: A,all
+occHoldEtwoLost,0,0,scripts/rev1/25_occlusion.py,main,E2
+occHoldEtwoRot,7.70,7.70,scripts/rev1/25_occlusion.py,main,E2
+occHoldEtwoTrans,13.1,13.1,scripts/rev1/25_occlusion.py,main,E2
+occHoldEtwoKALost,0,0,scripts/rev1/25_occlusion.py,main,E2
+occHoldEtwoKARot,1.78,1.78,scripts/rev1/25_occlusion.py,main,E2
+occHoldEtwoKATrans,3.2,3.2,scripts/rev1/25_occlusion.py,main,E2
+occHoldEtwoKBLost,0,0,scripts/rev1/25_occlusion.py,main,E2
+occHoldEtwoKBRot,5.38,5.38,scripts/rev1/25_occlusion.py,main,E2
+occHoldEtwoKBTrans,9.8,9.8,scripts/rev1/25_occlusion.py,main,E2
+occHoldEtwoKCLost,0,0,scripts/rev1/25_occlusion.py,main,E2
+occHoldEtwoKCRot,9.41,9.41,scripts/rev1/25_occlusion.py,main,E2
+occHoldEtwoKCTrans,20.9,20.9,scripts/rev1/25_occlusion.py,main,E2
+occHoldEtwoKDLost,0,0,scripts/rev1/25_occlusion.py,main,E2
+occHoldEtwoKDRot,28.27,28.27,scripts/rev1/25_occlusion.py,main,E2
+occHoldEtwoKDTrans,28.4,28.4,scripts/rev1/25_occlusion.py,main,E2
+occHoldEthreeLost,0,0,scripts/rev1/25_occlusion.py,main,E3
+occHoldEthreeRot,5.23,5.23,scripts/rev1/25_occlusion.py,main,E3
+occHoldEthreeTrans,12.5,12.5,scripts/rev1/25_occlusion.py,main,E3
+occHoldEthreeKALost,0,0,scripts/rev1/25_occlusion.py,main,E3
+occHoldEthreeKARot,1.02,1.02,scripts/rev1/25_occlusion.py,main,E3
+occHoldEthreeKATrans,2.9,2.9,scripts/rev1/25_occlusion.py,main,E3
+occHoldEthreeKBLost,0,0,scripts/rev1/25_occlusion.py,main,E3
+occHoldEthreeKBRot,3.77,3.77,scripts/rev1/25_occlusion.py,main,E3
+occHoldEthreeKBTrans,8.7,8.7,scripts/rev1/25_occlusion.py,main,E3
+occHoldEthreeKCLost,0,0,scripts/rev1/25_occlusion.py,main,E3
+occHoldEthreeKCRot,8.43,8.43,scripts/rev1/25_occlusion.py,main,E3
+occHoldEthreeKCTrans,17.0,17.0,scripts/rev1/25_occlusion.py,main,E3
+occHoldEthreeKDLost,0,0,scripts/rev1/25_occlusion.py,main,E3
+occHoldEthreeKDRot,15.02,15.02,scripts/rev1/25_occlusion.py,main,E3
+occHoldEthreeKDTrans,51.8,51.8,scripts/rev1/25_occlusion.py,main,E3
+occHoldEfiveLost,0,0,scripts/rev1/25_occlusion.py,main,E5
+occHoldEfiveRot,0.69,0.69,scripts/rev1/25_occlusion.py,main,E5
+occHoldEfiveTrans,4.2,4.2,scripts/rev1/25_occlusion.py,main,E5
+occHoldEfiveKALost,0,0,scripts/rev1/25_occlusion.py,main,E5
+occHoldEfiveKARot,0.33,0.33,scripts/rev1/25_occlusion.py,main,E5
+occHoldEfiveKATrans,1.3,1.3,scripts/rev1/25_occlusion.py,main,E5
+occHoldEfiveKBLost,0,0,scripts/rev1/25_occlusion.py,main,E5
+occHoldEfiveKBRot,0.38,0.38,scripts/rev1/25_occlusion.py,main,E5
+occHoldEfiveKBTrans,2.8,2.8,scripts/rev1/25_occlusion.py,main,E5
+occHoldEfiveKCLost,0,0,scripts/rev1/25_occlusion.py,main,E5
+occHoldEfiveKCRot,0.72,0.72,scripts/rev1/25_occlusion.py,main,E5
+occHoldEfiveKCTrans,3.7,3.7,scripts/rev1/25_occlusion.py,main,E5
+occHoldEfiveKDLost,0,0,scripts/rev1/25_occlusion.py,main,E5
+occHoldEfiveKDRot,0.67,0.67,scripts/rev1/25_occlusion.py,main,E5
+occHoldEfiveKDTrans,4.9,4.9,scripts/rev1/25_occlusion.py,main,E5
+occHoldEfiveKELost,0,0,scripts/rev1/25_occlusion.py,main,E5
+occHoldEfiveKERot,0.73,0.73,scripts/rev1/25_occlusion.py,main,E5
+occHoldEfiveKETrans,6.2,6.2,scripts/rev1/25_occlusion.py,main,E5
+occCornersEtwoLost,97,97,scripts/rev1/25_occlusion.py,main,E2
+occCornersEtwoRot,0.35,0.35,scripts/rev1/25_occlusion.py,main,E2
+occCornersEtwoTrans,113.6,113.6,scripts/rev1/25_occlusion.py,main,E2
+occCornersEtwoKALost,95,95,scripts/rev1/25_occlusion.py,main,E2
+occCornersEtwoKARot,0.35,0.35,scripts/rev1/25_occlusion.py,main,E2
+occCornersEtwoKATrans,112.7,112.7,scripts/rev1/25_occlusion.py,main,E2
+occCornersEtwoKBLost,95,95,scripts/rev1/25_occlusion.py,main,E2
+occCornersEtwoKBRot,0.21,0.21,scripts/rev1/25_occlusion.py,main,E2
+occCornersEtwoKBTrans,113.4,113.4,scripts/rev1/25_occlusion.py,main,E2
+occCornersEtwoKCLost,97,97,scripts/rev1/25_occlusion.py,main,E2
+occCornersEtwoKCRot,0.48,0.48,scripts/rev1/25_occlusion.py,main,E2
+occCornersEtwoKCTrans,115.6,115.6,scripts/rev1/25_occlusion.py,main,E2
+occCornersEtwoKDLost,100,100,scripts/rev1/25_occlusion.py,main,E2
+occCornersEthreeLost,91,91,scripts/rev1/25_occlusion.py,main,E3
+occCornersEthreeRot,0.45,0.45,scripts/rev1/25_occlusion.py,main,E3
+occCornersEthreeTrans,105.2,105.2,scripts/rev1/25_occlusion.py,main,E3
+occCornersEthreeKALost,90,90,scripts/rev1/25_occlusion.py,main,E3
+occCornersEthreeKARot,0.45,0.45,scripts/rev1/25_occlusion.py,main,E3
+occCornersEthreeKATrans,105.2,105.2,scripts/rev1/25_occlusion.py,main,E3
+occCornersEthreeKBLost,92,92,scripts/rev1/25_occlusion.py,main,E3
+occCornersEthreeKBRot,0.48,0.48,scripts/rev1/25_occlusion.py,main,E3
+occCornersEthreeKBTrans,100.2,100.2,scripts/rev1/25_occlusion.py,main,E3
+occCornersEthreeKCLost,90,90,scripts/rev1/25_occlusion.py,main,E3
+occCornersEthreeKCRot,0.41,0.41,scripts/rev1/25_occlusion.py,main,E3
+occCornersEthreeKCTrans,103.9,103.9,scripts/rev1/25_occlusion.py,main,E3
+occCornersEthreeKDLost,92,92,scripts/rev1/25_occlusion.py,main,E3
+occCornersEthreeKDRot,0.44,0.44,scripts/rev1/25_occlusion.py,main,E3
+occCornersEthreeKDTrans,107.2,107.2,scripts/rev1/25_occlusion.py,main,E3
+occCornersEfiveLost,95,95,scripts/rev1/25_occlusion.py,main,E5
+occCornersEfiveRot,41.58,41.58,scripts/rev1/25_occlusion.py,main,E5
+occCornersEfiveTrans,28.8,25.5,scripts/rev1/25_occlusion.py,main,E5
+occCornersEfiveKALost,47,47,scripts/rev1/25_occlusion.py,main,E5
+occCornersEfiveKARot,31.77,32.22,scripts/rev1/25_occlusion.py,main,E5
+occCornersEfiveKATrans,25.9,18.1,scripts/rev1/25_occlusion.py,main,E5
+occCornersEfiveKBLost,74,74,scripts/rev1/25_occlusion.py,main,E5
+occCornersEfiveKBRot,48.97,48.97,scripts/rev1/25_occlusion.py,main,E5
+occCornersEfiveKBTrans,29.9,29.9,scripts/rev1/25_occlusion.py,main,E5
+occCornersEfiveKCLost,100,100,scripts/rev1/25_occlusion.py,main,E5
+occCornersEfiveKDLost,100,100,scripts/rev1/25_occlusion.py,main,E5
+occCornersEfiveKELost,100,100,scripts/rev1/25_occlusion.py,main,E5
+occRingEtwoLost,32,32,scripts/rev1/25_occlusion.py,main,E2
+occRingEtwoRot,0.76,0.76,scripts/rev1/25_occlusion.py,main,E2
+occRingEtwoTrans,1.5,1.6,scripts/rev1/25_occlusion.py,main,E2
+occRingEtwoKALost,6,6,scripts/rev1/25_occlusion.py,main,E2
+occRingEtwoKARot,0.37,0.37,scripts/rev1/25_occlusion.py,main,E2
+occRingEtwoKATrans,1.4,1.4,scripts/rev1/25_occlusion.py,main,E2
+occRingEtwoKBLost,17,17,scripts/rev1/25_occlusion.py,main,E2
+occRingEtwoKBRot,0.85,0.85,scripts/rev1/25_occlusion.py,main,E2
+occRingEtwoKBTrans,1.7,1.8,scripts/rev1/25_occlusion.py,main,E2
+occRingEtwoKCLost,36,36,scripts/rev1/25_occlusion.py,main,E2
+occRingEtwoKCRot,1.09,1.09,scripts/rev1/25_occlusion.py,main,E2
+occRingEtwoKCTrans,1.7,1.7,scripts/rev1/25_occlusion.py,main,E2
+occRingEtwoKDLost,67,67,scripts/rev1/25_occlusion.py,main,E2
+occRingEtwoKDRot,1.32,1.32,scripts/rev1/25_occlusion.py,main,E2
+occRingEtwoKDTrans,1.4,1.4,scripts/rev1/25_occlusion.py,main,E2
+occRingEthreeLost,27,27,scripts/rev1/25_occlusion.py,main,E3
+occRingEthreeRot,0.63,0.63,scripts/rev1/25_occlusion.py,main,E3
+occRingEthreeTrans,1.4,1.4,scripts/rev1/25_occlusion.py,main,E3
+occRingEthreeKALost,5,5,scripts/rev1/25_occlusion.py,main,E3
+occRingEthreeKARot,0.41,0.41,scripts/rev1/25_occlusion.py,main,E3
+occRingEthreeKATrans,1.3,1.3,scripts/rev1/25_occlusion.py,main,E3
+occRingEthreeKBLost,11,11,scripts/rev1/25_occlusion.py,main,E3
+occRingEthreeKBRot,0.60,0.60,scripts/rev1/25_occlusion.py,main,E3
+occRingEthreeKBTrans,1.3,1.3,scripts/rev1/25_occlusion.py,main,E3
+occRingEthreeKCLost,27,27,scripts/rev1/25_occlusion.py,main,E3
+occRingEthreeKCRot,0.65,0.65,scripts/rev1/25_occlusion.py,main,E3
+occRingEthreeKCTrans,1.4,1.4,scripts/rev1/25_occlusion.py,main,E3
+occRingEthreeKDLost,61,61,scripts/rev1/25_occlusion.py,main,E3
+occRingEthreeKDRot,1.34,1.34,scripts/rev1/25_occlusion.py,main,E3
+occRingEthreeKDTrans,2.2,2.2,scripts/rev1/25_occlusion.py,main,E3
+occRingEfiveLost,26,26,scripts/rev1/25_occlusion.py,main,E5
+occRingEfiveRot,0.34,0.34,scripts/rev1/25_occlusion.py,main,E5
+occRingEfiveTrans,1.0,1.0,scripts/rev1/25_occlusion.py,main,E5
+occRingEfiveKALost,0,0,scripts/rev1/25_occlusion.py,main,E5
+occRingEfiveKARot,0.27,0.27,scripts/rev1/25_occlusion.py,main,E5
+occRingEfiveKATrans,0.9,0.9,scripts/rev1/25_occlusion.py,main,E5
+occRingEfiveKBLost,0,0,scripts/rev1/25_occlusion.py,main,E5
+occRingEfiveKBRot,0.22,0.22,scripts/rev1/25_occlusion.py,main,E5
+occRingEfiveKBTrans,0.9,0.9,scripts/rev1/25_occlusion.py,main,E5
+occRingEfiveKCLost,0,0,scripts/rev1/25_occlusion.py,main,E5
+occRingEfiveKCRot,0.21,0.21,scripts/rev1/25_occlusion.py,main,E5
+occRingEfiveKCTrans,0.9,0.9,scripts/rev1/25_occlusion.py,main,E5
+occRingEfiveKDLost,14,14,scripts/rev1/25_occlusion.py,main,E5
+occRingEfiveKDRot,0.32,0.32,scripts/rev1/25_occlusion.py,main,E5
+occRingEfiveKDTrans,1.0,1.0,scripts/rev1/25_occlusion.py,main,E5
+occRingEfiveKELost,48,48,scripts/rev1/25_occlusion.py,main,E5
+occRingEfiveKERot,0.40,0.40,scripts/rev1/25_occlusion.py,main,E5
+occRingEfiveKETrans,1.1,1.1,scripts/rev1/25_occlusion.py,main,E5
+cal_rot_deg_E1_min,,0.52,scripts/rev1/20_calibration.py,evaluate,E1
+cal_rot_deg_E1_max,,0.57,scripts/rev1/20_calibration.py,evaluate,E1
+cal_trans_mm_E1_min,,1.89,scripts/rev1/20_calibration.py,evaluate,E1
+cal_trans_mm_E1_max,,2.41,scripts/rev1/20_calibration.py,evaluate,E1
+cal_fixed_E1_min,,77.80,scripts/rev1/20_calibration.py,evaluate,E1
+cal_fixed_E1_max,,92.83,scripts/rev1/20_calibration.py,evaluate,E1
+cal_effective_published_E1_min,,4.93,scripts/rev1/20_calibration.py,evaluate,E1
+cal_effective_published_E1_max,,5.89,scripts/rev1/20_calibration.py,evaluate,E1
+cal_speed_published_E1_min,,4.75,scripts/rev1/20_calibration.py,evaluate,E1
+cal_speed_published_E1_max,,5.74,scripts/rev1/20_calibration.py,evaluate,E1
+cal_rot_deg_Far_min,,2.12,scripts/rev1/20_calibration.py,evaluate,Far
+cal_rot_deg_Far_max,,2.22,scripts/rev1/20_calibration.py,evaluate,Far
+cal_trans_mm_Far_min,,8.89,scripts/rev1/20_calibration.py,evaluate,Far
+cal_trans_mm_Far_max,,9.50,scripts/rev1/20_calibration.py,evaluate,Far
+cal_fixed_Far_min,,183.44,scripts/rev1/20_calibration.py,evaluate,Far
+cal_fixed_Far_max,,187.29,scripts/rev1/20_calibration.py,evaluate,Far
+cal_effective_published_Far_min,,11.63,scripts/rev1/20_calibration.py,evaluate,Far
+cal_effective_published_Far_max,,11.88,scripts/rev1/20_calibration.py,evaluate,Far
+cal_speed_published_Far_min,,11.97,scripts/rev1/20_calibration.py,evaluate,Far
+cal_speed_published_Far_max,,12.19,scripts/rev1/20_calibration.py,evaluate,Far
+cal_rot_deg_E2_min,,0.47,scripts/rev1/20_calibration.py,evaluate,E2
+cal_rot_deg_E2_max,,0.48,scripts/rev1/20_calibration.py,evaluate,E2
+cal_trans_mm_E2_min,,1.28,scripts/rev1/20_calibration.py,evaluate,E2
+cal_trans_mm_E2_max,,1.67,scripts/rev1/20_calibration.py,evaluate,E2
+cal_fixed_E2_min,,91.95,scripts/rev1/20_calibration.py,evaluate,E2
+cal_fixed_E2_max,,99.80,scripts/rev1/20_calibration.py,evaluate,E2
+cal_effective_published_E2_min,,10.09,scripts/rev1/20_calibration.py,evaluate,E2
+cal_effective_published_E2_max,,10.94,scripts/rev1/20_calibration.py,evaluate,E2
+cal_speed_published_E2_min,,8.97,scripts/rev1/20_calibration.py,evaluate,E2
+cal_speed_published_E2_max,,9.78,scripts/rev1/20_calibration.py,evaluate,E2
+cal_rot_deg_E3_min,,0.42,scripts/rev1/20_calibration.py,evaluate,E3
+cal_rot_deg_E3_max,,0.45,scripts/rev1/20_calibration.py,evaluate,E3
+cal_trans_mm_E3_min,,1.13,scripts/rev1/20_calibration.py,evaluate,E3
+cal_trans_mm_E3_max,,1.48,scripts/rev1/20_calibration.py,evaluate,E3
+cal_fixed_E3_min,,84.97,scripts/rev1/20_calibration.py,evaluate,E3
+cal_fixed_E3_max,,96.46,scripts/rev1/20_calibration.py,evaluate,E3
+cal_effective_published_E3_min,,9.43,scripts/rev1/20_calibration.py,evaluate,E3
+cal_effective_published_E3_max,,10.48,scripts/rev1/20_calibration.py,evaluate,E3
+cal_speed_published_E3_min,,7.57,scripts/rev1/20_calibration.py,evaluate,E3
+cal_speed_published_E3_max,,8.79,scripts/rev1/20_calibration.py,evaluate,E3
+cal_rot_deg_E5_min,,0.25,scripts/rev1/20_calibration.py,evaluate,E5
+cal_rot_deg_E5_max,,0.40,scripts/rev1/20_calibration.py,evaluate,E5
+cal_trans_mm_E5_min,,0.84,scripts/rev1/20_calibration.py,evaluate,E5
+cal_trans_mm_E5_max,,1.37,scripts/rev1/20_calibration.py,evaluate,E5
+cal_fixed_E5_min,,20.83,scripts/rev1/20_calibration.py,evaluate,E5
+cal_fixed_E5_max,,28.35,scripts/rev1/20_calibration.py,evaluate,E5
+cal_effective_published_E5_min,,2.34,scripts/rev1/20_calibration.py,evaluate,E5
+cal_effective_published_E5_max,,3.30,scripts/rev1/20_calibration.py,evaluate,E5
+cal_speed_published_E5_min,,2.65,scripts/rev1/20_calibration.py,evaluate,E5
+cal_speed_published_E5_max,,3.64,scripts/rev1/20_calibration.py,evaluate,E5
+abl_fixed_E1_median,,84.34,scripts/rev1/23_models.py,main,E1
+abl_fixed_E1_median_low,,64.17,scripts/rev1/23_models.py,main,E1
+abl_fixed_E1_median_high,,134,scripts/rev1/23_models.py,main,E1
+abl_fixed_E1_anees,,669.2,scripts/rev1/23_models.py,main,E1
+abl_fixed_E1_inside_95,,0.05784,scripts/rev1/23_models.py,main,E1
+abl_fixed_Far_median,,185.4,scripts/rev1/23_models.py,main,Far
+abl_fixed_Far_median_low,,81.15,scripts/rev1/23_models.py,main,Far
+abl_fixed_Far_median_high,,613,scripts/rev1/23_models.py,main,Far
+abl_fixed_Far_anees,,784.7,scripts/rev1/23_models.py,main,Far
+abl_fixed_Far_inside_95,,0.004808,scripts/rev1/23_models.py,main,Far
+abl_fixed_E2_median,,95.26,scripts/rev1/23_models.py,main,E2
+abl_fixed_E2_median_low,,74.68,scripts/rev1/23_models.py,main,E2
+abl_fixed_E2_median_high,,119.5,scripts/rev1/23_models.py,main,E2
+abl_fixed_E2_anees,,197.8,scripts/rev1/23_models.py,main,E2
+abl_fixed_E2_inside_95,,0.02435,scripts/rev1/23_models.py,main,E2
+abl_fixed_E3_median,,89.03,scripts/rev1/23_models.py,main,E3
+abl_fixed_E3_median_low,,64.6,scripts/rev1/23_models.py,main,E3
+abl_fixed_E3_median_high,,133.5,scripts/rev1/23_models.py,main,E3
+abl_fixed_E3_anees,,370.7,scripts/rev1/23_models.py,main,E3
+abl_fixed_E3_inside_95,,0.03319,scripts/rev1/23_models.py,main,E3
+abl_fixed_E5_median,,23.37,scripts/rev1/23_models.py,main,E5
+abl_fixed_E5_median_low,,18.42,scripts/rev1/23_models.py,main,E5
+abl_fixed_E5_median_high,,30.27,scripts/rev1/23_models.py,main,E5
+abl_fixed_E5_anees,,2901,scripts/rev1/23_models.py,main,E5
+abl_fixed_E5_inside_95,,0.1793,scripts/rev1/23_models.py,main,E5
+abl_residual_E1_median,,80.35,scripts/rev1/23_models.py,main,E1
+abl_residual_E1_median_low,,65.18,scripts/rev1/23_models.py,main,E1
+abl_residual_E1_median_high,,96.42,scripts/rev1/23_models.py,main,E1
+abl_residual_E1_anees,,229.3,scripts/rev1/23_models.py,main,E1
+abl_residual_E1_inside_95,,0.07344,scripts/rev1/23_models.py,main,E1
+abl_residual_Far_median,,88.89,scripts/rev1/23_models.py,main,Far
+abl_residual_Far_median_low,,46.51,scripts/rev1/23_models.py,main,Far
+abl_residual_Far_median_high,,311.9,scripts/rev1/23_models.py,main,Far
+abl_residual_Far_anees,,369.1,scripts/rev1/23_models.py,main,Far
+abl_residual_Far_inside_95,,0.08854,scripts/rev1/23_models.py,main,Far
+abl_residual_E2_median,,36.33,scripts/rev1/23_models.py,main,E2
+abl_residual_E2_median_low,,26.72,scripts/rev1/23_models.py,main,E2
+abl_residual_E2_median_high,,51.14,scripts/rev1/23_models.py,main,E2
+abl_residual_E2_anees,,82.35,scripts/rev1/23_models.py,main,E2
+abl_residual_E2_inside_95,,0.1984,scripts/rev1/23_models.py,main,E2
+abl_residual_E3_median,,21.82,scripts/rev1/23_models.py,main,E3
+abl_residual_E3_median_low,,14.32,scripts/rev1/23_models.py,main,E3
+abl_residual_E3_median_high,,31.95,scripts/rev1/23_models.py,main,E3
+abl_residual_E3_anees,,69.7,scripts/rev1/23_models.py,main,E3
+abl_residual_E3_inside_95,,0.3838,scripts/rev1/23_models.py,main,E3
+abl_residual_E5_median,,14.98,scripts/rev1/23_models.py,main,E5
+abl_residual_E5_median_low,,12.93,scripts/rev1/23_models.py,main,E5
+abl_residual_E5_median_high,,18.19,scripts/rev1/23_models.py,main,E5
+abl_residual_E5_anees,,25.74,scripts/rev1/23_models.py,main,E5
+abl_residual_E5_inside_95,,0.4747,scripts/rev1/23_models.py,main,E5
+abl_effective_E1_median,,5.348,scripts/rev1/23_models.py,main,E1
+abl_effective_E1_median_low,,4.069,scripts/rev1/23_models.py,main,E1
+abl_effective_E1_median_high,,8.495,scripts/rev1/23_models.py,main,E1
+abl_effective_E1_anees,,42.44,scripts/rev1/23_models.py,main,E1
+abl_effective_E1_inside_95,,0.7035,scripts/rev1/23_models.py,main,E1
+abl_effective_Far_median,,11.76,scripts/rev1/23_models.py,main,Far
+abl_effective_Far_median_low,,5.146,scripts/rev1/23_models.py,main,Far
+abl_effective_Far_median_high,,38.87,scripts/rev1/23_models.py,main,Far
+abl_effective_Far_anees,,49.76,scripts/rev1/23_models.py,main,Far
+abl_effective_Far_inside_95,,0.529,scripts/rev1/23_models.py,main,Far
+abl_effective_E2_median,,10.41,scripts/rev1/23_models.py,main,E2
+abl_effective_E2_median_low,,8.205,scripts/rev1/23_models.py,main,E2
+abl_effective_E2_median_high,,13.15,scripts/rev1/23_models.py,main,E2
+abl_effective_E2_anees,,21.61,scripts/rev1/23_models.py,main,E2
+abl_effective_E2_inside_95,,0.6465,scripts/rev1/23_models.py,main,E2
+abl_effective_E3_median,,9.823,scripts/rev1/23_models.py,main,E3
+abl_effective_E3_median_low,,7.077,scripts/rev1/23_models.py,main,E3
+abl_effective_E3_median_high,,14.72,scripts/rev1/23_models.py,main,E3
+abl_effective_E3_anees,,40.64,scripts/rev1/23_models.py,main,E3
+abl_effective_E3_inside_95,,0.6025,scripts/rev1/23_models.py,main,E3
+abl_effective_E5_median,,2.647,scripts/rev1/23_models.py,main,E5
+abl_effective_E5_median_low,,2.088,scripts/rev1/23_models.py,main,E5
+abl_effective_E5_median_high,,3.45,scripts/rev1/23_models.py,main,E5
+abl_effective_E5_anees,,324.7,scripts/rev1/23_models.py,main,E5
+abl_effective_E5_inside_95,,0.827,scripts/rev1/23_models.py,main,E5
+abl_marker_only_E1_median,,10.85,scripts/rev1/23_models.py,main,E1
+abl_marker_only_E1_median_low,,8.056,scripts/rev1/23_models.py,main,E1
+abl_marker_only_E1_median_high,,15.78,scripts/rev1/23_models.py,main,E1
+abl_marker_only_E1_anees,,71.91,scripts/rev1/23_models.py,main,E1
+abl_marker_only_E1_inside_95,,0.5483,scripts/rev1/23_models.py,main,E1
+abl_marker_only_Far_median,,14.95,scripts/rev1/23_models.py,main,Far
+abl_marker_only_Far_median_low,,7.247,scripts/rev1/23_models.py,main,Far
+abl_marker_only_Far_median_high,,44.73,scripts/rev1/23_models.py,main,Far
+abl_marker_only_Far_anees,,77.2,scripts/rev1/23_models.py,main,Far
+abl_marker_only_Far_inside_95,,0.4796,scripts/rev1/23_models.py,main,Far
+abl_marker_only_E2_median,,9.136,scripts/rev1/23_models.py,main,E2
+abl_marker_only_E2_median_low,,7.252,scripts/rev1/23_models.py,main,E2
+abl_marker_only_E2_median_high,,12.83,scripts/rev1/23_models.py,main,E2
+abl_marker_only_E2_anees,,21.02,scripts/rev1/23_models.py,main,E2
+abl_marker_only_E2_inside_95,,0.6492,scripts/rev1/23_models.py,main,E2
+abl_marker_only_E3_median,,9.052,scripts/rev1/23_models.py,main,E3
+abl_marker_only_E3_median_low,,6.176,scripts/rev1/23_models.py,main,E3
+abl_marker_only_E3_median_high,,13.23,scripts/rev1/23_models.py,main,E3
+abl_marker_only_E3_anees,,37.5,scripts/rev1/23_models.py,main,E3
+abl_marker_only_E3_inside_95,,0.5981,scripts/rev1/23_models.py,main,E3
+abl_marker_only_E5_median,,1.95,scripts/rev1/23_models.py,main,E5
+abl_marker_only_E5_median_low,,1.514,scripts/rev1/23_models.py,main,E5
+abl_marker_only_E5_median_high,,2.603,scripts/rev1/23_models.py,main,E5
+abl_marker_only_E5_anees,,252.8,scripts/rev1/23_models.py,main,E5
+abl_marker_only_E5_inside_95,,0.6371,scripts/rev1/23_models.py,main,E5
+abl_codec_scaled_E1_median,,5.348,scripts/rev1/23_models.py,main,E1
+abl_codec_scaled_E1_median_low,,4.069,scripts/rev1/23_models.py,main,E1
+abl_codec_scaled_E1_median_high,,8.495,scripts/rev1/23_models.py,main,E1
+abl_codec_scaled_E1_anees,,42.44,scripts/rev1/23_models.py,main,E1
+abl_codec_scaled_E1_inside_95,,0.7035,scripts/rev1/23_models.py,main,E1
+abl_codec_scaled_Far_median,,11.76,scripts/rev1/23_models.py,main,Far
+abl_codec_scaled_Far_median_low,,5.146,scripts/rev1/23_models.py,main,Far
+abl_codec_scaled_Far_median_high,,38.87,scripts/rev1/23_models.py,main,Far
+abl_codec_scaled_Far_anees,,49.76,scripts/rev1/23_models.py,main,Far
+abl_codec_scaled_Far_inside_95,,0.529,scripts/rev1/23_models.py,main,Far
+abl_codec_scaled_E2_median,,6.041,scripts/rev1/23_models.py,main,E2
+abl_codec_scaled_E2_median_low,,4.736,scripts/rev1/23_models.py,main,E2
+abl_codec_scaled_E2_median_high,,7.581,scripts/rev1/23_models.py,main,E2
+abl_codec_scaled_E2_anees,,12.54,scripts/rev1/23_models.py,main,E2
+abl_codec_scaled_E2_inside_95,,0.7899,scripts/rev1/23_models.py,main,E2
+abl_codec_scaled_E3_median,,5.646,scripts/rev1/23_models.py,main,E3
+abl_codec_scaled_E3_median_low,,4.096,scripts/rev1/23_models.py,main,E3
+abl_codec_scaled_E3_median_high,,8.465,scripts/rev1/23_models.py,main,E3
+abl_codec_scaled_E3_anees,,23.51,scripts/rev1/23_models.py,main,E3
+abl_codec_scaled_E3_inside_95,,0.689,scripts/rev1/23_models.py,main,E3
+abl_codec_scaled_E5_median,,1.482,scripts/rev1/23_models.py,main,E5
+abl_codec_scaled_E5_median_low,,1.168,scripts/rev1/23_models.py,main,E5
+abl_codec_scaled_E5_median_high,,1.92,scripts/rev1/23_models.py,main,E5
+abl_codec_scaled_E5_anees,,184,scripts/rev1/23_models.py,main,E5
+abl_codec_scaled_E5_inside_95,,0.519,scripts/rev1/23_models.py,main,E5
+abl_correlated_E1_median,,523.6,scripts/rev1/23_models.py,main,E1
+abl_correlated_E1_median_low,,315.7,scripts/rev1/23_models.py,main,E1
+abl_correlated_E1_median_high,,732.3,scripts/rev1/23_models.py,main,E1
+abl_correlated_E1_anees,,3637,scripts/rev1/23_models.py,main,E1
+abl_correlated_E1_inside_95,,0.002986,scripts/rev1/23_models.py,main,E1
+abl_correlated_Far_median,,2135,scripts/rev1/23_models.py,main,Far
+abl_correlated_Far_median_low,,1117,scripts/rev1/23_models.py,main,Far
+abl_correlated_Far_median_high,,6219,scripts/rev1/23_models.py,main,Far
+abl_correlated_Far_anees,,5177,scripts/rev1/23_models.py,main,Far
+abl_correlated_Far_inside_95,,0,scripts/rev1/23_models.py,main,Far
+abl_correlated_E2_median,,518.4,scripts/rev1/23_models.py,main,E2
+abl_correlated_E2_median_low,,351.3,scripts/rev1/23_models.py,main,E2
+abl_correlated_E2_median_high,,734.8,scripts/rev1/23_models.py,main,E2
+abl_correlated_E2_anees,,1067,scripts/rev1/23_models.py,main,E2
+abl_correlated_E2_inside_95,,0,scripts/rev1/23_models.py,main,E2
+abl_correlated_E3_median,,430.7,scripts/rev1/23_models.py,main,E3
+abl_correlated_E3_median_low,,288.6,scripts/rev1/23_models.py,main,E3
+abl_correlated_E3_median_high,,598,scripts/rev1/23_models.py,main,E3
+abl_correlated_E3_anees,,1564,scripts/rev1/23_models.py,main,E3
+abl_correlated_E3_inside_95,,0,scripts/rev1/23_models.py,main,E3
+abl_correlated_E5_median,,132.3,scripts/rev1/23_models.py,main,E5
+abl_correlated_E5_median_low,,106.3,scripts/rev1/23_models.py,main,E5
+abl_correlated_E5_median_high,,169.7,scripts/rev1/23_models.py,main,E5
+abl_correlated_E5_anees,,1.649e+04,scripts/rev1/23_models.py,main,E5
+abl_correlated_E5_inside_95,,0,scripts/rev1/23_models.py,main,E5
+abl_correlated_scaled_E1_median,,5.348,scripts/rev1/23_models.py,main,E1
+abl_correlated_scaled_E1_median_low,,3.225,scripts/rev1/23_models.py,main,E1
+abl_correlated_scaled_E1_median_high,,7.48,scripts/rev1/23_models.py,main,E1
+abl_correlated_scaled_E1_anees,,37.15,scripts/rev1/23_models.py,main,E1
+abl_correlated_scaled_E1_inside_95,,0.7465,scripts/rev1/23_models.py,main,E1
+abl_correlated_scaled_Far_median,,21.8,scripts/rev1/23_models.py,main,Far
+abl_correlated_scaled_Far_median_low,,11.41,scripts/rev1/23_models.py,main,Far
+abl_correlated_scaled_Far_median_high,,63.52,scripts/rev1/23_models.py,main,Far
+abl_correlated_scaled_Far_anees,,52.88,scripts/rev1/23_models.py,main,Far
+abl_correlated_scaled_Far_inside_95,,0.363,scripts/rev1/23_models.py,main,Far
+abl_correlated_scaled_E2_median,,5.295,scripts/rev1/23_models.py,main,E2
+abl_correlated_scaled_E2_median_low,,3.589,scripts/rev1/23_models.py,main,E2
+abl_correlated_scaled_E2_median_high,,7.506,scripts/rev1/23_models.py,main,E2
+abl_correlated_scaled_E2_anees,,10.9,scripts/rev1/23_models.py,main,E2
+abl_correlated_scaled_E2_inside_95,,0.7196,scripts/rev1/23_models.py,main,E2
+abl_correlated_scaled_E3_median,,4.399,scripts/rev1/23_models.py,main,E3
+abl_correlated_scaled_E3_median_low,,2.948,scripts/rev1/23_models.py,main,E3
+abl_correlated_scaled_E3_median_high,,6.109,scripts/rev1/23_models.py,main,E3
+abl_correlated_scaled_E3_anees,,15.98,scripts/rev1/23_models.py,main,E3
+abl_correlated_scaled_E3_inside_95,,0.6681,scripts/rev1/23_models.py,main,E3
+abl_correlated_scaled_E5_median,,1.352,scripts/rev1/23_models.py,main,E5
+abl_correlated_scaled_E5_median_low,,1.086,scripts/rev1/23_models.py,main,E5
+abl_correlated_scaled_E5_median_high,,1.733,scripts/rev1/23_models.py,main,E5
+abl_correlated_scaled_E5_anees,,168.5,scripts/rev1/23_models.py,main,E5
+abl_correlated_scaled_E5_inside_95,,0.481,scripts/rev1/23_models.py,main,E5
+abl_speed_bins_E1_median,,5.324,scripts/rev1/23_models.py,main,E1
+abl_speed_bins_E1_median_low,,3.981,scripts/rev1/23_models.py,main,E1
+abl_speed_bins_E1_median_high,,7.59,scripts/rev1/23_models.py,main,E1
+abl_speed_bins_E1_anees,,9.115,scripts/rev1/23_models.py,main,E1
+abl_speed_bins_E1_inside_95,,0.7521,scripts/rev1/23_models.py,main,E1
+abl_speed_bins_Far_median,,12.03,scripts/rev1/23_models.py,main,Far
+abl_speed_bins_Far_median_low,,5.951,scripts/rev1/23_models.py,main,Far
+abl_speed_bins_Far_median_high,,47.16,scripts/rev1/23_models.py,main,Far
+abl_speed_bins_Far_anees,,27.61,scripts/rev1/23_models.py,main,Far
+abl_speed_bins_Far_inside_95,,0.5429,scripts/rev1/23_models.py,main,Far
+abl_speed_bins_E2_median,,9.278,scripts/rev1/23_models.py,main,E2
+abl_speed_bins_E2_median_low,,7.713,scripts/rev1/23_models.py,main,E2
+abl_speed_bins_E2_median_high,,11.4,scripts/rev1/23_models.py,main,E2
+abl_speed_bins_E2_anees,,12.04,scripts/rev1/23_models.py,main,E2
+abl_speed_bins_E2_inside_95,,0.7187,scripts/rev1/23_models.py,main,E2
+abl_speed_bins_E3_median,,8.079,scripts/rev1/23_models.py,main,E3
+abl_speed_bins_E3_median_low,,6.188,scripts/rev1/23_models.py,main,E3
+abl_speed_bins_E3_median_high,,10.51,scripts/rev1/23_models.py,main,E3
+abl_speed_bins_E3_anees,,19.53,scripts/rev1/23_models.py,main,E3
+abl_speed_bins_E3_inside_95,,0.7316,scripts/rev1/23_models.py,main,E3
+abl_speed_bins_E5_median,,2.979,scripts/rev1/23_models.py,main,E5
+abl_speed_bins_E5_median_low,,2.466,scripts/rev1/23_models.py,main,E5
+abl_speed_bins_E5_median_high,,3.525,scripts/rev1/23_models.py,main,E5
+abl_speed_bins_E5_anees,,141.4,scripts/rev1/23_models.py,main,E5
+abl_speed_bins_E5_inside_95,,0.9325,scripts/rev1/23_models.py,main,E5
+abl_speed_likelihood_E1_median,,3.821,scripts/rev1/23_models.py,main,E1
+abl_speed_likelihood_E1_median_low,,2.739,scripts/rev1/23_models.py,main,E1
+abl_speed_likelihood_E1_median_high,,5.324,scripts/rev1/23_models.py,main,E1
+abl_speed_likelihood_E1_anees,,6,scripts/rev1/23_models.py,main,E1
+abl_speed_likelihood_E1_inside_95,,0.7529,scripts/rev1/23_models.py,main,E1
+abl_speed_likelihood_Far_median,,8.198,scripts/rev1/23_models.py,main,Far
+abl_speed_likelihood_Far_median_low,,4.615,scripts/rev1/23_models.py,main,Far
+abl_speed_likelihood_Far_median_high,,38.05,scripts/rev1/23_models.py,main,Far
+abl_speed_likelihood_Far_anees,,21.28,scripts/rev1/23_models.py,main,Far
+abl_speed_likelihood_Far_inside_95,,0.6008,scripts/rev1/23_models.py,main,Far
+abl_speed_likelihood_E2_median,,5.838,scripts/rev1/23_models.py,main,E2
+abl_speed_likelihood_E2_median_low,,4.762,scripts/rev1/23_models.py,main,E2
+abl_speed_likelihood_E2_median_high,,7.259,scripts/rev1/23_models.py,main,E2
+abl_speed_likelihood_E2_anees,,7.551,scripts/rev1/23_models.py,main,E2
+abl_speed_likelihood_E2_inside_95,,0.8521,scripts/rev1/23_models.py,main,E2
+abl_speed_likelihood_E3_median,,4.837,scripts/rev1/23_models.py,main,E3
+abl_speed_likelihood_E3_median_low,,3.831,scripts/rev1/23_models.py,main,E3
+abl_speed_likelihood_E3_median_high,,6.087,scripts/rev1/23_models.py,main,E3
+abl_speed_likelihood_E3_anees,,11.01,scripts/rev1/23_models.py,main,E3
+abl_speed_likelihood_E3_inside_95,,0.8636,scripts/rev1/23_models.py,main,E3
+abl_speed_likelihood_E5_median,,2.102,scripts/rev1/23_models.py,main,E5
+abl_speed_likelihood_E5_median_low,,1.807,scripts/rev1/23_models.py,main,E5
+abl_speed_likelihood_E5_median_high,,2.459,scripts/rev1/23_models.py,main,E5
+abl_speed_likelihood_E5_anees,,71.43,scripts/rev1/23_models.py,main,E5
+abl_speed_likelihood_E5_inside_95,,0.8544,scripts/rev1/23_models.py,main,E5
+abl_speed_bins_shutter_all_rows_E1_median,,5.356,scripts/rev1/23_models.py,main,E1
+abl_speed_bins_shutter_all_rows_E1_median_low,,3.627,scripts/rev1/23_models.py,main,E1
+abl_speed_bins_shutter_all_rows_E1_median_high,,7.582,scripts/rev1/23_models.py,main,E1
+abl_speed_bins_shutter_all_rows_E1_anees,,8.532,scripts/rev1/23_models.py,main,E1
+abl_speed_bins_shutter_all_rows_E1_inside_95,,0.7604,scripts/rev1/23_models.py,main,E1
+abl_speed_bins_shutter_all_rows_Far_median,,9.992,scripts/rev1/23_models.py,main,Far
+abl_speed_bins_shutter_all_rows_Far_median_low,,5.683,scripts/rev1/23_models.py,main,Far
+abl_speed_bins_shutter_all_rows_Far_median_high,,47.15,scripts/rev1/23_models.py,main,Far
+abl_speed_bins_shutter_all_rows_Far_anees,,26.3,scripts/rev1/23_models.py,main,Far
+abl_speed_bins_shutter_all_rows_Far_inside_95,,0.5837,scripts/rev1/23_models.py,main,Far
+abl_speed_bins_shutter_all_rows_E2_median,,6.903,scripts/rev1/23_models.py,main,E2
+abl_speed_bins_shutter_all_rows_E2_median_low,,5.503,scripts/rev1/23_models.py,main,E2
+abl_speed_bins_shutter_all_rows_E2_median_high,,8.858,scripts/rev1/23_models.py,main,E2
+abl_speed_bins_shutter_all_rows_E2_anees,,9.348,scripts/rev1/23_models.py,main,E2
+abl_speed_bins_shutter_all_rows_E2_inside_95,,0.7583,scripts/rev1/23_models.py,main,E2
+abl_speed_bins_shutter_all_rows_E3_median,,6.177,scripts/rev1/23_models.py,main,E3
+abl_speed_bins_shutter_all_rows_E3_median_low,,5.09,scripts/rev1/23_models.py,main,E3
+abl_speed_bins_shutter_all_rows_E3_median_high,,7.529,scripts/rev1/23_models.py,main,E3
+abl_speed_bins_shutter_all_rows_E3_anees,,15.88,scripts/rev1/23_models.py,main,E3
+abl_speed_bins_shutter_all_rows_E3_inside_95,,0.7626,scripts/rev1/23_models.py,main,E3
+abl_speed_bins_shutter_all_rows_E5_median,,3.376,scripts/rev1/23_models.py,main,E5
+abl_speed_bins_shutter_all_rows_E5_median_low,,2.7,scripts/rev1/23_models.py,main,E5
+abl_speed_bins_shutter_all_rows_E5_median_high,,4.332,scripts/rev1/23_models.py,main,E5
+abl_speed_bins_shutter_all_rows_E5_anees,,120.7,scripts/rev1/23_models.py,main,E5
+abl_speed_bins_shutter_all_rows_E5_inside_95,,0.9198,scripts/rev1/23_models.py,main,E5
+abl_speed_likelihood_shutter_all_rows_E1_median,,3.887,scripts/rev1/23_models.py,main,E1
+abl_speed_likelihood_shutter_all_rows_E1_median_low,,2.53,scripts/rev1/23_models.py,main,E1
+abl_speed_likelihood_shutter_all_rows_E1_median_high,,5.369,scripts/rev1/23_models.py,main,E1
+abl_speed_likelihood_shutter_all_rows_E1_anees,,6,scripts/rev1/23_models.py,main,E1
+abl_speed_likelihood_shutter_all_rows_E1_inside_95,,0.7607,scripts/rev1/23_models.py,main,E1
+abl_speed_likelihood_shutter_all_rows_Far_median,,7.114,scripts/rev1/23_models.py,main,Far
+abl_speed_likelihood_shutter_all_rows_Far_median_low,,4.127,scripts/rev1/23_models.py,main,Far
+abl_speed_likelihood_shutter_all_rows_Far_median_high,,37.38,scripts/rev1/23_models.py,main,Far
+abl_speed_likelihood_shutter_all_rows_Far_anees,,20.41,scripts/rev1/23_models.py,main,Far
+abl_speed_likelihood_shutter_all_rows_Far_inside_95,,0.6338,scripts/rev1/23_models.py,main,Far
+abl_speed_likelihood_shutter_all_rows_E2_median,,4.726,scripts/rev1/23_models.py,main,E2
+abl_speed_likelihood_shutter_all_rows_E2_median_low,,3.679,scripts/rev1/23_models.py,main,E2
+abl_speed_likelihood_shutter_all_rows_E2_median_high,,5.973,scripts/rev1/23_models.py,main,E2
+abl_speed_likelihood_shutter_all_rows_E2_anees,,6.313,scripts/rev1/23_models.py,main,E2
+abl_speed_likelihood_shutter_all_rows_E2_inside_95,,0.8296,scripts/rev1/23_models.py,main,E2
+abl_speed_likelihood_shutter_all_rows_E3_median,,4.241,scripts/rev1/23_models.py,main,E3
+abl_speed_likelihood_shutter_all_rows_E3_median_low,,3.557,scripts/rev1/23_models.py,main,E3
+abl_speed_likelihood_shutter_all_rows_E3_median_high,,5.154,scripts/rev1/23_models.py,main,E3
+abl_speed_likelihood_shutter_all_rows_E3_anees,,9.783,scripts/rev1/23_models.py,main,E3
+abl_speed_likelihood_shutter_all_rows_E3_inside_95,,0.8196,scripts/rev1/23_models.py,main,E3
+abl_speed_likelihood_shutter_all_rows_E5_median,,2.569,scripts/rev1/23_models.py,main,E5
+abl_speed_likelihood_shutter_all_rows_E5_median_low,,2.123,scripts/rev1/23_models.py,main,E5
+abl_speed_likelihood_shutter_all_rows_E5_median_high,,3.118,scripts/rev1/23_models.py,main,E5
+abl_speed_likelihood_shutter_all_rows_E5_anees,,70.82,scripts/rev1/23_models.py,main,E5
+abl_speed_likelihood_shutter_all_rows_E5_inside_95,,0.9008,scripts/rev1/23_models.py,main,E5
+abl_speed_bins_shutter_delay_only_E1_median,,5.325,scripts/rev1/23_models.py,main,E1
+abl_speed_bins_shutter_delay_only_E1_median_low,,3.764,scripts/rev1/23_models.py,main,E1
+abl_speed_bins_shutter_delay_only_E1_median_high,,7.417,scripts/rev1/23_models.py,main,E1
+abl_speed_bins_shutter_delay_only_E1_anees,,8.291,scripts/rev1/23_models.py,main,E1
+abl_speed_bins_shutter_delay_only_E1_inside_95,,0.7779,scripts/rev1/23_models.py,main,E1
+abl_speed_bins_shutter_delay_only_Far_median,,10.69,scripts/rev1/23_models.py,main,Far
+abl_speed_bins_shutter_delay_only_Far_median_low,,5.747,scripts/rev1/23_models.py,main,Far
+abl_speed_bins_shutter_delay_only_Far_median_high,,46.9,scripts/rev1/23_models.py,main,Far
+abl_speed_bins_shutter_delay_only_Far_anees,,26.13,scripts/rev1/23_models.py,main,Far
+abl_speed_bins_shutter_delay_only_Far_inside_95,,0.5779,scripts/rev1/23_models.py,main,Far
+abl_speed_bins_shutter_delay_only_E2_median,,8.869,scripts/rev1/23_models.py,main,E2
+abl_speed_bins_shutter_delay_only_E2_median_low,,6.743,scripts/rev1/23_models.py,main,E2
+abl_speed_bins_shutter_delay_only_E2_median_high,,11.53,scripts/rev1/23_models.py,main,E2
+abl_speed_bins_shutter_delay_only_E2_anees,,11.25,scripts/rev1/23_models.py,main,E2
+abl_speed_bins_shutter_delay_only_E2_inside_95,,0.7106,scripts/rev1/23_models.py,main,E2
+abl_speed_bins_shutter_delay_only_E3_median,,7.404,scripts/rev1/23_models.py,main,E3
+abl_speed_bins_shutter_delay_only_E3_median_low,,5.415,scripts/rev1/23_models.py,main,E3
+abl_speed_bins_shutter_delay_only_E3_median_high,,10.63,scripts/rev1/23_models.py,main,E3
+abl_speed_bins_shutter_delay_only_E3_anees,,17.19,scripts/rev1/23_models.py,main,E3
+abl_speed_bins_shutter_delay_only_E3_inside_95,,0.7165,scripts/rev1/23_models.py,main,E3
+abl_speed_bins_shutter_delay_only_E5_median,,3.448,scripts/rev1/23_models.py,main,E5
+abl_speed_bins_shutter_delay_only_E5_median_low,,2.776,scripts/rev1/23_models.py,main,E5
+abl_speed_bins_shutter_delay_only_E5_median_high,,4.726,scripts/rev1/23_models.py,main,E5
+abl_speed_bins_shutter_delay_only_E5_anees,,105.2,scripts/rev1/23_models.py,main,E5
+abl_speed_bins_shutter_delay_only_E5_inside_95,,0.9241,scripts/rev1/23_models.py,main,E5
+abl_speed_likelihood_shutter_delay_only_E1_median,,3.942,scripts/rev1/23_models.py,main,E1
+abl_speed_likelihood_shutter_delay_only_E1_median_low,,2.704,scripts/rev1/23_models.py,main,E1
+abl_speed_likelihood_shutter_delay_only_E1_median_high,,5.326,scripts/rev1/23_models.py,main,E1
+abl_speed_likelihood_shutter_delay_only_E1_anees,,6,scripts/rev1/23_models.py,main,E1
+abl_speed_likelihood_shutter_delay_only_E1_inside_95,,0.7764,scripts/rev1/23_models.py,main,E1
+abl_speed_likelihood_shutter_delay_only_Far_median,,7.615,scripts/rev1/23_models.py,main,Far
+abl_speed_likelihood_shutter_delay_only_Far_median_low,,4.349,scripts/rev1/23_models.py,main,Far
+abl_speed_likelihood_shutter_delay_only_Far_median_high,,37.53,scripts/rev1/23_models.py,main,Far
+abl_speed_likelihood_shutter_delay_only_Far_anees,,20.47,scripts/rev1/23_models.py,main,Far
+abl_speed_likelihood_shutter_delay_only_Far_inside_95,,0.6338,scripts/rev1/23_models.py,main,Far
+abl_speed_likelihood_shutter_delay_only_E2_median,,5.98,scripts/rev1/23_models.py,main,E2
+abl_speed_likelihood_shutter_delay_only_E2_median_low,,4.742,scripts/rev1/23_models.py,main,E2
+abl_speed_likelihood_shutter_delay_only_E2_median_high,,7.908,scripts/rev1/23_models.py,main,E2
+abl_speed_likelihood_shutter_delay_only_E2_anees,,7.767,scripts/rev1/23_models.py,main,E2
+abl_speed_likelihood_shutter_delay_only_E2_inside_95,,0.8124,scripts/rev1/23_models.py,main,E2
+abl_speed_likelihood_shutter_delay_only_E3_median,,5.246,scripts/rev1/23_models.py,main,E3
+abl_speed_likelihood_shutter_delay_only_E3_median_low,,3.841,scripts/rev1/23_models.py,main,E3
+abl_speed_likelihood_shutter_delay_only_E3_median_high,,6.86,scripts/rev1/23_models.py,main,E3
+abl_speed_likelihood_shutter_delay_only_E3_anees,,11.2,scripts/rev1/23_models.py,main,E3
+abl_speed_likelihood_shutter_delay_only_E3_inside_95,,0.8117,scripts/rev1/23_models.py,main,E3
+abl_speed_likelihood_shutter_delay_only_E5_median,,2.67,scripts/rev1/23_models.py,main,E5
+abl_speed_likelihood_shutter_delay_only_E5_median_low,,2.201,scripts/rev1/23_models.py,main,E5
+abl_speed_likelihood_shutter_delay_only_E5_median_high,,3.475,scripts/rev1/23_models.py,main,E5
+abl_speed_likelihood_shutter_delay_only_E5_anees,,65.26,scripts/rev1/23_models.py,main,E5
+abl_speed_likelihood_shutter_delay_only_E5_inside_95,,0.9135,scripts/rev1/23_models.py,main,E5
+abl_speed_bins_shutter_delay_only_board_corrected_E1_median,,5.332,scripts/rev1/23_models.py,main,E1
+abl_speed_bins_shutter_delay_only_board_corrected_E1_median_low,,3.765,scripts/rev1/23_models.py,main,E1
+abl_speed_bins_shutter_delay_only_board_corrected_E1_median_high,,7.737,scripts/rev1/23_models.py,main,E1
+abl_speed_bins_shutter_delay_only_board_corrected_E1_anees,,9.967,scripts/rev1/23_models.py,main,E1
+abl_speed_bins_shutter_delay_only_board_corrected_E1_inside_95,,0.7782,scripts/rev1/23_models.py,main,E1
+abl_speed_bins_shutter_delay_only_board_corrected_Far_median,,10.72,scripts/rev1/23_models.py,main,Far
+abl_speed_bins_shutter_delay_only_board_corrected_Far_median_low,,5.772,scripts/rev1/23_models.py,main,Far
+abl_speed_bins_shutter_delay_only_board_corrected_Far_median_high,,48.98,scripts/rev1/23_models.py,main,Far
+abl_speed_bins_shutter_delay_only_board_corrected_Far_anees,,27.56,scripts/rev1/23_models.py,main,Far
+abl_speed_bins_shutter_delay_only_board_corrected_Far_inside_95,,0.5671,scripts/rev1/23_models.py,main,Far
+abl_speed_bins_shutter_delay_only_board_corrected_E2_median,,6.807,scripts/rev1/23_models.py,main,E2
+abl_speed_bins_shutter_delay_only_board_corrected_E2_median_low,,5.646,scripts/rev1/23_models.py,main,E2
+abl_speed_bins_shutter_delay_only_board_corrected_E2_median_high,,8.293,scripts/rev1/23_models.py,main,E2
+abl_speed_bins_shutter_delay_only_board_corrected_E2_anees,,10.31,scripts/rev1/23_models.py,main,E2
+abl_speed_bins_shutter_delay_only_board_corrected_E2_inside_95,,0.7683,scripts/rev1/23_models.py,main,E2
+abl_speed_bins_shutter_delay_only_board_corrected_E3_median,,6.389,scripts/rev1/23_models.py,main,E3
+abl_speed_bins_shutter_delay_only_board_corrected_E3_median_low,,5,scripts/rev1/23_models.py,main,E3
+abl_speed_bins_shutter_delay_only_board_corrected_E3_median_high,,9.28,scripts/rev1/23_models.py,main,E3
+abl_speed_bins_shutter_delay_only_board_corrected_E3_anees,,20.34,scripts/rev1/23_models.py,main,E3
+abl_speed_bins_shutter_delay_only_board_corrected_E3_inside_95,,0.7511,scripts/rev1/23_models.py,main,E3
+abl_speed_bins_shutter_delay_only_board_corrected_E5_median,,3.317,scripts/rev1/23_models.py,main,E5
+abl_speed_bins_shutter_delay_only_board_corrected_E5_median_low,,2.82,scripts/rev1/23_models.py,main,E5
+abl_speed_bins_shutter_delay_only_board_corrected_E5_median_high,,4.074,scripts/rev1/23_models.py,main,E5
+abl_speed_bins_shutter_delay_only_board_corrected_E5_anees,,170.7,scripts/rev1/23_models.py,main,E5
+abl_speed_bins_shutter_delay_only_board_corrected_E5_inside_95,,0.9051,scripts/rev1/23_models.py,main,E5
+abl_speed_likelihood_shutter_delay_only_board_corrected_E1_median,,3.613,scripts/rev1/23_models.py,main,E1
+abl_speed_likelihood_shutter_delay_only_board_corrected_E1_median_low,,2.206,scripts/rev1/23_models.py,main,E1
+abl_speed_likelihood_shutter_delay_only_board_corrected_E1_median_high,,5.049,scripts/rev1/23_models.py,main,E1
+abl_speed_likelihood_shutter_delay_only_board_corrected_E1_anees,,6,scripts/rev1/23_models.py,main,E1
+abl_speed_likelihood_shutter_delay_only_board_corrected_E1_inside_95,,0.7518,scripts/rev1/23_models.py,main,E1
+abl_speed_likelihood_shutter_delay_only_board_corrected_Far_median,,7.241,scripts/rev1/23_models.py,main,Far
+abl_speed_likelihood_shutter_delay_only_board_corrected_Far_median_low,,3.801,scripts/rev1/23_models.py,main,Far
+abl_speed_likelihood_shutter_delay_only_board_corrected_Far_median_high,,39.41,scripts/rev1/23_models.py,main,Far
+abl_speed_likelihood_shutter_delay_only_board_corrected_Far_anees,,21.22,scripts/rev1/23_models.py,main,Far
+abl_speed_likelihood_shutter_delay_only_board_corrected_Far_inside_95,,0.6188,scripts/rev1/23_models.py,main,Far
+abl_speed_likelihood_shutter_delay_only_board_corrected_E2_median,,3.895,scripts/rev1/23_models.py,main,E2
+abl_speed_likelihood_shutter_delay_only_board_corrected_E2_median_low,,3.341,scripts/rev1/23_models.py,main,E2
+abl_speed_likelihood_shutter_delay_only_board_corrected_E2_median_high,,5.089,scripts/rev1/23_models.py,main,E2
+abl_speed_likelihood_shutter_delay_only_board_corrected_E2_anees,,6.061,scripts/rev1/23_models.py,main,E2
+abl_speed_likelihood_shutter_delay_only_board_corrected_E2_inside_95,,0.8557,scripts/rev1/23_models.py,main,E2
+abl_speed_likelihood_shutter_delay_only_board_corrected_E3_median,,3.857,scripts/rev1/23_models.py,main,E3
+abl_speed_likelihood_shutter_delay_only_board_corrected_E3_median_low,,3.081,scripts/rev1/23_models.py,main,E3
+abl_speed_likelihood_shutter_delay_only_board_corrected_E3_median_high,,4.936,scripts/rev1/23_models.py,main,E3
+abl_speed_likelihood_shutter_delay_only_board_corrected_E3_anees,,10.12,scripts/rev1/23_models.py,main,E3
+abl_speed_likelihood_shutter_delay_only_board_corrected_E3_inside_95,,0.8586,scripts/rev1/23_models.py,main,E3
+abl_speed_likelihood_shutter_delay_only_board_corrected_E5_median,,2.443,scripts/rev1/23_models.py,main,E5
+abl_speed_likelihood_shutter_delay_only_board_corrected_E5_median_low,,2.142,scripts/rev1/23_models.py,main,E5
+abl_speed_likelihood_shutter_delay_only_board_corrected_E5_median_high,,2.753,scripts/rev1/23_models.py,main,E5
+abl_speed_likelihood_shutter_delay_only_board_corrected_E5_anees,,75.4,scripts/rev1/23_models.py,main,E5
+abl_speed_likelihood_shutter_delay_only_board_corrected_E5_inside_95,,0.9219,scripts/rev1/23_models.py,main,E5
+abl_speed_along_motion_E1_median,,5.374,scripts/rev1/23_models.py,main,E1
+abl_speed_along_motion_E1_median_low,,3.884,scripts/rev1/23_models.py,main,E1
+abl_speed_along_motion_E1_median_high,,7.606,scripts/rev1/23_models.py,main,E1
+abl_speed_along_motion_E1_anees,,11.44,scripts/rev1/23_models.py,main,E1
+abl_speed_along_motion_E1_inside_95,,0.7568,scripts/rev1/23_models.py,main,E1
+abl_speed_along_motion_Far_median,,11.76,scripts/rev1/23_models.py,main,Far
+abl_speed_along_motion_Far_median_low,,6.017,scripts/rev1/23_models.py,main,Far
+abl_speed_along_motion_Far_median_high,,49.17,scripts/rev1/23_models.py,main,Far
+abl_speed_along_motion_Far_anees,,28.07,scripts/rev1/23_models.py,main,Far
+abl_speed_along_motion_Far_inside_95,,0.5431,scripts/rev1/23_models.py,main,Far
+abl_speed_along_motion_E2_median,,8.472,scripts/rev1/23_models.py,main,E2
+abl_speed_along_motion_E2_median_low,,7.045,scripts/rev1/23_models.py,main,E2
+abl_speed_along_motion_E2_median_high,,10.04,scripts/rev1/23_models.py,main,E2
+abl_speed_along_motion_E2_anees,,11.5,scripts/rev1/23_models.py,main,E2
+abl_speed_along_motion_E2_inside_95,,0.7439,scripts/rev1/23_models.py,main,E2
+abl_speed_along_motion_E3_median,,7.362,scripts/rev1/23_models.py,main,E3
+abl_speed_along_motion_E3_median_low,,5.826,scripts/rev1/23_models.py,main,E3
+abl_speed_along_motion_E3_median_high,,9.208,scripts/rev1/23_models.py,main,E3
+abl_speed_along_motion_E3_anees,,20.5,scripts/rev1/23_models.py,main,E3
+abl_speed_along_motion_E3_inside_95,,0.7893,scripts/rev1/23_models.py,main,E3
+abl_speed_along_motion_E5_median,,3.091,scripts/rev1/23_models.py,main,E5
+abl_speed_along_motion_E5_median_low,,2.548,scripts/rev1/23_models.py,main,E5
+abl_speed_along_motion_E5_median_high,,3.678,scripts/rev1/23_models.py,main,E5
+abl_speed_along_motion_E5_anees,,170.3,scripts/rev1/23_models.py,main,E5
+abl_speed_along_motion_E5_inside_95,,0.9451,scripts/rev1/23_models.py,main,E5
+abl_baseline_A_area_and_angle_E1_median,,1.135,scripts/rev1/23_models.py,main,E1
+abl_baseline_A_area_and_angle_E1_median_low,,0.9455,scripts/rev1/23_models.py,main,E1
+abl_baseline_A_area_and_angle_E1_median_high,,1.328,scripts/rev1/23_models.py,main,E1
+abl_baseline_A_area_and_angle_E1_anees,,6,scripts/rev1/23_models.py,main,E1
+abl_baseline_A_area_and_angle_E1_inside_95,,0.4033,scripts/rev1/23_models.py,main,E1
+abl_baseline_A_area_and_angle_Far_median,,2.247,scripts/rev1/23_models.py,main,Far
+abl_baseline_A_area_and_angle_Far_median_low,,0.7112,scripts/rev1/23_models.py,main,Far
+abl_baseline_A_area_and_angle_Far_median_high,,2.814,scripts/rev1/23_models.py,main,Far
+abl_baseline_A_area_and_angle_Far_anees,,5.627,scripts/rev1/23_models.py,main,Far
+abl_baseline_A_area_and_angle_Far_inside_95,,0.5793,scripts/rev1/23_models.py,main,Far
+abl_baseline_A_area_and_angle_E2_median,,1.075,scripts/rev1/23_models.py,main,E2
+abl_baseline_A_area_and_angle_E2_median_low,,0.9167,scripts/rev1/23_models.py,main,E2
+abl_baseline_A_area_and_angle_E2_median_high,,1.315,scripts/rev1/23_models.py,main,E2
+abl_baseline_A_area_and_angle_E2_anees,,2.348,scripts/rev1/23_models.py,main,E2
+abl_baseline_A_area_and_angle_E2_inside_95,,0.4211,scripts/rev1/23_models.py,main,E2
+abl_baseline_A_area_and_angle_E3_median,,0.8868,scripts/rev1/23_models.py,main,E3
+abl_baseline_A_area_and_angle_E3_median_low,,0.6705,scripts/rev1/23_models.py,main,E3
+abl_baseline_A_area_and_angle_E3_median_high,,1.126,scripts/rev1/23_models.py,main,E3
+abl_baseline_A_area_and_angle_E3_anees,,4.964,scripts/rev1/23_models.py,main,E3
+abl_baseline_A_area_and_angle_E3_inside_95,,0.3413,scripts/rev1/23_models.py,main,E3
+abl_baseline_A_area_and_angle_E5_median,,0.3233,scripts/rev1/23_models.py,main,E5
+abl_baseline_A_area_and_angle_E5_median_low,,0.2659,scripts/rev1/23_models.py,main,E5
+abl_baseline_A_area_and_angle_E5_median_high,,0.4608,scripts/rev1/23_models.py,main,E5
+abl_baseline_A_area_and_angle_E5_anees,,30.47,scripts/rev1/23_models.py,main,E5
+abl_baseline_A_area_and_angle_E5_inside_95,,0.09916,scripts/rev1/23_models.py,main,E5
+abl_baseline_A_area_and_angle_median_set_on_E1_E1_median,,5.348,scripts/rev1/23_models.py,main,E1
+abl_baseline_A_area_and_angle_median_set_on_E1_E1_median_low,,4.454,scripts/rev1/23_models.py,main,E1
+abl_baseline_A_area_and_angle_median_set_on_E1_E1_median_high,,6.258,scripts/rev1/23_models.py,main,E1
+abl_baseline_A_area_and_angle_median_set_on_E1_E1_anees,,28.27,scripts/rev1/23_models.py,main,E1
+abl_baseline_A_area_and_angle_median_set_on_E1_E1_inside_95,,0.7713,scripts/rev1/23_models.py,main,E1
+abl_baseline_A_area_and_angle_median_set_on_E1_Far_median,,10.58,scripts/rev1/23_models.py,main,E1
+abl_baseline_A_area_and_angle_median_set_on_E1_Far_median_low,,3.35,scripts/rev1/23_models.py,main,E1
+abl_baseline_A_area_and_angle_median_set_on_E1_Far_median_high,,13.26,scripts/rev1/23_models.py,main,E1
+abl_baseline_A_area_and_angle_median_set_on_E1_Far_anees,,26.51,scripts/rev1/23_models.py,main,E1
+abl_baseline_A_area_and_angle_median_set_on_E1_Far_inside_95,,0.6322,scripts/rev1/23_models.py,main,E1
+abl_baseline_A_area_and_angle_median_set_on_E1_E2_median,,5.064,scripts/rev1/23_models.py,main,E1
+abl_baseline_A_area_and_angle_median_set_on_E1_E2_median_low,,4.319,scripts/rev1/23_models.py,main,E1
+abl_baseline_A_area_and_angle_median_set_on_E1_E2_median_high,,6.194,scripts/rev1/23_models.py,main,E1
+abl_baseline_A_area_and_angle_median_set_on_E1_E2_anees,,11.06,scripts/rev1/23_models.py,main,E1
+abl_baseline_A_area_and_angle_median_set_on_E1_E2_inside_95,,0.8368,scripts/rev1/23_models.py,main,E1
+abl_baseline_A_area_and_angle_median_set_on_E1_E3_median,,4.178,scripts/rev1/23_models.py,main,E1
+abl_baseline_A_area_and_angle_median_set_on_E1_E3_median_low,,3.159,scripts/rev1/23_models.py,main,E1
+abl_baseline_A_area_and_angle_median_set_on_E1_E3_median_high,,5.304,scripts/rev1/23_models.py,main,E1
+abl_baseline_A_area_and_angle_median_set_on_E1_E3_anees,,23.39,scripts/rev1/23_models.py,main,E1
+abl_baseline_A_area_and_angle_median_set_on_E1_E3_inside_95,,0.7468,scripts/rev1/23_models.py,main,E1
+abl_baseline_A_area_and_angle_median_set_on_E1_E5_median,,1.523,scripts/rev1/23_models.py,main,E1
+abl_baseline_A_area_and_angle_median_set_on_E1_E5_median_low,,1.253,scripts/rev1/23_models.py,main,E1
+abl_baseline_A_area_and_angle_median_set_on_E1_E5_median_high,,2.171,scripts/rev1/23_models.py,main,E1
+abl_baseline_A_area_and_angle_median_set_on_E1_E5_anees,,143.5,scripts/rev1/23_models.py,main,E1
+abl_baseline_A_area_and_angle_median_set_on_E1_E5_inside_95,,0.5253,scripts/rev1/23_models.py,main,E1
+abl_baseline_B_distance_E1_median,,1.165,scripts/rev1/23_models.py,main,E1
+abl_baseline_B_distance_E1_median_low,,0.9605,scripts/rev1/23_models.py,main,E1
+abl_baseline_B_distance_E1_median_high,,1.391,scripts/rev1/23_models.py,main,E1
+abl_baseline_B_distance_E1_anees,,6,scripts/rev1/23_models.py,main,E1
+abl_baseline_B_distance_E1_inside_95,,0.4144,scripts/rev1/23_models.py,main,E1
+abl_baseline_B_distance_Far_median,,4.252,scripts/rev1/23_models.py,main,Far
+abl_baseline_B_distance_Far_median_low,,0.7609,scripts/rev1/23_models.py,main,Far
+abl_baseline_B_distance_Far_median_high,,8.553,scripts/rev1/23_models.py,main,Far
+abl_baseline_B_distance_Far_anees,,8.649,scripts/rev1/23_models.py,main,Far
+abl_baseline_B_distance_Far_inside_95,,0.6276,scripts/rev1/23_models.py,main,Far
+abl_baseline_B_distance_E2_median,,1.187,scripts/rev1/23_models.py,main,E2
+abl_baseline_B_distance_E2_median_low,,0.9967,scripts/rev1/23_models.py,main,E2
+abl_baseline_B_distance_E2_median_high,,1.453,scripts/rev1/23_models.py,main,E2
+abl_baseline_B_distance_E2_anees,,2.674,scripts/rev1/23_models.py,main,E2
+abl_baseline_B_distance_E2_inside_95,,0.4581,scripts/rev1/23_models.py,main,E2
+abl_baseline_B_distance_E3_median,,0.969,scripts/rev1/23_models.py,main,E3
+abl_baseline_B_distance_E3_median_low,,0.7431,scripts/rev1/23_models.py,main,E3
+abl_baseline_B_distance_E3_median_high,,1.283,scripts/rev1/23_models.py,main,E3
+abl_baseline_B_distance_E3_anees,,5.292,scripts/rev1/23_models.py,main,E3
+abl_baseline_B_distance_E3_inside_95,,0.3838,scripts/rev1/23_models.py,main,E3
+abl_baseline_B_distance_E5_median,,0.3539,scripts/rev1/23_models.py,main,E5
+abl_baseline_B_distance_E5_median_low,,0.2876,scripts/rev1/23_models.py,main,E5
+abl_baseline_B_distance_E5_median_high,,0.4984,scripts/rev1/23_models.py,main,E5
+abl_baseline_B_distance_E5_anees,,37.47,scripts/rev1/23_models.py,main,E5
+abl_baseline_B_distance_E5_inside_95,,0.1034,scripts/rev1/23_models.py,main,E5
+abl_baseline_B_distance_median_set_on_E1_E1_median,,5.348,scripts/rev1/23_models.py,main,E1
+abl_baseline_B_distance_median_set_on_E1_E1_median_low,,4.411,scripts/rev1/23_models.py,main,E1
+abl_baseline_B_distance_median_set_on_E1_E1_median_high,,6.387,scripts/rev1/23_models.py,main,E1
+abl_baseline_B_distance_median_set_on_E1_E1_anees,,27.55,scripts/rev1/23_models.py,main,E1
+abl_baseline_B_distance_median_set_on_E1_E1_inside_95,,0.767,scripts/rev1/23_models.py,main,E1
+abl_baseline_B_distance_median_set_on_E1_Far_median,,19.52,scripts/rev1/23_models.py,main,E1
+abl_baseline_B_distance_median_set_on_E1_Far_median_low,,3.494,scripts/rev1/23_models.py,main,E1
+abl_baseline_B_distance_median_set_on_E1_Far_median_high,,39.28,scripts/rev1/23_models.py,main,E1
+abl_baseline_B_distance_median_set_on_E1_Far_anees,,39.72,scripts/rev1/23_models.py,main,E1
+abl_baseline_B_distance_median_set_on_E1_Far_inside_95,,0.4052,scripts/rev1/23_models.py,main,E1
+abl_baseline_B_distance_median_set_on_E1_E2_median,,5.453,scripts/rev1/23_models.py,main,E1
+abl_baseline_B_distance_median_set_on_E1_E2_median_low,,4.577,scripts/rev1/23_models.py,main,E1
+abl_baseline_B_distance_median_set_on_E1_E2_median_high,,6.674,scripts/rev1/23_models.py,main,E1
+abl_baseline_B_distance_median_set_on_E1_E2_anees,,12.28,scripts/rev1/23_models.py,main,E1
+abl_baseline_B_distance_median_set_on_E1_E2_inside_95,,0.826,scripts/rev1/23_models.py,main,E1
+abl_baseline_B_distance_median_set_on_E1_E3_median,,4.45,scripts/rev1/23_models.py,main,E1
+abl_baseline_B_distance_median_set_on_E1_E3_median_low,,3.413,scripts/rev1/23_models.py,main,E1
+abl_baseline_B_distance_median_set_on_E1_E3_median_high,,5.89,scripts/rev1/23_models.py,main,E1
+abl_baseline_B_distance_median_set_on_E1_E3_anees,,24.3,scripts/rev1/23_models.py,main,E1
+abl_baseline_B_distance_median_set_on_E1_E3_inside_95,,0.7496,scripts/rev1/23_models.py,main,E1
+abl_baseline_B_distance_median_set_on_E1_E5_median,,1.625,scripts/rev1/23_models.py,main,E1
+abl_baseline_B_distance_median_set_on_E1_E5_median_low,,1.32,scripts/rev1/23_models.py,main,E1
+abl_baseline_B_distance_median_set_on_E1_E5_median_high,,2.289,scripts/rev1/23_models.py,main,E1
+abl_baseline_B_distance_median_set_on_E1_E5_anees,,172,scripts/rev1/23_models.py,main,E1
+abl_baseline_B_distance_median_set_on_E1_E5_inside_95,,0.5549,scripts/rev1/23_models.py,main,E1

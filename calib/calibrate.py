@@ -25,6 +25,8 @@ all views. Both go to calib/alvo_medido.json. Use --alvo-plano to skip this.
      also gives the error on photos left out of the fit.
 
 Run from anywhere: .venv/bin/python calib/calibrate.py [--video FILE | --fotos FOLDER]
+Target with 5 markers: calib/calibrate.py --alvo deck5 --fotos data/raw/D_stills_2xA4, which
+runs src/deck/calibration.py and writes to calib/deck5/.
 Deterministic: same input and arguments give the same outputs.
 """
 import argparse
@@ -488,7 +490,16 @@ def main():
                     help="a frame is a near-duplicate below this mean corner displacement (px) if its "
                          f"board normal also turned less than 5 degrees (default: {VIDEO_MIN_MOVE_PX:g} "
                          f"for a video, {PHOTO_MIN_MOVE_PX:g} for photos)")
+    ap.add_argument("--alvo", choices=["tabuleiro", "deck5"], default="tabuleiro", help="which printed target")
+    ap.add_argument("--regua-mm", type=float, help="deck5 only: real length of the printed 100 mm ruler (assumed 100 if not given)")
+    ap.add_argument("--deck-out", type=Path, default=ROOT / "calib/deck5", help="deck5 only: output folder")
     a = ap.parse_args()
+    if a.alvo == "deck5":
+        if a.fotos is None:
+            ap.error("--alvo deck5 needs --fotos FOLDER")
+        from src.deck.calibration import main as calibrate_deck
+        calibrate_deck(a.fotos, a.deck_out, a.regua_mm)
+        return
 
     geo = carregar_geometria()
     objp = geo["objp_tabuleiro"]

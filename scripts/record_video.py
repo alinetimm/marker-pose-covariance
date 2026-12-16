@@ -1,23 +1,32 @@
-"""Record the evaluation videos E1..E5 with live guidance for each scene of the protocol.
+"""Record the evaluation videos E1..E5 and D0..D8 with live guidance for each scene of the protocol.
 
 The camera JPEG of each frame is written as it arrives, so the video has no second
 compression. Output: data/raw/<scene>_take<NN>.mjpg, which cv2.VideoCapture reads,
-plus <scene>_take<NN>.csv with the time of each frame (use it, not the file's fps).
+plus <scene>_take<NN>.csv with the time of each frame (use it, not the file's fps) and
+<scene>_take<NN>.json with the controls read back from the camera at the start and at the
+end of the take (exposure, gain, white balance, focus) and the version of this script.
 Existing takes are never overwritten.
 
 Keys: SPACE starts and stops the recording, Q or ESC quits. Exposure, gain and white
 balance are locked as in capture_stills.py. The tilt and distance shown use a nominal
 K, so they are guidance, not results.
 
+D0 to D8 use the target with 5 markers (section 4 of revision/DECK5_PLANO.md).
+
 Run: .venv/bin/python scripts/record_video.py E1
+     .venv/bin/python scripts/record_video.py D3 --exposure 40
 """
 import argparse
+import hashlib
+import json
 import re
+import subprocess
 import sys
 import threading
 import time
 from collections import deque
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 
 import cv2
@@ -29,7 +38,7 @@ from alvo.referencia import cantos_marcador, carregar_geometria  # noqa: E402
 from calib.calibrate import SIDE_TILT_DEG, SIDES, tilt_side  # noqa: E402
 from capture_stills import (  # noqa: E402
     FPS, GREEN, RED, WINDOW, YELLOW, FrameGrabber, Limits, banner, evaluate, find_camera, lock_controls,
-    nominal_camera, open_camera)
+    nominal_camera, open_camera, read_controls)
 
 WHITE = (255, 255, 255)
 WINDOW_S = 5.0            # recent window for detection rates
@@ -54,12 +63,16 @@ class Sample:
     side: str | None = None
     glare: float = 0.0
     corners: np.ndarray | None = None
+    visible: int = 0          # deck markers detected
+    glared: int = 0           # deck markers with glare on them
+    normal: np.ndarray | None = None
 
 
 class Guide:
     """Common state: elapsed time and detection rates over the last seconds."""
     target_s = 60.0
     title = ""
+    scene = None              # the deck scenes name themselves
 
     def __init__(self):
         self.elapsed = 0.0
@@ -75,6 +88,18 @@ class Guide:
 
     def observe(self, s):
         pass
+
+    def carry(self, previous):
+        """Start from the progress of the take that just ended. Most scenes start again."""
+
+    def load(self, folder):
+        """Progress of earlier runs of the program, for the scenes that add up takes."""
+
+    def save(self, folder):
+        pass
+
+    def headline(self):
+        """One short order, (text, colour), written large enough to read from two metres."""
 
     def rate(self, attribute):
         if not self.recent:
@@ -158,10 +183,10 @@ class StillPoses(Guide):
 
     def lines(self):
         if self.done:
-            return [("5 poses concluidas: aperte espaco para parar", GREEN)]
+            return [(f"{len(self.poses)} poses concluidas: aperte espaco para parar", GREEN)]
         distance, tilt = self.poses[self.index]
         s = self.recent[-1] if self.recent else None
-        out = [(f"Pose {self.index + 1}/5: {distance:.1f} m e {tilt} graus", YELLOW)]
+        out = [(f"Pose {self.index + 1}/{len(self.poses)}: {distance:.1f} m e {tilt} graus", YELLOW)]
         if s is None or not s.board:
             return out + [("Tabuleiro nao visivel", RED)]
         if not s.marker:
@@ -176,7 +201,7 @@ class StillPoses(Guide):
                        f"(moveu {self.drift:.1f} de {HOLD_DRIFT_PX:.0f} px)", GREEN)]
 
     def summary(self):
-        return f"{self.index}/5 poses completas"
+        return f"{self.index}/{len(self.poses)} poses completas"
 
 
 class SlowMotion(Guide):
@@ -332,6 +357,48 @@ class Occlusion(Guide):
 SCENES = {"E1": StillPoses, "E2": SlowMotion, "E3": StrongTilt, "E4": Glare, "E5": Occlusion}
 
 
+def script_version():
+    """Commit of the repository, whether this file differs from it, and the hash of this file."""
+    def git(*args):
+        done = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True)
+        return done.stdout.strip() if done.returncode == 0 else None
+    here = Path(__file__).resolve()
+    changes = git("status", "--porcelain", "--", str(here))
+    return {"script": here.name, "commit": git("rev-parse", "HEAD"),
+            "modified_since_commit": None if changes is None else bool(changes),
+            "sha256": hashlib.sha256(here.read_bytes()).hexdigest()}
+
+
+class TakeRecord:
+    """The .json beside each video. The controls are read again at the end of the take."""
+
+    def __init__(self, device=None, requested=None):
+        self.device, self.requested = device, requested or {}
+
+    def controls(self):
+        return None if self.device is None else read_controls(self.device)
+
+    def open(self, path, scene):
+        controls = self.controls() or {}
+        exposure = controls.get("exposure_time_absolute")
+        self.path = path.with_suffix(".json")
+        self.data = {"video": path.name, "scene": scene, "started": datetime.now().isoformat(timespec="seconds"),
+                     "exposure_ms": None if exposure is None else exposure / 10,
+                     "controls_start": controls, "controls_end": None, "requested": self.requested,
+                     "version": script_version()}
+        self.write()
+
+    def close(self, recorder, summary):
+        self.data.update(controls_end=self.controls(), frames=recorder.written, late_frames=recorder.late,
+                         summary=summary)
+        self.write()
+        if self.data["controls_start"] != (self.data["controls_end"] or {}):
+            print("AVISO: algum controle da câmera mudou durante a gravação. Veja o .json e repita a tomada.")
+
+    def write(self):
+        self.path.write_text(json.dumps(self.data, indent=1, ensure_ascii=False), encoding="utf-8")
+
+
 def next_take(folder, scene):
     numbers = [int(m[1]) for p in folder.glob(f"{scene}_take*.mjpg")
                if (m := re.search(r"take(\d+)", p.stem))]
@@ -409,11 +476,23 @@ def observe(gray, geo, K, previous, dt):
     return sample, check
 
 
-def run(cap, guide_class, folder, geo, K):
+def shout(view, text, colour):
+    """Large text at the bottom, as wide as the image allows."""
+    h, w = view.shape[:2]
+    width = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, 1.0, 2)[0][0]
+    scale = min(2.4, (w - 40) / width)
+    view[h - 100:] = (view[h - 100:] * 0.4).astype(np.uint8)
+    cv2.putText(view, text, (20, h - 30), cv2.FONT_HERSHEY_SIMPLEX, scale, colour, int(2 * scale) + 1, cv2.LINE_AA)
+
+
+def run(cap, guide_class, folder, geo, K, record=None):
+    record = record or TakeRecord()
+    analyse = geo.get("observe", observe)
     recorder = Recorder(cap)
     recorder.start()
     cv2.namedWindow(WINDOW, cv2.WINDOW_NORMAL)
     guide = guide_class()
+    guide.load(folder)
     previous, previous_stamp, count, take = None, None, 0, None
     try:
         while True:
@@ -427,7 +506,7 @@ def run(cap, guide_class, folder, geo, K):
                 continue
             gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
             dt = None if previous_stamp is None else stamp - previous_stamp
-            sample, check = observe(gray, geo, K, previous, dt)
+            sample, check = analyse(gray, geo, K, previous, dt)
             previous, previous_stamp = check.corners, stamp
             if recorder.recording:
                 guide.update(sample)
@@ -448,6 +527,8 @@ def run(cap, guide_class, folder, geo, K):
                 if check.light:
                     lines.append((check.light, YELLOW))
             banner(frame, lines)
+            if recorder.recording and guide.headline():
+                shout(frame, *guide.headline())
             cv2.imshow(WINDOW, frame)
 
             key = cv2.waitKey(1) & 0xFF
@@ -456,16 +537,22 @@ def run(cap, guide_class, folder, geo, K):
             if key == ord(" "):
                 if recorder.recording:
                     recorder.stop_take()
+                    record.close(recorder, guide.summary())
+                    guide.save(folder)
                     print(f"{take.name}: {recorder.written} quadros, {recorder.late} atrasados. {guide.summary()}.")
                 else:
-                    guide = guide_class()
+                    previous_take, guide = guide, guide_class()
+                    guide.carry(previous_take)
                     take = next_take(folder, folder_scene(guide_class))
+                    record.open(take, folder_scene(guide_class))
                     recorder.start_take(take)
             if cv2.getWindowProperty(WINDOW, cv2.WND_PROP_VISIBLE) < 1:
                 break
     finally:
         if recorder.recording:
             recorder.stop_take()
+            record.close(recorder, guide.summary())
+            guide.save(folder)
             print(f"{take.name}: {recorder.written} quadros, {recorder.late} atrasados. {guide.summary()}.")
         recorder.running = False
         recorder.join(timeout=2)
@@ -473,12 +560,21 @@ def run(cap, guide_class, folder, geo, K):
 
 
 def folder_scene(guide_class):
-    return next(name for name, cls in SCENES.items() if cls is guide_class)
+    return guide_class.scene or next(name for name, cls in SCENES.items() if cls is guide_class)
+
+
+def scene_setup(name, focal_px):
+    """Guide, geometry and nominal K of a scene. The deck scenes live in scripts/deck/guides.py."""
+    K = nominal_camera(focal_px)
+    if name in SCENES:
+        return SCENES[name], carregar_geometria(), K
+    from deck.guides import DECK_SCENES, deck_geometry
+    return DECK_SCENES[name], deck_geometry(K), K
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cena", choices=sorted(SCENES))
+    ap.add_argument("cena", choices=[f"D{i}" for i in range(9)] + sorted(SCENES))
     ap.add_argument("--device", help="video device (default: first camera found)")
     ap.add_argument("--out", type=Path, default=ROOT / "data/raw")
     ap.add_argument("--exposure", type=int, default=150, help="exposure_time_absolute, in units of 100 us")
@@ -488,12 +584,14 @@ def main(argv=None):
     a = ap.parse_args(argv)
 
     a.out.mkdir(parents=True, exist_ok=True)
+    guide_class, geo, K = scene_setup(a.cena, a.focal_px)
     device = a.device or find_camera()
     print(f"Câmera: {device}")
     cap = open_camera(device, raw_jpeg=True)
     try:
         lock_controls(device, a.exposure, a.gain, a.white_balance)
-        run(cap, SCENES[a.cena], a.out, carregar_geometria(), nominal_camera(a.focal_px))
+        record = TakeRecord(device, {"exposure": a.exposure, "gain": a.gain, "white_balance": a.white_balance})
+        run(cap, guide_class, a.out, geo, K, record)
     finally:
         cap.release()
 
