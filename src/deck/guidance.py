@@ -26,6 +26,7 @@ class DeckGuide:
         self.target = target or default_target()
         self.K = np.asarray(K, float)
         self.markers = MarkerDetector(self.target)
+        self.dictionary = cv2.aruco.getPredefinedDictionary(getattr(cv2.aruco, self.target.deck_dictionary))
         self.charuco = cv2.aruco.CharucoDetector(self.target.board)
         self.index = {int(i): k for k, i in enumerate(self.target.ref_ids)}
         xs, ys = np.meshgrid(np.linspace(-150, 150, GRID[0]), np.linspace(-105, 105, GRID[1]))
@@ -116,3 +117,35 @@ def glare_by_marker(gray, outlines):
             mask = cv2.fillConvexPoly(np.zeros(crop.shape, np.uint8), (corners - [x0, y0]).astype(np.int32), 1) > 0
             out[i] = float((crop[mask] >= GLARE_LEVEL).mean()) if mask.any() else 0.0
     return out
+
+
+WASHED = 0.35             # a black cell this far from black to white, or more, is washed by glare
+
+
+def washed_by_marker(gray, outlines, dictionary):
+    """{id: share of the black cells of the marker that look light}.
+
+    Saturation alone misses glare in a dim room, where white paper is at half of the scale.
+    Black and white levels are the medians over the cells of all the markers in the image.
+    """
+    centres, h, w = (np.arange(6) + 0.5) / 6, *gray.shape
+    smooth, cells = cv2.blur(gray, (3, 3)), {}
+    for i, corners in outlines.items():
+        unit = np.array([[0, 0], [1, 0], [1, 1], [0, 1]], np.float32)
+        H = cv2.getPerspectiveTransform(unit, np.asarray(corners, np.float32))
+        at = np.stack(np.meshgrid(centres, centres), -1).reshape(-1, 1, 2)
+        x, y = np.rint(cv2.perspectiveTransform(at, H).reshape(-1, 2)).astype(int).T
+        inside = (x >= 0) & (x < w) & (y >= 0) & (y < h)
+        white = cv2.aruco.generateImageMarker(dictionary, int(i), 6).ravel() > 127
+        cells[i] = smooth[y[inside], x[inside]].astype(float), white[inside]
+    values = [v for v, _ in cells.values()]
+    if not values or not len(np.concatenate(values)):
+        return {}
+    every, white = np.concatenate(values), np.concatenate([m for _, m in cells.values()])
+    if white.all() or not white.any():
+        return {}
+    black_level, white_level = np.median(every[~white]), np.median(every[white])
+    if white_level - black_level < 20:
+        return {}
+    limit = black_level + WASHED * (white_level - black_level)
+    return {i: float((v[~m] > limit).mean()) for i, (v, m) in cells.items() if (~m).any()}

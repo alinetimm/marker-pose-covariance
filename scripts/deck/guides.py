@@ -12,10 +12,10 @@ import numpy as np
 
 from capture_stills import FPS, GREEN, RED, YELLOW, estimate_pose, light_hint
 from record_video import WHITE, Guide, Sample, tilt_side
-from src.deck.guidance import MIN_REFERENCE, DeckGuide, glare_by_marker
+from src.deck.guidance import MIN_REFERENCE, DeckGuide, glare_by_marker, washed_by_marker
 
 N_MARKERS = 5
-GLARE_SHARE = 0.03        # saturated share of a marker that counts as glare on it
+GLARE_SHARE = 0.03        # share of a marker saturated, or of its black cells washed, that counts as glare
 SLOW = {"amplitude_deg": 10.0, "period_s": (4.0, 6.0)}
 FAST = {"amplitude_deg": 20.0, "period_s": (1.0, 2.0)}
 
@@ -35,7 +35,9 @@ def deck_geometry(K):
                 sample.side = tilt_side(normal)
             if previous is not None and dt:
                 sample.speed = float(np.linalg.norm(seen.corners - previous, axis=2).mean()) / (dt * FPS)
-            sample.glared = sum(v >= GLARE_SHARE for v in glare_by_marker(gray, seen.outlines).values())
+            saturated = glare_by_marker(gray, seen.outlines)
+            washed = washed_by_marker(gray, seen.outlines, guide.dictionary)
+            sample.glared = sum(max(saturated.get(i, 0.0), washed.get(i, 0.0)) >= GLARE_SHARE for i in seen.outlines)
             check.light = light_hint(gray, np.clip(seen.corners, 0, [gray.shape[1] - 1, gray.shape[0] - 1]))
         return sample, check
 

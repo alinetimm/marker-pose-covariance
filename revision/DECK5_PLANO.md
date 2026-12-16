@@ -161,9 +161,9 @@ Cada gravação tem pelo menos 60 s e uma descrição escrita antes.
 | D4 | Oclusão parcial | Cobrir 1, 2, 3 e 4 marcadores, 10 vezes cada | Gates e PnP com subconjuntos |
 | D5 | Oclusão total | Cobrir a folha inteira por 0.5 a 3 s, 20 vezes | Filtro e crescimento de Σ |
 | D6 | Brilho | Luminária ou filme plástico sobre 1 ou 2 marcadores | Gates sob reflexo |
-| D7 | Distância | Aproximação contínua de 3 m até 0.4 m | Transição cantos → centro |
-| D8 | Vista frontal | Inclinação abaixo de 10° a 1.5 e 2.5 m | Ambiguidade e consenso |
-| D9 | Placa curvada | Alvo preso numa curva fixa de 5 a 10 mm, com o balanço de D1 | Pose rígida × com curvatura (E × F) |
+| D7 (cortada) | Distância | Aproximação contínua de 3 m até 0.4 m | Transição cantos → centro |
+| D8 (cortada) | Vista frontal | Inclinação abaixo de 10° a 1.5 e 2.5 m | Ambiguidade e consenso |
+| D9 (cortada) | Placa curvada | Alvo preso numa curva fixa de 5 a 10 mm, com o balanço de D1 | Pose rígida × com curvatura (E × F) |
 
 **D9 (proposta, a confirmar na Fase C):** a referência está na mesma folha e também curva. Por isso, com
 a curva já presa, tirar cerca de 40 fotos antes do vídeo e calibrar essa forma à parte. Ela dá a pose de
@@ -174,9 +174,13 @@ A amplitude e o período do balanço são provisórios. O ideal é usar valores 
 medidos em operação) e citá-los. Uma plataforma com servo daria repetibilidade. Sem ela, o movimento
 é manual e isso vai para as limitações.
 
+**Corte decidido pela Aline em 16 de dezembro de 2026:** D7, D8 e D9 não serão gravadas. O artigo limita as
+conclusões a cerca de 2 m, declara que a vista frontal de longe não foi testada em vídeo e trata a curvatura
+(variante F) só em simulação, ou a deixa de fora. A D6 é a última gravação.
+
 ### Ajuste e teste
 - Ajuste (σ0, c, limiares dos gates): só D0 e D1.
-- Teste: D2 a D9, que nunca entram no ajuste.
+- Teste: D2 a D6, que nunca entram no ajuste.
 
 ## 5. Estrutura do artigo (6 páginas)
 

@@ -79,6 +79,10 @@ def test_glare_is_counted_per_marker():
     geo = guides.deck_geometry(K)
     gray = DeckRenderer(K).render(*view(900, 20), glares=[(-135, 90, 18, 0.6)])
     assert geo["observe"](gray, geo, K, None, None)[0].glared == 1
+    dim = (gray * 0.5).astype(np.uint8)                  # a dim room: nothing saturates
+    assert dim.max() < 200 and geo["observe"](dim, geo, K, None, None)[0].glared == 1
+    clean = (DeckRenderer(K).render(*view(900, 20)) * 0.5).astype(np.uint8)
+    assert geo["observe"](clean, geo, K, None, None)[0].glared == 0
 
 
 def rock(guide, amplitude, period, seconds):

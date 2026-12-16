@@ -65,3 +65,11 @@ Taxa da referência por velocidade dos marcadores (px/quadro):
   software, apagando detecções da D2, com a referência inteira.
 - Dois quadros da D4_take02 (394 e 395), com o alvo cortado na borda e 12 cantos de referência, diferem
   6.0° e 7.8° com a pose verificada. A investigar na Fase D.
+
+## Escopo final das gravações
+
+A Aline cortou D7, D8 e D9. Há 33 398 quadros com referência em D0 a D5 (sem `D3_take01`), até 2.2 m. Com
+menos de 10° de inclinação são 4249, dos quais 312 além de 1.3 m. Falta só a D6.
+
+O guia da D6 contava brilho só acima de 250 de 255, mas com a luz da sala o branco do papel fica perto de 125.
+Agora ele conta também a célula preta que clareou. Em 5 tomadas sem brilho, deu falso aviso em 3 de 1082 quadros.
