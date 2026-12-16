@@ -100,3 +100,31 @@ alvo 2xA4 do desenho. Números em `results/deck5/synthetic_adverse.json`, figura
 - Alarme candidato (2 ou mais marcadores rejeitados): a 10 mm, acusa 181 de 200 vistas a 1 m e 41 de 200
   a 2 m. Sem defeito, nenhum alarme em 400 vistas. A decidir com D8.
 - Não simulados: rolling shutter, rugas finas, reflexo que se move com a câmera, exposição automática.
+
+## Lente com k3 e 71 fotos (16 de dezembro de 2026)
+
+Calibração parcial com as 71 fotos de `data/raw/D_stills_2xA4` (69 usadas, 803 a 1827 mm, até 65°).
+
+- Com k1 e k2, RMS de 0.300 px. Com k3, 0.287 px, e 0.277 a 0.321 px em fotos fora do ajuste.
+- Sem k3, os cantos a mais de 650 px do centro da imagem erravam 3.5 a 12.8 px. Com k3, 0.5 px.
+  Termos tangenciais e racionais não trouxeram ganho.
+- Emenda: x -1.92, y -0.54 mm. Curvatura: 1.94 mm. Deque previsto fora do ajuste: 1.98 px com o desenho,
+  0.36 px com as posições medidas.
+- O limite do aviso de montagem errada subiu de 4 para 6 mm: a distorção sozinha chega a 4.06 mm nas fotos
+  reais, e uma folga de 10 mm dá 9.8 mm ou mais em 60 vistas simuladas.
+- A câmera da Seção III (`calib/camera.yaml`) também usa só k1 e k2. Efeito não verificado.
+
+## Pose e curvatura juntas, "opção C" (16 de dezembro de 2026)
+
+`scripts/deck/06_curvature.py`, `src/deck/flexible.py`: 400 vistas por caso, cantos projetados com ruído de
+0.25 px, sem renderizar imagem. Números em `results/deck5/synthetic_curvature.json`. O rastreador não usa isto.
+
+- Com 10 mm de curvatura a 1 m, o erro mediano de rotação cai de 1.72° para 0.11°, e a pose honesta sobe
+  de 1.3% para 99.0%. A 2 m, de 1.71° para 0.20°, e de 20.7% para 98.0%.
+- Placa plana a 1 m: mediana de 0.09° para 0.10°, percentil 95 de 0.24° para 0.31°.
+- Placa plana a 1 m com 3 marcadores: 0.16° para 0.31°. Com 2: 0.29° para 0.47°.
+- Um marcador deslocado 2 px na placa plana a 1 m: rejeitado em 380 de 400 vistas pela pose rígida e em
+  307 pela flexível; a pose honesta cai de 94.8% para 76.0%. Com 5 px, 398 e 399 de 400.
+- Ondulação de 2 mm a 1 m: pose honesta de 41% para 80%. Com 4 mm, de 18% para 57%.
+- Tempo por pose no computador da Aline: 6.6 ms rígida, 9.9 ms flexível.
+- Falta testar em imagem renderizada e em vídeo real. Decisão da Aline.
