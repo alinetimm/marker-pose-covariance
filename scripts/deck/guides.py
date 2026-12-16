@@ -197,6 +197,16 @@ class Rocking(DeckScene):
             return out + [("Incline " + ("mais" if amplitude < goal else "menos"), YELLOW)]
         return out + [("Bom ritmo. Alterne entre os lados e cima/baixo", GREEN)]
 
+    def headline(self):
+        """The order of the moment in large letters, with the time that is left."""
+        warning = self.common_lines()
+        if warning:
+            return "APROXIME OU VA MAIS DEVAGAR", YELLOW
+        if self.done:
+            return "COMPLETO: aperte ESPACO", GREEN
+        text, colour = self.lines()[-1]
+        return f"{self.elapsed:.0f}/{self.target_s:.0f} s. {text}", colour
+
     def summary(self):
         swing = self.swing()
         if swing is None or swing[1] is None:

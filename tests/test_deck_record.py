@@ -97,6 +97,7 @@ def test_rocking_guides_measure_amplitude_and_period(scene, amplitude, period, e
     measured = guide.swing()
     assert measured[0] == pytest.approx(amplitude, rel=0.1) and measured[1] == pytest.approx(period, rel=0.1)
     assert expected in tell(guide)
+    assert expected in guide.headline()[0] and guide.headline()[0].startswith("14/60 s")
 
 
 def test_d0_adds_slow_time_in_any_order_and_never_resets():
