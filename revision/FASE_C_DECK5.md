@@ -127,3 +127,5 @@ Taxa da referência por velocidade dos marcadores (px/quadro), com o número de 
 
 Os quadros rápidos incluem o alvo entrando e saindo da imagem no começo e no fim das tomadas. Acima de
 10 px/quadro a referência falta em boa parte deles, e o artigo informa a taxa ao lado do erro.
+
+A Aline aprovou a Fase C em 16 de dezembro de 2026, aceitando a falta de referência acima de 10 px/quadro.
