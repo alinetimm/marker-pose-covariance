@@ -103,3 +103,9 @@ Detecção mais C somam 16.6 ms. Não foi medido em computador embarcado.
 - **D8, limites:** 41.4 e 38.3 (recomendado), ou outro ponto de `gate_grid.csv`.
 - **Filtro:** resultado curto sobre perdas (recomendado), ou fora do artigo.
 - **Curvatura (F):** fora do artigo (recomendado), ou no material suplementar.
+
+## Decisões da Aline (16 de dezembro de 2026)
+
+Todas as recomendações foram aceitas: ruído fixo com termo de velocidade (D7), limites 41.4 e 38.3 (D8), filtro
+só como resultado curto sobre perdas, curvatura fora do artigo, e artigo centrado no ganho de cinco marcadores,
+com a verificação como proteção. A demo (`live_deck.py`) passou a usar esses parâmetros.

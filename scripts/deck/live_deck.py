@@ -32,6 +32,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 from capture_stills import FPS, HEIGHT, WIDTH, find_camera, lock_controls, open_camera, read_controls  # noqa: E402
 from record_video import script_version  # noqa: E402
 from src.deck.live import Checker, LivePipeline, centre_view, csv_row, deck_view, side_by_side  # noqa: E402
+from src.deck.variants import configs  # noqa: E402
 from src.deck.target import CAMERA, default_target  # noqa: E402
 from src.pose import load_camera  # noqa: E402
 
@@ -185,7 +186,7 @@ def compose(gray_image, f, deck, centre, target, camera, check, gain, ms, rate, 
 
 
 def run_live(cap, target, camera, folder, gain, both, info, record=False):
-    grabber, worker, pipeline = Grabber(cap), CheckWorker(Checker(target, camera)), LivePipeline(target, camera)
+    grabber, worker, pipeline = Grabber(cap), CheckWorker(Checker(target, camera)), LivePipeline(target, camera, configs()["C"])
     grabber.start()
     worker.start()
     cv2.namedWindow(WINDOW, cv2.WINDOW_NORMAL)
@@ -253,7 +254,7 @@ def run_live(cap, target, camera, folder, gain, both, info, record=False):
 
 def run_offline(source, target, camera, base, gain, both, info):
     """Every frame of a file, with the reference of the same frame: repeatable."""
-    pipeline, checker, take = LivePipeline(target, camera), Checker(target, camera), None
+    pipeline, checker, take = LivePipeline(target, camera, configs()["C"]), Checker(target, camera), None
     for k, data in enumerate(read_mjpeg(source)):
         image = cv2.imdecode(data, cv2.IMREAD_COLOR)
         gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
