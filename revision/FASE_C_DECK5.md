@@ -27,3 +27,41 @@ Três tomadas: `D1_take01`, `02` e `03`, com 5730 quadros (191 s), 15 ms de expo
 - O erro cresce com a velocidade: acima de 10 px/quadro, mediana de 0.55° a 0.75° e 1.9 a 4.2 mm (109 quadros).
 
 Serve para o ajuste da Fase D. O artigo deve informar a amplitude medida, e não a meta.
+
+## D1_take04
+
+Quarta tomada da D1 (1882 quadros), gravada antes da D2 e conferida depois das outras três. Referência em
+todos os quadros até 5 px/quadro. Entra no ajuste com as demais.
+
+## D2 a D5 (16 de dezembro de 2026)
+
+Nenhum quadro atrasado. Exposição de 15 ms, e de 4 ms na D3.
+
+| Tomada | Quadros | Referência | Uso |
+|---|---|---|---|
+| D2_take01 | 1894 | 95.4% | usar; ±17° a 28°, período de 1.7 a 2.2 s |
+| D3_take01 | 874 | 33.9% | **descartar**: escura, alvo cortado em 44% dos quadros com referência |
+| D3_take02 | 1866 | 84.5% | usar; ±14° a 18°, período de 1.4 a 2.4 s |
+| D4_take01 | 2136 | 94.1% | usar |
+| D4_take02 | 8790 | 85.1% | usar, sem o trecho de 268 a 276 s |
+| D5_take01 | 884 | 35.9% | ensaio: 2 oclusões totais válidas |
+| D5_take02 | 2668 | 39.9% | usar; 22 oclusões totais de 0.5 a 3 s |
+
+Taxa da referência por velocidade dos marcadores (px/quadro):
+
+| Tomada | até 1 | 1 a 3 | 3 a 5 | 5 a 10 | 10 a 20 | acima de 20 |
+|---|---|---|---|---|---|---|
+| D2_take01 | 100% | 100% | 99.8% | 99.5% | 71.1% (83 quadros) | 15.4% (39) |
+| D3_take02 | 99.4% | 97.1% | 95.2% | 83.7% | 66.5% (248) | 4.2% (48) |
+
+- Acima de 10 px/quadro faltam referências, então o erro nessa faixa sai só dos quadros mais fáceis.
+  O artigo deve informar a taxa ao lado do erro.
+- **D4_take02, 270.2 a 274.2 s:** o papel usado para cobrir era outra cópia impressa do alvo, com os mesmos
+  códigos. Em 75 quadros há dois marcadores com o mesmo número. O deque ou a referência pode seguir a cópia
+  errada. Nesse trecho estão os 7 quadros com diferença acima de 27 mm, e em todos o deque não deu a pose
+  como verificada. O trecho sai da avaliação.
+- D4, oclusões contadas pelo guia nas duas tomadas: 1 marcador, 54; 2, 14; 3, 11; 4, nenhuma. Com só um
+  marcador visível, a referência também está coberta (2 quadros válidos em 236). Esse caso pode ser feito por
+  software, apagando detecções da D2, com a referência inteira.
+- Dois quadros da D4_take02 (394 e 395), com o alvo cortado na borda e 12 cantos de referência, diferem
+  6.0° e 7.8° com a pose verificada. A investigar na Fase D.
