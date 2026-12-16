@@ -116,15 +116,20 @@ def square_sides(plane_points, uv, square_mm):
     return np.minimum(*(np.linalg.norm(move(xy + step) - at, axis=1) for step in ([square_mm, 0.0], [0.0, square_mm])))
 
 
+MIN_X_WINDOW = 5           # half size, px
+
+
 def refine_x_corners(gray, uv, sides, gap_share):
     """X corners refined in a window that ends before the ChArUco marker inside the square.
 
     gap_share is the white gap between marker and square, over the side of the square. With
     the default window of CharucoDetector the border of that marker enters the fit: in
     synthetic images at 2.3 m it moves the corners by 0.3 px and the pose by 0.5 degrees.
+    A window under MIN_X_WINDOW px is too noisy with the real camera: in 61 photos, 2 px gave
+    0.40 px of residual beyond 1.2 m, against 0.22 px with 3 to 5 px.
     """
     out = np.array(uv, float)
-    windows = np.clip(np.asarray(sides) * gap_share, 2, 8).astype(int)
+    windows = np.clip(np.asarray(sides) * gap_share, MIN_X_WINDOW, 8).astype(int)
     for w in np.unique(windows):
         pick = windows == w
         at = out[pick].astype(np.float32).reshape(-1, 1, 2)
