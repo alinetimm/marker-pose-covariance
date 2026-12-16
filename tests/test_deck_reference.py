@@ -1,4 +1,6 @@
 """Reference pose from the ChArUco corners, decoded or seeded from past frames."""
+from itertools import product
+
 import cv2
 import numpy as np
 import pytest
@@ -52,9 +54,10 @@ def test_no_seed_without_a_past_pose_and_none_from_an_empty_image(renderer):
 def test_seed_does_not_lock_on_the_neighbouring_square(renderer):
     """A jump of one or two squares between frames: the seed must fail, or land on the right corners."""
     wrong = 0
-    for shift in ((30, 0), (0, 30), (30, 30), (60, 0), (45, 15), (15, 0)):
+    for shift, (distance, tilt) in product(((30, 0), (0, 30), (30, 30), (60, 0), (45, 15), (15, 0)),
+                                           ((1000, 10), (1500, 20), (2000, 30))):
         est = ReferenceEstimator(TARGET, CAMERA)
-        R, t = view(1500, 20)
+        R, t = view(distance, tilt)
         est.step(renderer.render(R, t))
         t2 = t + np.array([*shift, 0.0])
         est.decode = lambda gray: (np.empty(0, int), np.empty((0, 2)))      # forces the seed

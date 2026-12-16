@@ -1,5 +1,6 @@
 """Geometry of the deck target: 5 markers and the ChArUco reference, in the deck frame (mm)."""
 import json
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -9,7 +10,10 @@ import numpy as np
 from src.pose import MarkerModel, marker_model
 
 ROOT = Path(__file__).resolve().parents[2]
-NOMINAL = ROOT / "alvo/deck5/geometria_deck5_2xA4.json"
+# Drawing in use: "A3" (one sheet) or "2xA4" (two sheets with a seam at x = 0, target of 15 Dec 2026).
+LAYOUT = os.environ.get("DECK5_LAYOUT", "A3")
+NOMINAL = ROOT / f"alvo/deck5/geometria_deck5_{LAYOUT}.json"
+HAS_SEAM = LAYOUT == "2xA4"
 MEASURED = ROOT / "calib/deck5/alvo_medido.json"
 CAMERA = ROOT / "calib/deck5/camera.yaml"
 CENTRE_ID = 4

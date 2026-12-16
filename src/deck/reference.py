@@ -26,7 +26,7 @@ MIN_POLARITY = 20.0            # gray levels between the two diagonals of a real
 @dataclass
 class ReferenceConfig:
     """Limits of a valid reference. Provisional until the real recordings."""
-    min_corners: int = 12          # of 28
+    min_corners: int = 12          # of the valid ones
     max_rms_px: float = 0.6
     max_corner_px: float = 2.0     # a corner further than this from the pose is dropped
     max_seed_age: int = 5          # frames since the last reference
@@ -64,6 +64,44 @@ class ReferenceEstimator:
         self.near = np.array([[-1, -1, 0], [1, 1, 0], [1, -1, 0], [-1, 1, 0]], float) * 0.08 * s
         columns = target.geo["referencia"]["casas"][0] - 1
         self.parity = np.array([((i // columns) + (i % columns)) % 2 for i in target.ref_ids])
+
+        self.paint_at, self.paint = self.board_paint()
+        steps = [(i, j) for i in (-2, -1, 0, 1, 2) for j in (-2, -1, 0, 1, 2) if (i + j) % 2 == 0 and (i, j) != (0, 0)]
+        self.neighbours = np.array([(i * s, j * s, 0.0) for i, j in steps])     # shifts that keep the colours
+
+    def board_paint(self, cells=15):
+        """4000 points in the squares around the valid corners, and the gray the board has there."""
+        ref = self.target.geo["referencia"]
+        (nx, ny), s = ref["casas"], ref["casa_mm"]
+        drawn = self.target.board.generateImage((nx * cells, ny * cells), marginSize=0, borderBits=1)
+        ids = self.target.ref_ids
+        col, row = ids % (nx - 1), ids // (nx - 1)          # squares col, col + 1 and row, row + 1 meet there
+        squares = {(c + i, r + j) for c, r in zip(col, row) for i in (0, 1) for j in (0, 1)}
+        origin = np.median(self.points[:, :2] - np.column_stack([col + 1, row + 1]) * s, axis=0)
+        y, x = np.mgrid[0:ny * cells, 0:nx * cells]
+        keep = np.isin(y // cells * nx + x // cells, [r * nx + c for c, r in squares])
+        at = np.column_stack([origin[0] + (x[keep] + 0.5) * s / cells, origin[1] + (y[keep] + 0.5) * s / cells,
+                              np.zeros(keep.sum())])
+        pick = np.random.default_rng(0).permutation(len(at))[:4000]
+        return at[pick], drawn[keep][pick].astype(float)
+
+    def right_squares(self, gray, R, t):
+        """False if the drawing inside the squares fits better one or two squares away.
+
+        The X corners repeat at every square, so after a jump the seed can fit the neighbours
+        with a small residual. The ChArUco markers do not repeat.
+        """
+        h, w = gray.shape
+
+        def fit(shift):
+            x, y = np.rint(self.project(self.paint_at + shift, R, t)).astype(int).T
+            ok = (x >= 0) & (x < w) & (y >= 0) & (y < h)
+            if ok.sum() < 0.3 * len(ok):
+                return -1.0
+            return np.corrcoef(self.paint[ok], gray[y[ok], x[ok]])[0, 1]
+
+        own = fit(np.zeros(3))
+        return all(fit(shift) < own for shift in self.neighbours)
 
     def reset(self):
         self.history, self.frame = [], -1
@@ -171,7 +209,8 @@ class ReferenceEstimator:
             if good.sum() < c.min_corners or good.mean() < 0.8:
                 continue
             found = self.fit(used[good], found.corners[good], (found.R, found.t))
-            if found is not None and (best is None or len(found.ids) > len(best.ids)):
+            if found is not None and (best is None or len(found.ids) > len(best.ids)) \
+                    and self.right_squares(gray, found.R, found.t):
                 best = found
                 if len(best.ids) >= 0.9 * len(self.points):
                     break

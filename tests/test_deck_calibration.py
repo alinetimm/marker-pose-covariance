@@ -8,7 +8,7 @@ import pytest
 
 from src.deck import calibration as cal
 from src.deck.synthetic import DeckRenderer, view
-from src.deck.target import load_target
+from src.deck.target import HAS_SEAM, load_target
 
 K = np.array([[1420.7, 0, 631.4], [0, 1420.3, 468.8], [0, 0, 1]])
 DIST = np.array([0.074, 0.074, 0, 0, 0])
@@ -103,5 +103,5 @@ def test_command_line_writes_the_three_files(tmp_path, renderer):
     target = load_target(tmp_path / "out/alvo_medido.json")
     assert target.measured and sorted(target.markers) == [0, 1, 2, 3, 4]
     assert json.loads((tmp_path / "out/alvo_medido.json").read_text(encoding="utf-8"))["emenda"]["shift_mm"][0] > 0.35
-    assert "Emenda" in (tmp_path / "out/relatorio.md").read_text(encoding="utf-8")
+    assert ("Emenda" if HAS_SEAM else "Forma da folha") in (tmp_path / "out/relatorio.md").read_text(encoding="utf-8")
     assert (tmp_path / "out/camera.yaml").exists()

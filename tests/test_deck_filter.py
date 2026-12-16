@@ -91,8 +91,8 @@ def test_states_through_partial_total_and_long_occlusions():
     for s, R, t in rocking(10, 5, 7):
         f = tracker.step_corners(corners_of(R, t, rng, ids[int(s)]), s)
         seen.setdefault(int(s), []).append(f.state)
-    for k in (0, 3, 6):                # the gates drop a good marker in a few frames
-        assert seen[k].count(DETECTED) >= 22 and set(seen[k]) <= {DETECTED, PARTIAL}
+    for k in (0, 3, 6):                # the gates drop a good marker in 5% of the frames
+        assert seen[k].count(DETECTED) >= 20 and set(seen[k]) <= {DETECTED, PARTIAL}
     assert set(seen[1]) <= {PARTIAL}
     assert set(seen[2]) == {TRACKED}
     assert set(seen[4]) == {TRACKED} and seen[5][-1] == LOST

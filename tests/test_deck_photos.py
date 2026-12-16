@@ -13,6 +13,7 @@ from deck.photo_session import DeckSession  # noqa: E402
 from src.deck import calibration as cal  # noqa: E402
 from src.deck.guidance import DeckGuide, centre_error_mm  # noqa: E402
 from src.deck.synthetic import DeckRenderer, view  # noqa: E402
+from src.deck.target import HAS_SEAM  # noqa: E402
 
 K = cs.nominal_camera(1420)
 DIST = np.array([0.074, 0.074, 0, 0, 0])
@@ -23,6 +24,7 @@ def renderer():
     return DeckRenderer(K, DIST, bend_mm=3.0, seam_shift_mm=(1.5, 0.5))
 
 
+@pytest.mark.skipif(not HAS_SEAM, reason="one sheet: no gap to find")
 @pytest.mark.parametrize("gap_mm", [10.0, 29.0, 40.0])          # 29: the uncut margins of the sheets
 @pytest.mark.parametrize("distance, tilt", [(800, 30), (1400, 0)])
 def test_small_defects_pass_and_a_gap_between_the_sheets_does_not(renderer, gap_mm, distance, tilt):

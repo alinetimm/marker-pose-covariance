@@ -17,13 +17,15 @@ sys.path.insert(0, str(ROOT / "alvo/deck5"))
 import conferir_deteccao as checker  # noqa: E402
 import gerar_deck as drawing  # noqa: E402
 
+from src.deck.target import LAYOUT  # noqa: E402
+
 PX_PER_MM = checker.PX_POR_MM
 BACKGROUND = 128
 STICKER_HALF_MM = 35.0
 
 
 @lru_cache(maxsize=2)
-def page(with_centre=True, layout="2xA4"):
+def page(with_centre=True, layout=LAYOUT):
     """Target page at PX_PER_MM and its nominal geometry."""
     saved = drawing.DPI, drawing.MM
     drawing.DPI, drawing.MM = PX_PER_MM * 25.4, PX_PER_MM

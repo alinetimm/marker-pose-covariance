@@ -24,7 +24,7 @@ import cv2
 import numpy as np
 
 from src.deck.detect import MarkerDetector, marker_gap_share, refine_x_corners, square_sides
-from src.deck.target import MAX_ASSEMBLY_MM, ROOT, assembly_error_mm, load_target
+from src.deck.target import HAS_SEAM, MAX_ASSEMBLY_MM, NOMINAL, ROOT, assembly_error_mm, load_target
 from src.geometry import log_so3
 from src.pose import solve_in_front
 
@@ -307,7 +307,7 @@ def warnings_of(r, target):
     out = []
     if r["rms"] > RMS_STOP_PX:
         out.append(f"RMS de {r['rms']:.3f} px, acima de {RMS_STOP_PX} px: pare e refaça as fotos.")
-    if r["seam"]["in_plane_mm"] > SEAM_STOP_MM:
+    if HAS_SEAM and r["seam"]["in_plane_mm"] > SEAM_STOP_MM:
         out.append(f"emenda com desvio de {r['seam']['in_plane_mm']:.2f} mm, acima de {SEAM_STOP_MM:.0f} mm: refaça a montagem.")
     if not r["seen"].all():
         out.append(f"{(~r['seen']).sum()} cantos de referência em menos de {MIN_VIEWS} fotos: ficaram fora.")
@@ -318,7 +318,7 @@ def warnings_of(r, target):
         out.append(f"inclinação máxima de {max(r['tilt']):.0f}°: faltam fotos mais inclinadas (até 70°).")
     if r["turned"] < MIN_TURNED:
         out.append(f"só {r['turned']:.0%} das fotos têm o alvo girado cerca de 90° na imagem (mínimo {MIN_TURNED:.0%}): "
-                   "a medida da emenda em x fica sem garantia. Tire mais fotos com o alvo girado.")
+                   "a escala do alvo em x fica sem garantia. Tire mais fotos com o alvo girado.")
     if r["ruler_mm"] == 100.0:
         out.append("régua impressa suposta em 100 mm. Se ela medir outro valor, rode de novo com --regua-mm.")
     return out
@@ -339,7 +339,7 @@ def write_outputs(r, target, folder, source):
     }, sort_keys=False, allow_unicode=True), encoding="utf-8")
     (folder / "alvo_medido.json").write_text(json.dumps({
         "fonte": source, "unidade": "mm",
-        "referencial": "o mesmo de alvo/deck5/geometria_deck5_2xA4.json; z positivo para dentro da folha",
+        "referencial": f"o mesmo de {NOMINAL.relative_to(ROOT).as_posix()}; z positivo para dentro da folha",
         "regua_mm": r["ruler_mm"], "emenda": r["seam"], "curvatura_mm": r["bend_mm"],
         "cantos_deque_mm": {str(i): np.round(c, 4).tolist() for i, c in sorted(r["deck"].items())},
         "cantos_referencia_mm": {str(i): np.round(c, 4).tolist() for i, c in zip(seen_ids, r["points"][r["seen"]])},
@@ -362,11 +362,12 @@ def write_outputs(r, target, folder, source):
           "", "## Câmera", "", "| Parâmetro | Valor | Desvio entre os 5 ajustes |", "|---|---|---|"]
     L += [f"| {n} | {x:.4f} | {e:.4f} |" for n, x, e in zip(("fx (px)", "fy (px)", "cx (px)", "cy (px)", "k1", "k2"),
                                                           [K[0, 0], K[1, 1], K[0, 2], K[1, 2], d[0], d[1]], sd)]
-    L += ["", "## Emenda", "", "Posição da folha direita em relação à esquerda, no meio da emenda, contra o desenho.", "",
+    L += ["", "## Emenda" if HAS_SEAM else "## Forma da folha", "",
+          "Posição da metade direita em relação à esquerda, no meio do alvo, contra o desenho.", "",
           "| | x (mm) | y (mm) | z (mm) |", "|---|---|---|---|",
           "| Desvio | " + " | ".join(f"{x:+.3f}" for x in s["shift_mm"]) + " |",
           "| Desvio entre os 5 ajustes | " + " | ".join(f"{x:.3f}" for x in seam_sd) + " |", "",
-          f"Giro no plano: {s['turn_deg']:+.3f}°. Dobra entre as folhas: {s['fold_deg']:.3f}°.",
+          f"Giro no plano: {s['turn_deg']:+.3f}°. Dobra entre as metades: {s['fold_deg']:.3f}°.",
           "", "## Cantos do deque", "", "Erro de cada marcador previsto pela pose da referência (RMS dos 4 cantos).", "",
           "| Marcador | Fotos | Mediana (px) | Percentil 95 (px) | Maior desvio do desenho (mm) |", "|---|---|---|---|---|"]
     for m, e in sorted(r["residuals"].items()):
@@ -393,7 +394,7 @@ def main(photo_folder, out_folder=ROOT / "calib/deck5", ruler_mm=100.0):
     write_outputs(r, target, out_folder, source)
     s = r["seam"]
     print(f"RMS {r['rms']:.4f} px; fora do ajuste {min(r['validation']['held_out_px']):.3f} a "
-          f"{max(r['validation']['held_out_px']):.3f} px; emenda x {s['shift_mm'][0]:+.2f}, y {s['shift_mm'][1]:+.2f} mm; "
+          f"{max(r['validation']['held_out_px']):.3f} px; {'emenda' if HAS_SEAM else 'metades'} x {s['shift_mm'][0]:+.2f}, y {s['shift_mm'][1]:+.2f} mm; "
           f"curvatura {r['bend_mm']:.2f} mm")
     for w in r["warnings"]:
         print(f"AVISO: {w}")

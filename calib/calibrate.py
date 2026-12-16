@@ -25,7 +25,7 @@ all views. Both go to calib/alvo_medido.json. Use --alvo-plano to skip this.
      also gives the error on photos left out of the fit.
 
 Run from anywhere: .venv/bin/python calib/calibrate.py [--video FILE | --fotos FOLDER]
-Target with 5 markers: calib/calibrate.py --alvo deck5 --fotos data/raw/D_stills, which
+Target with 5 markers: calib/calibrate.py --alvo deck5 --fotos data/raw/D_stills_A3, which
 runs src/deck/calibration.py and writes to calib/deck5/.
 Deterministic: same input and arguments give the same outputs.
 """

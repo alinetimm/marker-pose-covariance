@@ -61,3 +61,17 @@ Taxa de referência (`results/deck5/synthetic_reference_rate.json`):
 - D2: pose usável até 15° e 20 mm. Com esse limite, o tempo mediano de pose usável na oclusão (anel, E2 e E3) é
   37 quadros. `revision/numbers_old_new.csv` ainda traz os limites antigos e será refeito na Fase E.
 - D9: valores provisórios do balanço, por enquanto.
+
+## Mudança de alvo em 16 de dezembro de 2026
+
+A Aline decidiu imprimir o alvo em A3 numa gráfica (`alvo/deck5/deck5_A3_grafica.pdf`). Nas duas
+montagens com folhas A4 o papel enrugou e o RMS da calibração ficou em 0.27 px e 0.32 px.
+
+- O A3 é uma folha só, sem emenda, com 44 cantos de referência em vez de 28. Os 5 marcadores têm os
+  mesmos tamanhos; os dos cantos ficam 15 mm mais afastados do centro em x.
+- O programa usa o A3 por padrão. `DECK5_LAYOUT=2xA4` volta ao alvo de duas folhas.
+- Os resultados sintéticos de `results/deck5/synthetic_*.json` são do 2xA4 e precisam ser refeitos.
+- A janela mínima do refinamento dos cantos do ChArUco subiu de 2 para 5 px: em 61 fotos reais, o
+  resíduo além de 1.2 m caiu de 0.40 para 0.22 px.
+- A busca de referência a partir dos quadros passados podia encaixar no quadrado vizinho no A3
+  (10 de 22 casos com salto forçado). Agora o desenho dentro das casas confirma o encaixe (0 casos).

@@ -10,11 +10,11 @@ import cv2
 import numpy as np
 
 from src.deck.detect import MarkerDetector
-from src.deck.target import CENTRE_ID, MAX_ASSEMBLY_MM, assembly_error_mm, default_target
+from src.deck.target import CENTRE_ID, HAS_SEAM, LAYOUT, MAX_ASSEMBLY_MM, assembly_error_mm, default_target
 from src.pose import solve_in_front
 
 GRID = (4, 3)
-MIN_REFERENCE = 12         # of 28 valid corners, to call the reference visible
+MIN_REFERENCE = 12         # valid corners, to call the reference visible
 PHOTO_MIN_MARKERS = 5
 MAX_CENTRE_MM = 15.0        # the sticker is glued by hand; turned by 90 degrees it is 50 mm off
 GLARE_LEVEL = 250
@@ -61,10 +61,11 @@ class DeckGuide:
         self.problem = ""
         if len(seen.markers) < PHOTO_MIN_MARKERS or seen.reference < MIN_REFERENCE:
             self.problem = (cut_advice(seen.outlines, gray.shape)
-                            or f"vejo {len(seen.markers)}/5 marcadores e {seen.reference}/28 cantos")
+                            or f"vejo {len(seen.markers)}/5 marcadores e {seen.reference}/{len(self.index)} cantos")
             return None
         if not seen.assembled:
-            self.problem = f"ALVO MONTADO ERRADO: folhas {seen.gap_mm:.0f} mm fora do lugar"
+            self.problem = (f"ALVO MONTADO ERRADO: folhas {seen.gap_mm:.0f} mm fora do lugar" if HAS_SEAM else
+                            f"ALVO DIFERENTE do desenho {LAYOUT}")
             return None
         if centre_error_mm(self.target, seen.markers) > MAX_CENTRE_MM:
             self.problem = "MARCADOR DO CENTRO colado girado ou fora do lugar"
