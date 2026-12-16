@@ -73,3 +73,57 @@ menos de 10° de inclinação são 4249, dos quais 312 além de 1.3 m. Falta só
 
 O guia da D6 contava brilho só acima de 250 de 255, mas com a luz da sala o branco do papel fica perto de 125.
 Agora ele conta também a célula preta que clareou. Em 5 tomadas sem brilho, deu falso aviso em 3 de 1082 quadros.
+
+## D6, brilho
+
+`D6_take01`: 4439 quadros (148 s), nenhum atrasado, referência em 94.7%. O brilho cobriu 1 marcador em 746 quadros e
+2 em 2298 (medida do guia). Marcadores sem brilho têm erro mediano do pior canto de 0.58 px contra a referência; com 10% a 30% das
+células pretas clareadas, 1.10 px. Acima de 30%, o marcador quase nunca é detectado. Dos 208 marcadores com erro
+acima de 2 px, os limites provisórios rejeitaram 92; dos 17 249 com erro até 1 px, 21. Os limites ainda serão
+ajustados em D0 e D1. O brilho também atinge a referência.
+
+## Tabela de qualidade (fim da Fase C)
+
+Gerada por `scripts/deck/10_process.py` em `results/deck5/quality.csv`. As tabelas por quadro ficam em
+`data/proc/deck5/`, fora do git. 13 tomadas usadas, 43 728 quadros, 37 171 com referência.
+
+| Tomada | Usada | Quadros | Exp. (ms) | Referência | Marcadores 0 a 4 (%) | Acima de 10 px/quadro |
+|---|---|---|---|---|---|---|
+| D0_take01 | sim | 6478 | 15 | 65.9% | 79 / 79 / 80 / 81 / 80 | 620 |
+| D0_take02 | sim | 6233 | 15 | 93.6% | 93 / 97 / 60 / 75 / 99 | 335 |
+| D0_take03 | sim | 1853 | 15 | 91.4% | 99 / 99 / 98 / 99 / 99 | 40 |
+| D1_take01 | sim | 1903 | 15 | 99.0% | 100 / 99 / 99 / 100 / 99 | 42 |
+| D1_take02 | sim | 1931 | 15 | 95.7% | 97 / 98 / 99 / 97 / 97 | 69 |
+| D1_take03 | sim | 1896 | 15 | 94.2% | 96 / 96 / 96 / 95 / 96 | 57 |
+| D1_take04 | sim | 1882 | 15 | 97.3% | 99 / 99 / 98 / 99 / 99 | 58 |
+| D2_take01 | sim | 1894 | 15 | 95.3% | 98 / 98 / 97 / 97 / 98 | 121 |
+| D3_take01 | não | 874 | 4 | 33.9% | 77 / 74 / 23 / 29 / 83 | 101 |
+| D3_take02 | sim | 1866 | 4 | 84.5% | 97 / 96 / 93 / 98 / 98 | 295 |
+| D4_take01 | sim | 2136 | 15 | 94.1% | 73 / 88 / 81 / 67 / 91 | 115 |
+| D4_take02 | sim | 8549 | 15 | 86.1% | 72 / 80 / 61 / 68 / 78 | 282 |
+| D5_take01 | não | 884 | 15 | 35.9% | 41 / 42 / 41 / 34 / 38 | 35 |
+| D5_take02 | sim | 2668 | 15 | 39.9% | 41 / 47 / 50 / 33 / 38 | 78 |
+| D6_take01 | sim | 4439 | 15 | 94.7% | 96 / 94 / 92 / 96 / 96 | 60 |
+
+Taxa da referência por velocidade dos marcadores (px/quadro), com o número de quadros:
+
+| Tomada | 0-1 | 1-3 | 3-5 | 5-10 | 10-20 | 20+ |
+|---|---|---|---|---|---|---|
+| D0_take01 | 78% (2225) | 99% (1584) | 100% (416) | 87% (450) | 44% (329) | 6% (291) |
+| D0_take02 | 100% (2479) | 100% (2063) | 97% (710) | 79% (634) | 41% (268) | 4% (67) |
+| D0_take03 | 94% (1395) | 89% (236) | 97% (88) | 88% (80) | 42% (36) | 0% (4) |
+| D1_take01 | 100% (478) | 100% (882) | 98% (281) | 96% (217) | 100% (42) | sem quadros |
+| D1_take02 | 100% (989) | 99% (620) | 93% (122) | 79% (109) | 72% (64) | 20% (5) |
+| D1_take03 | 100% (577) | 100% (966) | 100% (159) | 91% (68) | 50% (42) | 7% (15) |
+| D1_take04 | 100% (718) | 100% (962) | 100% (92) | 98% (42) | 49% (37) | 0% (21) |
+| D2_take01 | 100% (112) | 100% (415) | 100% (644) | 99% (575) | 71% (83) | 13% (38) |
+| D3_take01 | 49% (248) | 40% (218) | 46% (135) | 16% (129) | 4% (84) | 6% (17) |
+| D3_take02 | 99% (165) | 97% (377) | 95% (353) | 84% (650) | 66% (246) | 6% (49) |
+| D4_take01 | 100% (1479) | 100% (342) | 100% (73) | 84% (88) | 55% (74) | 2% (41) |
+| D4_take02 | 97% (4354) | 89% (2408) | 91% (625) | 88% (382) | 55% (168) | 6% (114) |
+| D5_take01 | 85% (197) | 79% (80) | 89% (36) | 90% (52) | 38% (13) | 14% (22) |
+| D5_take02 | 68% (961) | 59% (501) | 57% (90) | 97% (33) | 68% (38) | 18% (40) |
+| D6_take01 | 100% (2891) | 99% (978) | 100% (210) | 98% (116) | 37% (43) | 12% (17) |
+
+Os quadros rápidos incluem o alvo entrando e saindo da imagem no começo e no fim das tomadas. Acima de
+10 px/quadro a referência falta em boa parte deles, e o artigo informa a taxa ao lado do erro.
