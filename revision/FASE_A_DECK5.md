@@ -146,3 +146,5 @@ meio 20/17/15, longe 17/8/2. Régua ainda suposta em 100 mm.
 - Alcance simulado da referência decodificada: com 10° de inclinação, até 2.5 m; com 60°, 85% das vistas a
   2.0 m, 50% a 2.2 m e nenhuma a 2.5 m. Os 5 marcadores do deque aparecem em todas as vistas até 2.5 m.
   O guia de fotos agora pede 1.5 a 2.0 m.
+
+A Aline aceitou o RMS de 0.326 px em 16 de dezembro de 2026. Falta a medida da régua impressa.
