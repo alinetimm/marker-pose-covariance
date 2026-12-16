@@ -79,3 +79,24 @@ montagens com folhas A4 o papel enrugou e o RMS da calibração ficou em 0.27 px
 No mesmo dia a Aline avisou que não consegue imprimir em A3 agora. O 2xA4 voltou a ser o padrão, com
 as fotos em `data/raw/D_stills_2xA4`. `DECK5_LAYOUT=A3` seleciona o alvo de uma folha, se ele sair.
 Os resultados sintéticos do 2xA4 voltam a valer como desenho, mas são anteriores à janela de 5 px.
+
+## Emenda aceita em 16 de dezembro de 2026
+
+Terceira montagem do 2xA4, sobre isopor grosso, com 33 fotos de teste: RMS de 0.25 px, curvatura de
+1.7 mm e emenda com desvio de 1.91 mm (x -1.84, y -0.54) e giro de -0.96°. O limite do plano era 1 mm.
+A Aline aceitou a emenda. As posições medidas na calibração corrigem o desvio (em fotos fora do ajuste,
+2.26 px com o desenho e 0.41 px com a medida), e o artigo deve informar o valor medido.
+
+## Condições adversas em simulação (16 de dezembro de 2026)
+
+`scripts/deck/04_adverse.py`: 200 vistas por nível, a 1 e 2 m, quadros independentes, sem filtro, com o
+alvo 2xA4 do desenho. Números em `results/deck5/synthetic_adverse.json`, figura em `figures/deck5/adverse.pdf`.
+"Honesta" é a pose oferecida cujo erro cabe na região de 99% da própria covariância.
+
+- Brilho, sombra, pouca luz, borrão e inclinação: o deque fica igual ou melhor que o marcador único.
+  Com brilho de 80 mm de raio a 1 m, pose honesta em 200 de 200 vistas, contra 64 de 200.
+- Curvatura e ondulação: o deque supõe uma placa rígida. Com 10 mm de curvatura a 1 m, erro mediano de
+  3.42° com a pose dada como verificada; o marcador central sozinho erra 0.03°.
+- Alarme candidato (2 ou mais marcadores rejeitados): a 10 mm, acusa 181 de 200 vistas a 1 m e 41 de 200
+  a 2 m. Sem defeito, nenhum alarme em 400 vistas. A decidir com D8.
+- Não simulados: rolling shutter, rugas finas, reflexo que se move com a câmera, exposição automática.

@@ -62,34 +62,54 @@ def motion_kernel(length_px, angle_deg=0.0):
 
 class DeckRenderer:
     """Camera image of the target. `bend_mm` is the sag of the sheet at x = 0; `seam_shift_mm`
-    moves the whole right sheet (x > 0) along x and y, with the centre sticker left in place."""
+    moves the whole right sheet (x > 0) along x and y, with the centre sticker left in place;
+    `ripple` is a wave over the sheet, as wind makes: (amplitude mm, wavelength mm, direction deg, phase rad)."""
 
-    def __init__(self, K, dist=None, size=(1280, 960), bend_mm=0.0, seam_shift_mm=(0.0, 0.0)):
+    def __init__(self, K, dist=None, size=(1280, 960), bend_mm=0.0, seam_shift_mm=(0.0, 0.0), ripple=None):
         self.K = np.asarray(K, float)
         self.dist = np.zeros(5) if dist is None else np.asarray(dist, float).ravel()
         self.size, self.bend, self.seam = size, bend_mm, np.asarray(seam_shift_mm, float)
+        self.ripple = ripple if ripple and ripple[0] else None
         self.geo = page()[1]
         xs, ys = np.meshgrid(np.arange(size[0], dtype=float), np.arange(size[1], dtype=float))
         pts = np.stack([xs, ys], -1).reshape(-1, 1, 2)
         self.rays = cv2.undistortPoints(pts, self.K, self.dist).reshape(size[1], size[0], 2).astype(np.float32)
 
-    def height(self, x):
-        return self.bend * (1.0 - (x / 210.0) ** 2)
+    def height(self, x, y):
+        z = self.bend * (1.0 - (x / 210.0) ** 2)
+        if self.ripple:
+            amplitude, wavelength, direction, phase = self.ripple
+            a = np.radians(direction)
+            z = z + amplitude * np.sin(2 * np.pi * (x * np.cos(a) + y * np.sin(a)) / wavelength + phase)
+        return z
+
+    def rigid_pose(self, R, t):
+        """Pose of the rigid deck closest to the deformed sheet: the true pose when it is not flat."""
+        x, y = np.meshgrid(np.linspace(-180, 180, 37), np.linspace(-135, 135, 28))
+        flat = np.stack([x.ravel(), y.ravel(), np.zeros(x.size)], 1)
+        real = self.true_points(flat)
+        a, b = flat.mean(0), real.mean(0)
+        U, _, Vt = np.linalg.svd((real - b).T @ (flat - a))
+        Q = U @ np.diag([1, 1, np.sign(np.linalg.det(U @ Vt))]) @ Vt
+        return R @ Q, R @ (b - Q @ a) + np.asarray(t, float).ravel()
 
     def true_points(self, points, sticker=False):
         """Where drawn points (mm) really are: moved by the seam and lifted by the bend."""
         p = np.array(points, float).reshape(-1, 3)
         if not sticker:
             p[p[:, 0] > 0, :2] += self.seam
-        p[:, 2] = self.height(p[:, 0])
+        p[:, 2] = self.height(p[:, 0], p[:, 1])
         return p
 
     def project(self, points, R, t):
         return cv2.projectPoints(np.asarray(points, float), cv2.Rodrigues(R)[0], np.asarray(t, float), self.K,
                                  self.dist)[0].reshape(-1, 2)
 
-    def render(self, R, t, blur_px=0.0, blur_angle_deg=0.0, noise=2.0, rng=None, covers=(), glares=()):
-        """covers: (x0, y0, x1, y1, gray) rectangles in mm. glares: (x, y, radius_mm, strength 0 to 1)."""
+    def render(self, R, t, blur_px=0.0, blur_angle_deg=0.0, noise=2.0, rng=None, covers=(), glares=(),
+               shadow=None, light=1.0):
+        """covers: (x0, y0, x1, y1, gray) rectangles in mm. glares: (x, y, radius_mm, strength 0 to 1).
+        shadow: (direction deg, offset mm, light left 0 to 1), a half plane with a 5 mm soft edge.
+        light: share of the normal light, with the noise unchanged."""
         R, t = np.asarray(R, float), np.asarray(t, float).ravel()
         origin = (-R.T @ t).astype(np.float32)
         M = R.T.astype(np.float32)
@@ -97,10 +117,10 @@ class DeckRenderer:
         d = [M[i, 0] * x + M[i, 1] * y + M[i, 2] for i in range(3)]
         X = Y = None
         z = 0.0
-        for _ in range(4 if self.bend else 1):
-            s = (z - origin[2]) / d[2]
+        for _ in range(10 if self.ripple else 4 if self.bend else 1):
+            s = (z - origin[2]) / np.where(d[2] == 0, 1e-9, d[2])
             X, Y = origin[0] + s * d[0], origin[1] + s * d[1]
-            z = self.height(np.clip(X, -230, 230))
+            z = self.height(np.clip(X, -230, 230), np.clip(Y, -170, 170))
         px, py = X, Y
         if self.seam.any():
             sticker = (np.abs(X) < STICKER_HALF_MM) & (np.abs(Y) < STICKER_HALF_MM)
@@ -118,7 +138,11 @@ class DeckRenderer:
                           borderValue=BACKGROUND).astype(np.float32)
         for a, b, c, e, value in covers:
             image[(X >= a) & (X <= c) & (Y >= b) & (Y <= e) & ~behind] = value
-        image = image * 0.8 + 25
+        if shadow is not None:
+            a = np.radians(shadow[0])
+            inside = np.clip((X * np.cos(a) + Y * np.sin(a) - shadow[1]) / 5.0 + 0.5, 0, 1)
+            image = image * (1 - (1 - shadow[2]) * inside)
+        image = (image * 0.8 + 25) * light
         for gx, gy, radius, strength in glares:
             image += 400.0 * strength * np.exp(-0.5 * ((X - gx) ** 2 + (Y - gy) ** 2) / radius ** 2) * ~behind
         if blur_px > 0:
