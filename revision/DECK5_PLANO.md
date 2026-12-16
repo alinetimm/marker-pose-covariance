@@ -128,7 +128,9 @@ Os passos 2, 3 e 5 são a contribuição. Os passos 4 e 6 são conhecidos e entr
 - B: 5 marcadores, PnP conjunto, sem gates;
 - C: B + consenso e gates;
 - D: C + covariância online;
-- E: D + filtro.
+- E: D + filtro;
+- F: E com a curvatura da placa estimada junto com a pose (`src/deck/flexible.py`). Variante incluída pela
+  Aline em 16 de dezembro de 2026. A rígida (E) segue como principal até F passar no vídeo real.
 
 **Métricas:**
 - as do estudo atual: erro, NEES mediano com IC, ANEES e % no intervalo χ²₆;
@@ -161,6 +163,12 @@ Cada gravação tem pelo menos 60 s e uma descrição escrita antes.
 | D6 | Brilho | Luminária ou filme plástico sobre 1 ou 2 marcadores | Gates sob reflexo |
 | D7 | Distância | Aproximação contínua de 3 m até 0.4 m | Transição cantos → centro |
 | D8 | Vista frontal | Inclinação abaixo de 10° a 1.5 e 2.5 m | Ambiguidade e consenso |
+| D9 | Placa curvada | Alvo preso numa curva fixa de 5 a 10 mm, com o balanço de D1 | Pose rígida × com curvatura (E × F) |
+
+**D9 (proposta, a confirmar na Fase C):** a referência está na mesma folha e também curva. Por isso, com
+a curva já presa, tirar cerca de 40 fotos antes do vídeo e calibrar essa forma à parte. Ela dá a pose de
+referência. Os estimadores usam só a calibração da placa normal. Gravar por último, porque a curva pode
+estragar o alvo.
 
 A amplitude e o período do balanço são provisórios. O ideal é usar valores do Whiteboat (roll e pitch
 medidos em operação) e citá-los. Uma plataforma com servo daria repetibilidade. Sem ela, o movimento
@@ -168,7 +176,7 @@ medidos em operação) e citá-los. Uma plataforma com servo daria repetibilidad
 
 ### Ajuste e teste
 - Ajuste (σ0, c, limiares dos gates): só D0 e D1.
-- Teste: D2 a D8, que nunca entram no ajuste.
+- Teste: D2 a D9, que nunca entram no ajuste.
 
 ## 5. Estrutura do artigo (6 páginas)
 
