@@ -144,8 +144,8 @@ E5 & \oneEfiveRot & \oneEfiveTrans & \oneEfiveFixed & \oneEfiveResidual & \oneEf
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{one_marker}
-\caption{One marker, recordings E2, E3 and E5. The noise between frames misses an error that is already there at
-low speed and grows with it.}
+\caption{One marker, recordings E2, E3 and E5. The two frames of E2 on the left belong to the speed ranges marked
+1 and 2. The noise between frames misses an error that is already there at low speed and grows with it.}
 \label{fig:one}
 \end{figure}
 
@@ -177,9 +177,9 @@ the ambiguity but pays for it with good poses. In E5, a 99\% gate on the residua
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{setup}
-\caption{Target and pipeline. (a) The normal of the deck from five markers (orange) and from the centre marker
-alone (blue), which took the wrong pose of the ambiguity. (b) Pose from the two markers left in view. (c) The shaded steps are
-the checks between markers. The reference (dashed) only measures the error.}
+\caption{Target and pipeline. (a) The five markers of the deck, outlined, and the normal of their joint pose. The
+pattern between them is the reference. (b) The shaded steps are the checks between markers. The reference (dashed)
+only measures the error.}
 \label{fig:setup}
 \end{figure*}
 
@@ -260,9 +260,13 @@ Deck with filter & \abEcTestOffered & \abEcTestUsable & \abEcTestRot & \abEcTest
 \end{table*}
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{ablation}
-\caption{One marker, five markers and the checked deck in each test recording. Dashed, the expected 95\%.}
-\label{fig:ablation}
+\includegraphics[width=\textwidth]{moments}
+\caption{One moment of each test recording and its result. Top, the analysed frame with the normal of the deck from the
+centre marker (blue) and from the deck (orange), accepted markers in orange and rejected ones dotted. Middle, the
+errors in the 3\,s before and after that frame. Lines stop where no pose or no reference was available. Bottom, usable
+poses and frames inside the 95\% interval over the whole recording. The moments were chosen to illustrate each
+condition.}
+\label{fig:moments}
 \end{figure*}
 
 \subsection{One marker against five}
@@ -289,17 +293,19 @@ values.}
 \end{figure}
 
 \subsection{Motion, light and glare}
-Fast motion separates the two estimators in consistency. Between 5 and 10\,px per frame, \speedAFastInside\% of the
+Fast motion separates the two estimators in consistency. In the moment of D2 in Fig.~\ref{fig:moments}, the centre
+marker alone took the wrong pose of the ambiguity. Between 5 and 10\,px per frame, \speedAFastInside\% of the
 frames of the centre marker and \speedCFastInside\% of those of the deck fell inside the interval
 (Fig.~\ref{fig:speed}).
 
 Low light biased the distance from one marker. In D3 the median translation error was \abADthreeTrans\,mm for the
-centre marker and \abCDthreeTrans\,mm for the deck (Fig.~\ref{fig:ablation}). The edges of the markers appeared
+centre marker and \abCDthreeTrans\,mm for the deck (Fig.~\ref{fig:moments}). The edges of the markers appeared
 \edgeDarkMin{} to \edgeDarkMax\,px further out than predicted, and a marker that looks larger seems closer. In the deck the scale
 comes from the distance between markers, which this effect does not change. The exposure of
 \recDthreeExposure\,ms also reduced blur, so this recording does not separate the two effects.
 
-Glare exposed the ambiguity. In D6 the 95th percentile of the rotation error was \abADsixRotHigh\,deg for the centre
+Glare exposed the ambiguity. In the moment of D6 in Fig.~\ref{fig:moments}, the pose of the centre marker switches
+between its two solutions. Over the recording, the 95th percentile of the rotation error was \abADsixRotHigh\,deg for the centre
 marker and \abCDsixRotHigh\,deg for the deck. The frames beyond the limits were \abADsixWrong{} and \abCDsixWrong.
 Over the test set, the first IPPE pose of \gateFlipped{} markers was beyond the usable limits, and the consensus
 corrected \gateSolved{} of them.
@@ -308,8 +314,8 @@ corrected \gateSolved{} of them.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{visible}
-\caption{(a) Usable poses in D2 to D6 against the number of markers detected. (b) Error of the deck when only some of
-the five markers of D2 are given to it.}
+\caption{Top, frames of D4 with 2 to 5 markers detected. (a) Usable poses in D2 to D6 against the number of markers
+detected. (b) Error of the deck when only some of the five markers of D2 are given to it.}
 \label{fig:visible}
 \end{figure}
 Two visible markers were enough for a usable pose in the recordings (Fig.~\ref{fig:visible}a). When detections of D2

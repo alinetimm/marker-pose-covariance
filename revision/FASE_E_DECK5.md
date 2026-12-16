@@ -15,6 +15,13 @@
   com 5 figuras e 3 tabelas. Se passar de 6 páginas, os primeiros candidatos a corte (D5) são a Seção VI-E (cantos e
   tempo), a figura `one_marker` e a linha "Deck with filter" da Tabela II.
 
+## Figuras que ligam o resultado ao momento gravado
+
+Pedido da Aline em 16 de dezembro de 2026. `moments` tem uma coluna por gravação de teste: a foto do instante, os erros nos 3 s
+antes e depois, e o resultado da gravação inteira. Ela substitui `ablation` no artigo (o arquivo continua na pasta).
+`one_marker` ganhou dois quadros da E2, e `visible`, quadros com 2 a 5 marcadores. **Os momentos foram escolhidos a dedo para
+ilustrar cada condição**, e a legenda diz isso. A comparação se apoia nos números da gravação inteira.
+
 ## Termo k3 na Seção III
 
 A câmera do estudo antigo foi calibrada sem k3, e a do deque precisou dele. Com k3 (`15_k3_baseline.py`):
@@ -42,4 +49,4 @@ diz deles vem de resumos. Kim 2024 é o trabalho mais próximo (descarta marcado
 - **D5, cortes:** só depois da contagem de páginas.
 - **D6:** nome do repositório ou release com DOI.
 - `% TODO(Aline)` no `.tex`: título, limites de 15° e 20 mm, repositório, agradecimentos.
-- A Fig. 1(b) mostra o seu braço. Os rostos foram cortados.
+- As fotos de oclusão mostram o seu braço e a sua mão. Os rostos foram cortados.

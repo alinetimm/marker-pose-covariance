@@ -6,7 +6,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PAPER, FIGURES = ROOT / "paper", ("setup", "one_marker", "ablation", "speed", "visible")
+PAPER, FIGURES = ROOT / "paper", ("setup", "one_marker", "moments", "speed", "visible")
 
 if __name__ == "__main__":
     out = PAPER / "overleaf_deck5.zip"

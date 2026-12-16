@@ -32,6 +32,8 @@ STYLE = {"A": dict(label="One marker", color="#2a78d6", marker="o", ls="--"),
          "B": dict(label="Five, no checks", color="#1baf7a", marker="^", ls=":"),
          "C": dict(label="Deck of five", color="#eb6834", marker="s", ls="-")}
 PERTURBATION = {"D2": "D2\nfast", "D3": "D3\ndark", "D4": "D4\ncover", "D5": "D5\nlosses", "D6": "D6\nglare"}
+E2_FRAMES = (326, 1143)                               # a slow and a fast frame of E2
+COVERED = range(5040, 5290)                          # frames of D4_take02 searched for 2, 3, 4 and 5 visible markers
 EDGES = [0, 1, 2, 3, 5, 10, 20]
 plt.rcParams.update({
     "font.family": "serif", "font.serif": ["Times New Roman", "Nimbus Roman", "STIXGeneral"], "mathtext.fontset": "stix",
@@ -61,37 +63,117 @@ def frame_of(take, index):
     return cv2.imdecode(np.frombuffer(data[start:data.find(b"\xff\xd9", start) + 2], np.uint8), cv2.IMREAD_GRAYSCALE)
 
 
-def photo(ax, take, index, title, baseline, pad):
-    target, camera = load_target(MEASURED), load_camera(CAMERA)
-    seen, image = load_take(take)[index][2], frame_of(take, index)
-    sheet = np.array([[-210, -148, 0], [210, -148, 0], [210, 148, 0], [-210, 148, 0]], float)
-    pose = estimator("C", target, camera).estimate(seen, 1.0)
+SHEET = np.array([[-210, -148, 0], [210, -148, 0], [210, 148, 0], [-210, 148, 0]], float)
 
-    def to_image(points, p):
-        return cv2.projectPoints(np.asarray(points, float), cv2.Rodrigues(p.R)[0], p.t, camera.K, camera.dist)[0].reshape(-1, 2)
-    ax.imshow(image, cmap="gray", vmin=0, vmax=255)
-    for i, c in seen.items():
-        ok = i in pose.accepted
-        ax.plot(*np.vstack([c, c[:1]]).T, color=STYLE["C"]["color"] if ok else "#d03b3b", lw=1.6, ls="-" if ok else ":")
-    poses = [("C", pose)]
-    if baseline:
-        poses.insert(0, ("A", estimator("A", target, camera).estimate(centre_only(seen), 1.0)))
+
+def to_image(points, pose, camera):
+    return cv2.projectPoints(np.asarray(points, float), cv2.Rodrigues(pose.R)[0], pose.t, camera.K, camera.dist)[0].reshape(-1, 2)
+
+
+def crop(ax, corners, aspect, pad=6):
+    """Window around the sheet, of a fixed width / height, so that nothing else of the room is shown."""
+    low, high = corners.min(0) - pad, corners.max(0) + pad
+    centre, (w, h) = (low + high) / 2, high - low
+    w, h = max(w, h * aspect), max(h, w / aspect)
+    ax.set_xlim(centre[0] - w / 2, centre[0] + w / 2), ax.set_ylim(centre[1] + h / 2, centre[1] - h / 2)
+    ax.set_xticks([]), ax.set_yticks([]), ax.grid(False)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+
+
+def photo(ax, take, index, aspect=420 / 297, normals="AC", outline=True):
+    """One analysed frame: accepted markers in orange, and the normal of the deck from each estimator.
+
+    When no marker is seen, the window is the one of the last frame that had a pose.
+    """
+    target, camera, frames = load_target(MEASURED), load_camera(CAMERA), load_take(take)
+    seen, last = frames[index][2], index
+    while not frames[last][2]:
+        last -= 1
+    deck = estimator("C", target, camera)
+    e = pd.read_parquet(PROC / "evaluation.parquet", columns=["take", "frame", "variant", "speed"])
+    speed = e[(e["take"] == take) & (e.variant == "C") & (e.frame == index)].speed
+    speed = float(speed.iloc[0]) if len(speed) else 1.0          # 1 px/frame where there is no reference; only for the drawing
+    pose = deck.estimate(frames[last][2], speed)
+    ax.imshow(frame_of(take, index), cmap="gray", vmin=0, vmax=255)
+    if outline:
+        for i, c in seen.items():
+            ok = i in pose.accepted
+            ax.plot(*np.vstack([c, c[:1]]).T, color=STYLE["C"]["color"] if ok else "#d03b3b", lw=1.2, ls="-" if ok else ":")
+    poses = [("C", pose)] if seen and "C" in normals else []
+    if "A" in normals and 4 in seen:
+        poses.insert(0, ("A", estimator("A", target, camera).estimate(centre_only(seen), speed)))
     for key, p in poses:
-        a, b = to_image([[0, 0, 0], [0, 0, -160]], p)
-        ax.annotate("", b, a, arrowprops=dict(arrowstyle="-|>", color=STYLE[key]["color"], lw=2, shrinkA=0, shrinkB=0))
-    corners = to_image(sheet, pose)
-    (x0, y0), (x1, y1) = corners.min(0) - pad, corners.max(0) + pad
-    ax.set_xlim(x0, x1), ax.set_ylim(y1, y0)
-    ax.axis("off"), ax.set_title(title, pad=3)
+        a, b = to_image([[0, 0, 0], [0, 0, -170]], p, camera)
+        ax.annotate("", b, a, arrowprops=dict(arrowstyle="-|>", color=STYLE[key]["color"], lw=1.6, mutation_scale=8, shrinkA=0, shrinkB=0))
+    crop(ax, to_image(SHEET, pose, camera), aspect)
+
+
+def short_percent(x):
+    return f"{x:.0f}%" if x < 99 or x == 100 else ">99.9%" if x > 99.9 else f"{x:.1f}%"
+
+
+# Illustrative moments: (recording, frame of the photo). The footer of the figure has the whole recording.
+MOMENTS = {"D2": ("D2_take01", 485, "Fast motion"), "D3": ("D3_take02", 1486, "Low light"), "D4": ("D4_take02", 5160, "Partial cover"),
+           "D5": ("D5_take02", 480, "Total loss"), "D6": ("D6_take01", 2519, "Glare")}
+HALF_WINDOW_S = 3.0
+
+
+def moments():
+    """Photo of an instant, the errors around it and the result of the whole recording, one column per condition."""
+    e, t = evaluation(), pd.read_csv(RESULTS / "ablation.csv").set_index(["scene", "variant"])
+    fig = plt.figure(figsize=(TWO, 3.9))
+    grid = fig.add_gridspec(3, 5, height_ratios=(1.0, 0.85, 0.85), left=0.085, right=0.997, top=0.955, bottom=0.235, hspace=0.13, wspace=0.08)
+    for k, (scene, (take, index, name)) in enumerate(MOMENTS.items()):
+        top = fig.add_subplot(grid[0, k])
+        photo(top, take, index)
+        top.set_title(f"{scene}: {name.lower()}", pad=3)
+        frames = load_take(take)
+        when = frames[index][0]
+        clock = np.array([f[0] - when for f in frames])
+        near = np.flatnonzero(np.abs(clock) <= HALF_WINDOW_S)
+        missing = {"A": np.array([4 not in frames[i][2] for i in near]), "C": np.array([not frames[i][2] for i in near])}
+        for row, (column, label, limits) in enumerate((("deg", "Rotation\nerror (deg)", (0.05, 90)), ("mm", "Translation\nerror (mm)", (0.05, 90)))):
+            ax = fig.add_subplot(grid[row + 1, k])
+            ax.fill_between(clock[near], 0, 1, where=missing["A"], transform=ax.get_xaxis_transform(), color=STYLE["A"]["color"], alpha=0.16, lw=0, step="mid")
+            ax.fill_between(clock[near], 0, 1, where=missing["C"], transform=ax.get_xaxis_transform(), color="#8a8984", alpha=0.75, lw=0, step="mid")
+            for v in "AC":
+                d = e[(e["take"] == take) & (e.variant == v) & e.offered].set_index("frame")[column].reindex(near)
+                ax.plot(clock[near], d, color=STYLE[v]["color"], lw=1.0, marker=".", ms=1.6)
+            ax.axhline(15 if column == "deg" else 20, color=INK, lw=0.7, ls=(0, (4, 2)))
+            ax.axvline(0, color=INK, lw=0.8)
+            ax.set_yscale("log"), ax.set_ylim(*limits), ax.set_xlim(-HALF_WINDOW_S, HALF_WINDOW_S)
+            ax.yaxis.set_minor_locator(NullLocator()), ax.set_yticks([0.1, 1, 10], ["0.1", "1", "10"] if k == 0 else [])
+            ax.set_xticks([-2, 0, 2], ["-2", "photo", "2"] if row else [])
+            ax.tick_params(length=2, pad=2)
+            if k == 0:
+                ax.set_ylabel(label)
+            if row:
+                ax.set_xlabel("Time (s)", labelpad=1)
+        x = top.get_position()
+        a, c = t.loc[(scene, "A")], t.loc[(scene, "C")]
+        for line, field in enumerate(("usable", "inside")):
+            y = 0.126 - 0.04 * line
+            for value, where, v in ((a[field], 0.16, "A"), (c[field], 0.62, "C")):
+                at = x.x0 + where * x.width
+                fig.text(at, y, short_percent(100 * value), ha="left", va="center")
+                fig.add_artist(plt.Line2D([at - 0.009], [y], marker=STYLE[v]["marker"], ms=3.5, color=STYLE[v]["color"]))
+    fig.text(0.004, 0.126, "Usable", va="center"), fig.text(0.004, 0.086, "Inside", va="center")
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch
+    handles = [Line2D([], [], color=STYLE[v]["color"], marker=STYLE[v]["marker"], ms=4, lw=1.3, label=STYLE[v]["label"]) for v in "AC"]
+    handles += [Patch(color=STYLE["A"]["color"], alpha=0.16, label="Centre marker not seen"), Patch(color="#8a8984", alpha=0.75, label="No marker seen"),
+                Line2D([], [], color=INK, lw=0.7, ls=(0, (4, 2)), label="Usable limit")]
+    fig.legend(handles=handles, loc="lower center", ncols=5, bbox_to_anchor=(0.5, -0.015), columnspacing=1.4, handletextpad=0.5)
+    save(fig, "moments")
 
 
 def setup():
     fig = plt.figure(figsize=(TWO, 2.0))
-    left, middle, right = (fig.add_axes(r) for r in ((0.0, 0.0, 0.235, 0.9), (0.245, 0.0, 0.235, 0.9), (0.50, 0.0, 0.5, 0.9)))
-    photo(left, "D6_take01", 2626, "(a) Glare, D6", True, 4)
-    photo(middle, "D4_take02", 5317, "(b) Partial cover, D4", False, 4)
-    ax = right
-    ax.set_xlim(0, 100), ax.set_ylim(0, 58), ax.axis("off"), ax.set_title("(c) Pipeline", pad=3)
+    left, ax = fig.add_axes((0.0, 0.0, 0.35, 0.9)), fig.add_axes((0.39, 0.0, 0.61, 0.9))
+    photo(left, "D1_take01", 900, normals="C")
+    left.set_title("(a) Target, D1", pad=3)
+    ax.set_xlim(0, 100), ax.set_ylim(0, 58), ax.axis("off"), ax.set_title("(b) Pipeline", pad=3)
 
     def box(x, y, w, h, text, fill="#ffffff", dashed=False):
         ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=1", fc=fill, ec=INK, lw=0.7, ls=(0, (4, 2)) if dashed else "-"))
@@ -140,14 +222,34 @@ def one_marker():
         parts.append(pd.DataFrame({"speed": b["speed"], "fixed": nees_batch(b["e"], model_cov(b, q["sigma_marker_px"], q["sigma_board_px"])),
                                    "model": nees_batch(b["e"], model_cov(b, s, ratio * s))}))
     d = pd.concat(parts, ignore_index=True)
-    fig, ax = plt.subplots(figsize=(ONE, 1.75), constrained_layout=True)
+    fig = plt.figure(figsize=(ONE, 1.85))
+    ax = fig.add_axes((0.47, 0.2, 0.5, 0.77))
     blue = STYLE["A"]["color"]
-    ax.plot(*binned(d, "fixed", np.median), color=blue, marker="o", mfc="white", ls=":", label="Noise between frames")
-    ax.plot(*binned(d, "model", np.median), color=blue, marker="o", ls="--", label="Static and speed noise")
+    lines = {"fixed": binned(d, "fixed", np.median), "model": binned(d, "model", np.median)}
+    ax.plot(*lines["fixed"], color=blue, marker="o", mfc="white", ls=":", label="Noise between frames")
+    ax.plot(*lines["model"], color=blue, marker="o", ls="--", label="Static + speed noise")
     ax.axhline(CHI2_6_MEDIAN, color=INK, lw=0.8, ls=(0, (4, 2)))
-    ax.text(11, CHI2_6_MEDIAN * 1.15, r"$\chi^2_6$ median", color=MUTED, va="bottom")
-    ax.set_yscale("log"), ax.set_ylim(1.5, 2000), speed_axis(ax, "Marker speed (px/frame)")
-    ax.set_ylabel("Median NEES"), ax.legend(loc="upper left")
+    ax.set_yscale("log"), ax.set_ylim(1.5, 9000), speed_axis(ax, "Marker speed (px/frame)")
+    ax.set_xticks([0.5, 2, 5, 20]), ax.set_ylabel("Median NEES", labelpad=1), ax.legend(loc="upper left", handlelength=1.8, borderaxespad=0.1)
+    b = load_base("E2")
+    for k, (index, tag) in enumerate(zip(E2_FRAMES, "12")):
+        row = int(np.flatnonzero(b["frame"] == index)[0])
+        cap = cv2.VideoCapture(str(ROOT / "data/raw/E2.webm"))
+        for _ in range(index + 1):
+            image = cap.read()[1]
+        small = fig.add_axes((0.0, 0.52 - 0.5 * k, 0.335, 0.46))
+        small.imshow(cv2.cvtColor(image, cv2.COLOR_BGR2GRAY), cmap="gray", vmin=0, vmax=255)
+        corners = np.vstack([b["mc"][row].reshape(-1, 2), b["bc"][row].reshape(-1, 2)])
+        m = b["mc"][row].reshape(-1, 2)
+        small.plot(*np.vstack([m, m[:1]]).T, color=blue, lw=1.2)
+        crop(small, corners, 0.335 * ONE / (0.46 * 1.85), pad=25)
+        label = dict(ha="center", va="center", fontsize=8, color="white", bbox=dict(boxstyle="circle,pad=0.15", fc=INK, ec="none"))
+        small.text(0.1, 0.87, tag, transform=small.transAxes, **label)
+        small.text(0.98, 0.97, f"{b['speed'][row]:.1f} px/frame", transform=small.transAxes, ha="right", va="top", fontsize=8,
+                   bbox=dict(fc="white", ec="none", pad=1, alpha=0.85))
+        x, y = lines["fixed"]
+        j = int(np.argmin(np.abs(np.log(x / max(b["speed"][row], 0.5)))))
+        ax.text(x[j], y[j] / 2.6, tag, **label)
     save(fig, "one_marker")
 
 
@@ -189,7 +291,14 @@ def speed():
 
 def visible():
     e, subsets = evaluation(), json.loads((RESULTS / "tests.json").read_text(encoding="utf-8"))["subsets"]
-    fig, axes = plt.subplots(1, 2, figsize=(ONE, 1.8), constrained_layout=True)
+    fig = plt.figure(figsize=(ONE, 2.45))
+    axes = [fig.add_axes((0.09, 0.265, 0.39, 0.36)), fig.add_axes((0.585, 0.265, 0.39, 0.36))]
+    frames = load_take("D4_take02")
+    for k, n in enumerate((2, 3, 4, 5)):
+        index = next(i for i in COVERED if len(frames[i][2]) == n)
+        small = fig.add_axes((0.005 + 0.25 * k, 0.745, 0.24, 0.24))
+        photo(small, "D4_take02", index, normals="C", aspect=0.24 * ONE / (0.24 * 2.45))
+        small.text(0.5, -0.04, f"{n} seen", transform=small.transAxes, ha="center", va="top")
     for v in "AC":
         d = e[(e.variant == v) & (e.seen >= 2)]
         share = d.groupby("seen").usable.apply(lambda u: 100 * (u == True).mean())  # noqa: E712
@@ -201,11 +310,11 @@ def visible():
     axes[0].set_ylim(0, 100), axes[0].set_xticks([2, 3, 4, 5]), axes[1].set_ylim(0, 3), axes[1].set_xticks([1, 2, 3, 4, 5])
     for ax, title, label in zip(axes, ("(a) Usable pose (%)", "(b) Rotation error (deg)"), ("Markers visible", "Markers given")):
         ax.set_title(title), ax.set_xlabel(label)
-    fig.legend(*axes[0].get_legend_handles_labels(), loc="outside lower center", ncols=2)
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncols=2)
     save(fig, "visible")
 
 
-FIGURES = {f.__name__: f for f in (setup, one_marker, ablation, speed, visible)}
+FIGURES = {f.__name__: f for f in (setup, moments, one_marker, ablation, speed, visible)}
 if __name__ == "__main__":
     for name in sys.argv[1:] or FIGURES:
         FIGURES[name]()
