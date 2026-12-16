@@ -23,11 +23,13 @@ def renderer():
     return DeckRenderer(K, DIST, bend_mm=3.0, seam_shift_mm=(1.5, 0.5))
 
 
-def test_small_defects_pass_and_a_gap_between_the_sheets_does_not(renderer):
-    R, t = view(800, 30)
+@pytest.mark.parametrize("gap_mm", [10.0, 29.0, 40.0])          # 29: the uncut margins of the sheets
+@pytest.mark.parametrize("distance, tilt", [(800, 30), (1400, 0)])
+def test_small_defects_pass_and_a_gap_between_the_sheets_does_not(renderer, gap_mm, distance, tilt):
+    R, t = view(distance, tilt)
     geo = DeckGuide(K).geo()
     assert cs.evaluate(renderer.render(R, t), geo, K, cs.Limits()).corners is not None
-    gap = DeckRenderer(K, DIST, seam_shift_mm=(40.0, 0.0)).render(R, t)
+    gap = DeckRenderer(K, DIST, seam_shift_mm=(gap_mm, 0.0)).render(R, t)
     check = cs.evaluate(gap, geo, K, cs.Limits())
     assert check.corners is None and "MONTADO ERRADO" in check.problems[0]
     assert cal.detect_image(gap)["misassembled"] and not cal.detect_image(renderer.render(R, t))["misassembled"]

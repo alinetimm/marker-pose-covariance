@@ -62,15 +62,31 @@ def single_marker_model(points):
 MAX_ASSEMBLY_MM = 4.0
 
 
-def assembly_error_mm(points, uv):
-    """Median distance, on the sheet, between where corners are and where the drawing has them.
+def seam_offset_mm(points, uv):
+    """(dx, dy) of the right sheet from where the drawing has it, left sheet fixed, or None.
 
-    A flat sheet assembled as drawn maps to the image by one homography, up to lens distortion
-    and a bend of a few mm. Sheets glued with a gap do not, whatever the camera.
+    One homography cannot show a gap: it stretches to absorb most of it. Here the right half
+    has its own shift. With uv ~ G (p + s [x > 0]), G and d = G (sx, sy, 0) are linear unknowns.
+    Points on the seam (the centre marker) belong to neither sheet and must not be given.
     """
-    xy = np.asarray(points, float)[:, :2]
-    H = cv2.findHomography(np.asarray(uv, float), xy, 0)[0]
-    if H is None:
-        return float("inf")
-    on_sheet = cv2.perspectiveTransform(np.asarray(uv, float).reshape(-1, 1, 2), H).reshape(-1, 2)
-    return float(np.median(np.linalg.norm(on_sheet - xy, axis=1)))
+    xy, uv = np.asarray(points, float)[:, :2], np.asarray(uv, float)
+    right = xy[:, 0] > 0
+    if min(right.sum(), (~right).sum()) < 4:
+        return None
+    centre, scale = uv.mean(0), uv.std()
+    u, v = ((uv - centre) / scale).T
+    size = 100.0
+    p = np.column_stack([xy / size, np.ones(len(xy)), right])
+    zero = np.zeros_like(p)
+    A = np.vstack([np.hstack([p, zero, -u[:, None] * p]), np.hstack([zero, p, -v[:, None] * p])])
+    _, sv, Vt = np.linalg.svd(A, full_matrices=False)
+    if sv[-2] < 1e-9 * sv[0]:
+        return None
+    M = Vt[-1].reshape(3, 4)
+    return np.linalg.lstsq(M[:, :2], M[:, 3], rcond=None)[0] * size
+
+
+def assembly_error_mm(points, uv):
+    """How far apart the two sheets are from the drawing, in mm. 0 when it cannot be told."""
+    offset = seam_offset_mm(points, uv)
+    return 0.0 if offset is None else float(np.linalg.norm(offset))

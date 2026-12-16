@@ -10,7 +10,7 @@ import cv2
 import numpy as np
 
 from src.deck.detect import MarkerDetector
-from src.deck.target import MAX_ASSEMBLY_MM, assembly_error_mm, default_target
+from src.deck.target import CENTRE_ID, MAX_ASSEMBLY_MM, assembly_error_mm, default_target
 from src.pose import solve_in_front
 
 GRID = (4, 3)
@@ -38,9 +38,14 @@ class DeckGuide:
                                      if int(i) in self.index}
         points = [self.target.markers[i] for i in markers] + [self.target.ref_points[self.index[i]][None] for i in ref]
         image = [c for c, _ in markers.values()] + [c[None] for c in ref.values()]
-        out = SimpleNamespace(markers=markers, reference=len(ref), corners=None, outlines={}, assembled=True)
+        out = SimpleNamespace(markers=markers, reference=len(ref), corners=None, outlines={}, assembled=True,
+                              gap_mm=0.0)
         if len(ref) >= MIN_REFERENCE:
-            out.assembled = assembly_error_mm(np.vstack(points), np.vstack(image)) <= MAX_ASSEMBLY_MM
+            sheets = [i for i in markers if i != CENTRE_ID]
+            out.gap_mm = assembly_error_mm(
+                np.vstack([self.target.markers[i] for i in sheets] + [self.target.ref_points[self.index[i]] for i in ref]),
+                np.vstack([markers[i][0] for i in sheets] + list(ref.values())))
+            out.assembled = out.gap_mm <= MAX_ASSEMBLY_MM
         if sum(map(len, points)) >= 4:
             ok, rvec, tvec = solve_in_front(np.vstack(points), np.vstack(image), self.K, None)
             if ok:
@@ -57,7 +62,7 @@ class DeckGuide:
             self.problem = f"vejo {len(seen.markers)}/5 marcadores e {seen.reference}/28 cantos"
             return None
         if not seen.assembled:
-            self.problem = "ALVO MONTADO ERRADO: as folhas nao batem com o desenho"
+            self.problem = f"ALVO MONTADO ERRADO: folhas {seen.gap_mm:.0f} mm fora do lugar"
             return None
         return seen.corners
 
