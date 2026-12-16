@@ -98,3 +98,37 @@ def test_full_cells_are_refused_and_the_turned_share_is_kept(tmp_path, renderer)
     assert not other.wants(check)                                          # only turned photos are missing
     turned = renderer.render(R @ cv2.Rodrigues(np.array([0, 0, np.pi / 2]))[0], t)
     assert other.wants(cs.evaluate(turned, geo, K, cs.Limits()))
+
+
+def test_a_cut_target_says_which_way_to_move(renderer):
+    geo = DeckGuide(K).geo()
+    gray = renderer.render(*view(700, 0))
+
+    def problem(dx, dy, scale=1.0):
+        A = np.float32([[scale, 0, 640 * (1 - scale) + dx], [0, scale, 480 * (1 - scale) + dy]])
+        return cs.evaluate(cv2.warpAffine(gray, A, (1280, 960), borderValue=200), geo, K, cs.Limits()).problems[0]
+
+    assert "SUBA" in problem(0, 320) and "DESCA" in problem(0, -320)
+    assert "ESQUERDA da tela" in problem(450, 0) and "DIREITA da tela" in problem(-450, 0)
+    assert "afaste" in problem(0, 0, 1.9)
+
+
+def test_the_next_step_speaks_from_where_the_target_is(tmp_path, renderer):
+    geo = DeckGuide(K).geo()
+    session = DeckSession(tmp_path, geo, K)
+    session.here, session.table[0, 0] = (0, 0), session.quota
+    assert session.next_step()[0].startswith("DISTANCIA BOA, inclinado")
+    session.table[0] = session.quota
+    assert session.next_step()[0].startswith("AFASTE: MEIO")
+    session.here, session.table[:] = (1, 0), session.quota
+    session.table[0, 0] = 0
+    assert session.next_step()[0].startswith("CHEGUE: PERTO")
+
+
+def test_photos_all_in_the_lower_half_ask_for_the_upper_one(tmp_path, renderer):
+    geo = DeckGuide(K).geo()
+    session = DeckSession(tmp_path, geo, K)
+    check = cs.evaluate(renderer.render(*view(900, 10)), geo, K, cs.Limits())
+    for _ in range(5):
+        session.add(check.corners + np.float32([0, 150]), check.tilt_deg, check.normal)
+    assert session.empty_side == "CIMA"

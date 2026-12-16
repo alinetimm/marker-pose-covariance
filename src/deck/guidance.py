@@ -59,7 +59,8 @@ class DeckGuide:
         seen = self.look(gray)
         self.problem = ""
         if len(seen.markers) < PHOTO_MIN_MARKERS or seen.reference < MIN_REFERENCE:
-            self.problem = f"vejo {len(seen.markers)}/5 marcadores e {seen.reference}/28 cantos"
+            self.problem = (cut_advice(seen.outlines, gray.shape)
+                            or f"vejo {len(seen.markers)}/5 marcadores e {seen.reference}/28 cantos")
             return None
         if not seen.assembled:
             self.problem = f"ALVO MONTADO ERRADO: folhas {seen.gap_mm:.0f} mm fora do lugar"
@@ -70,6 +71,21 @@ class DeckGuide:
         """What capture_stills.py and record_video.py need to know about the target."""
         return {"padrao": GRID, "objp_tabuleiro": self.grid, "detector": self.photo_corners,
                 "photo_targets": PHOTO_TARGETS, "problem": lambda: self.problem}
+
+
+def cut_advice(outlines, shape):
+    """What to do when part of the target is outside the image, or "" when all of it fits."""
+    if not outlines:
+        return ""
+    pts, (h, w) = np.vstack(list(outlines.values())), shape[:2]
+    left, top = pts.min(0) < 0
+    right, bottom = pts.max(0) > (w - 1, h - 1)
+    width, height = np.ptp(pts, axis=0)
+    if (left and right) or (top and bottom) or width > 0.95 * w or height > 0.95 * h:
+        return "ALVO CORTADO: perto demais, afaste um pouco"
+    moves = [word for cut, word in ((bottom, "SUBA o alvo"), (top, "DESCA o alvo"),
+                                    (left, "leve para a DIREITA da tela"), (right, "leve para a ESQUERDA da tela")) if cut]
+    return "ALVO CORTADO: " + " e ".join(moves) if moves else ""
 
 
 def glare_by_marker(gray, outlines):

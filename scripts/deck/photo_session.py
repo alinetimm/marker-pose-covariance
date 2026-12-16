@@ -8,9 +8,11 @@ import numpy as np
 
 from capture_stills import GREEN, SIDE_LABEL, SIDE_TILT_DEG, SIDES, YELLOW, Session, estimate_pose, tilt_side
 
-DISTANCES = [(0.45, 0.9, "PERTO, 0.5 a 0.9 m"), (0.9, 1.5, "MEIO, 0.9 a 1.5 m"), (1.5, 2.6, "LONGE, 1.5 a 2.5 m")]
+DISTANCES = [(0.45, 0.9, "PERTO, 0.6 a 0.9 m"), (0.9, 1.5, "MEIO, 0.9 a 1.5 m"), (1.5, 2.6, "LONGE, 1.5 a 2.5 m")]
 TILTS = [(0, 25, "quase de frente"), (25, 45, "inclinado 25 a 45 graus"), (45, 72, "inclinado 45 a 70 graus")]
 MOVE_PX, TURN = 40.0, float(np.sin(np.radians(8)))     # closer than both to a saved photo is a repeat
+
+LEAN = 0.08                                            # mean photo centre off the image centre, share of the side
 
 
 def cell_of(distance_m, tilt_deg):
@@ -50,6 +52,16 @@ class DeckSession(Session):
             return False
         return not self.is_repeat(check, MOVE_PX, TURN)
 
+    @property
+    def empty_side(self):
+        """Side of the image with too few photos, or "". The lens model needs all of it."""
+        if len(self.photos) < 5:
+            return ""
+        x, y = np.mean([p["corners"].reshape(-1, 2).mean(0) for p in self.photos], axis=0) / self.size - 0.5
+        if max(abs(x), abs(y)) < LEAN:
+            return ""
+        return ("CIMA" if y > 0 else "BAIXO") if abs(y) >= abs(x) else ("ESQUERDA" if x > 0 else "DIREITA")
+
     def next_step(self):
         """The missing cell nearest to the present view, which side to tilt, and when to turn."""
         if len(self.photos) >= self.photo_target:
@@ -59,12 +71,17 @@ class DeckSession(Session):
             return "varie a posicao", None
         here = self.here or (0, 0)
         i, j = min(missing, key=lambda c: (abs(c[0] - here[0]), abs(c[1] - here[1]), c))
-        words = f"{DISTANCES[i][2]}, {TILTS[j][2]} ({self.table[i, j]}/{self.quota})"
+        move = DISTANCES[i][2]
+        if self.here is not None:
+            move = "DISTANCIA BOA" if i == here[0] else ("CHEGUE: " if i < here[0] else "AFASTE: ") + move
+        words = f"{move}, {TILTS[j][2]} ({self.table[i, j]}/{self.quota})"
         if j:
             sides = self.sides
             words += f", lado {SIDE_LABEL[min(SIDES, key=lambda s: sides[s])]} para a camera"
         if self.turned * self.photo_target < self.turned_target * (len(self.photos) + 1) and len(self.photos) >= 10:
-            words += ", com o alvo DE PE (girado 90)"
+            words += ", alvo DE PE (girado 90)"
+        if self.empty_side:
+            words += f", mais para {self.empty_side} na tela"
         return words, None
 
     def status(self, check):
