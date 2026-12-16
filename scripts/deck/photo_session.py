@@ -8,7 +8,7 @@ import numpy as np
 
 from capture_stills import GREEN, SIDE_LABEL, SIDE_TILT_DEG, SIDES, YELLOW, Session, estimate_pose, tilt_side
 
-DISTANCES = [(0.45, 0.9, "PERTO, 0.65 a 0.9 m"), (0.9, 1.5, "MEIO, 0.9 a 1.5 m"), (1.5, 2.6, "LONGE, 1.5 a 2.5 m")]
+DISTANCES = [(0.45, 0.9, "PERTO, 0.65 a 0.9 m"), (0.9, 1.5, "MEIO, 0.9 a 1.5 m"), (1.5, 2.6, "LONGE, 1.5 a 2.0 m")]
 TILTS = [(0, 25, "quase de frente"), (25, 45, "inclinado 25 a 45 graus"), (45, 72, "inclinado 45 a 70 graus")]
 MOVE_PX, TURN = 40.0, float(np.sin(np.radians(8)))     # closer than both to a saved photo is a repeat
 

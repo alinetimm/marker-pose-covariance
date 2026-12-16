@@ -128,3 +128,21 @@ Calibração parcial com as 71 fotos de `data/raw/D_stills_2xA4` (69 usadas, 803
 - Ondulação de 2 mm a 1 m: pose honesta de 41% para 80%. Com 4 mm, de 18% para 57%.
 - Tempo por pose no computador da Aline: 6.6 ms rígida, 9.9 ms flexível.
 - Falta testar em imagem renderizada e em vídeo real. Decisão da Aline.
+
+## 123 fotos (16 de dezembro de 2026)
+
+122 fotos com 12 cantos ou mais, 456 a 1874 mm, até 72°. Por faixa (frente/média/forte): perto 15/10/17,
+meio 20/17/15, longe 17/8/2. Régua ainda suposta em 100 mm.
+
+- RMS de 0.326 px, acima do limite de 0.3 px. Fora do ajuste, 0.293 a 0.358 px. Cantos do deque fora do
+  ajuste, 0.423 px. Decisão da Aline: aceitar ou refazer.
+- As 51 fotos novas têm resíduo maior (perto e inclinadas). O alvo não mudou entre as sessões: com a mesma
+  câmera, as duas formas diferem 0.07 mm em x e y e 0.17 mm em z (RMS).
+- Tirar as 12 piores fotos dá 0.302 px, e as 20 piores, 0.290 px. A focal varia de 1425 a 1427 px.
+- Duas metades sorteadas das fotos (6 sorteios) dão poses que diferem, na mediana, 0.18° e 4.5 mm.
+- Causa não isolada. Curvatura por foto melhora o ajuste de 46% das fotos novas (F > 4), contra 7% das antigas;
+  movimento com rolling shutter, 36% (F > 3.5) contra 3%. Refinar os cantos com a perspectiva corrigida
+  não reduziu o resíduo.
+- Alcance simulado da referência decodificada: com 10° de inclinação, até 2.5 m; com 60°, 85% das vistas a
+  2.0 m, 50% a 2.2 m e nenhuma a 2.5 m. Os 5 marcadores do deque aparecem em todas as vistas até 2.5 m.
+  O guia de fotos agora pede 1.5 a 2.0 m.
