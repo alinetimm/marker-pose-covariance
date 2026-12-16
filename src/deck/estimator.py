@@ -47,9 +47,19 @@ class Config:
     prior_dof: float = 8.0            # weight of the fixed noise in the combined covariance
     gates: bool = True
     consensus: bool = True
+    # Noise behind the covariance of the pose. The errors of the sheet do not average out over the
+    # markers, so the joint pose needs more than the noise of one marker. None: the same noise.
+    pose_base_px: float | None = None
+    pose_gain: float | None = None
+    online_scale: float = 1.0         # factor on the noise read from the joint residual
 
     def sigma(self, speed):
         return float(sigma_at_speed(speed, self.base_px, self.gain))
+
+    def pose_sigma(self, speed):
+        if self.pose_base_px is None:
+            return self.sigma(speed)
+        return float(sigma_at_speed(speed, self.pose_base_px, self.pose_gain))
 
 
 @dataclass
@@ -296,7 +306,7 @@ class DeckEstimator:
         Returns a DeckPose, or None if no marker can be solved.
         """
         c = self.config
-        self.sigma = c.sigma(speed)
+        self.sigma, self.pose_sigma = c.sigma(speed), c.pose_sigma(speed)
         states = self.marker_states(detections, self.sigma)
         if not states:
             return None
@@ -326,7 +336,8 @@ class DeckEstimator:
 
     def with_covariance(self, R, t, rss, unit, dof, accepted, states, ambiguous, mirror_gap):
         """Step 5."""
-        c, fixed = self.config, self.sigma
+        c, fixed = self.config, self.pose_sigma
+        rss = rss * c.online_scale ** 2
         online = float(np.sqrt(rss / dof))
         sigma = {ONLINE: online, FIXED: fixed,
                  COMBINED: float(np.sqrt((c.prior_dof * fixed ** 2 + rss) / (c.prior_dof + dof)))}[c.covariance]
