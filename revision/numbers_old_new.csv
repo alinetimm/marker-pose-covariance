@@ -860,3 +860,7 @@ abl_baseline_B_distance_median_set_on_E1_E5_median_low,,1.32,scripts/rev1/23_mod
 abl_baseline_B_distance_median_set_on_E1_E5_median_high,,2.289,scripts/rev1/23_models.py,main,E1
 abl_baseline_B_distance_median_set_on_E1_E5_anees,,172,scripts/rev1/23_models.py,main,E1
 abl_baseline_B_distance_median_set_on_E1_E5_inside_95,,0.5549,scripts/rev1/23_models.py,main,E1
+usable_hold_E2_E3_frames_to_half,,19,scripts/rev1/25_occlusion.py,"survival, 15 deg, 20 mm (D2)",all
+usable_hold_E5_frames_to_half,,>150,scripts/rev1/25_occlusion.py,"survival, 15 deg, 20 mm (D2)",all
+usable_ring_E2_E3_frames_to_half,,38,scripts/rev1/25_occlusion.py,"survival, 15 deg, 20 mm (D2)",all
+usable_ring_E5_frames_to_half,,105,scripts/rev1/25_occlusion.py,"survival, 15 deg, 20 mm (D2)",all
