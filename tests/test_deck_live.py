@@ -92,7 +92,7 @@ def test_r_key_writes_matching_raw_screen_and_table(tmp_path, renderer, monkeypa
                        ("destroyAllWindows", lambda: None), ("getWindowProperty", lambda *a: 1),
                        ("waitKey", lambda ms: presses.get(next(calls), -1))):
         monkeypatch.setattr(demo.cv2, name, stub)
-    demo.main(["--source", str(tmp_path / "a.mjpg"), "--out", str(tmp_path / "out")])
+    demo.main(["--source", str(tmp_path / "a.mjpg"), "--camera-yaml", str(ROOT / "calib/camera.yaml"), "--out", str(tmp_path / "out")])
     out = tmp_path / "out"
     raw = [bytes(x) for x in demo.read_mjpeg(out / "deck_take01_raw.mjpg")]
     first = jpegs.index(raw[0])
@@ -111,7 +111,7 @@ def test_r_key_writes_matching_raw_screen_and_table(tmp_path, renderer, monkeypa
 
 def test_offline_run_processes_every_frame(tmp_path, renderer):
     write_video(tmp_path / "a.mjpg", renderer, 12)
-    demo.main(["--source", str(tmp_path / "a.mjpg"), "--offline", "--out", str(tmp_path)])
+    demo.main(["--source", str(tmp_path / "a.mjpg"), "--camera-yaml", str(ROOT / "calib/camera.yaml"), "--offline", "--out", str(tmp_path)])
     with open(tmp_path / "deck_take01.csv", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     assert [int(r["raw_frame"]) for r in rows] == list(range(12))

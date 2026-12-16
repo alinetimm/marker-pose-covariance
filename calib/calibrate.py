@@ -491,7 +491,7 @@ def main():
                          f"board normal also turned less than 5 degrees (default: {VIDEO_MIN_MOVE_PX:g} "
                          f"for a video, {PHOTO_MIN_MOVE_PX:g} for photos)")
     ap.add_argument("--alvo", choices=["tabuleiro", "deck5"], default="tabuleiro", help="which printed target")
-    ap.add_argument("--regua-mm", type=float, default=100.0, help="deck5 only: real length of the printed 100 mm ruler")
+    ap.add_argument("--regua-mm", type=float, help="deck5 only: real length of the printed 100 mm ruler (assumed 100 if not given)")
     ap.add_argument("--deck-out", type=Path, default=ROOT / "calib/deck5", help="deck5 only: output folder")
     a = ap.parse_args()
     if a.alvo == "deck5":

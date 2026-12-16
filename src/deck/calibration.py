@@ -287,7 +287,7 @@ def deck_residuals(photos, result):
     return out
 
 
-def calibrate(photos, target, ruler_mm=100.0):
+def calibrate(photos, target, ruler_mm=None):
     """Everything the report needs. ruler_mm: the printed 100 mm ruler, measured with a real one."""
     wrong = [f["name"] for f in photos if f.get("misassembled")]
     if wrong:
@@ -295,6 +295,7 @@ def calibrate(photos, target, ruler_mm=100.0):
     used = [f for f in photos if len(f["k"]) >= MIN_REFERENCE and not f.get("misassembled")]
     if len(used) < MIN_PHOTOS:
         raise SystemExit(f"Only {len(used)} of {len(photos)} photos have {MIN_REFERENCE} reference corners or more.")
+    measured_ruler, ruler_mm = ruler_mm is not None, 100.0 if ruler_mm is None else ruler_mm
     nominal = target.ref_points * ruler_mm / 100.0
     result = fit(used, nominal, target.markers)
     seen = result["seen"]
@@ -304,7 +305,7 @@ def calibrate(photos, target, ruler_mm=100.0):
     used = result["used"]
     result.update(turned=turned_share(result["poses"]), validation=validation, seam=seam_report(result["points"][seen], nominal[seen]),
                   bend_mm=bend_mm(np.vstack([result["points"][seen], *result["deck"].values()])),
-                  residuals=deck_residuals(used, result), tilt=tilt, distance=distance, ruler_mm=ruler_mm,
+                  residuals=deck_residuals(used, result), tilt=tilt, distance=distance, ruler_mm=ruler_mm, ruler_measured=measured_ruler,
                   total=len(photos), misassembled=len(wrong))
     result["warnings"] = warnings_of(result, target)
     return result
@@ -326,7 +327,7 @@ def warnings_of(r, target):
     if r["turned"] < MIN_TURNED:
         out.append(f"só {r['turned']:.0%} das fotos têm o alvo girado cerca de 90° na imagem (mínimo {MIN_TURNED:.0%}): "
                    "a escala do alvo em x fica sem garantia. Tire mais fotos com o alvo girado.")
-    if r["ruler_mm"] == 100.0:
+    if not r["ruler_measured"]:
         out.append("régua impressa suposta em 100 mm. Se ela medir outro valor, rode de novo com --regua-mm.")
     return out
 
@@ -385,7 +386,7 @@ def write_outputs(r, target, folder, source):
     (folder / "relatorio.md").write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
-def main(photo_folder, out_folder=ROOT / "calib/deck5", ruler_mm=100.0):
+def main(photo_folder, out_folder=ROOT / "calib/deck5", ruler_mm=None):
     paths = sorted(p for p in Path(photo_folder).iterdir() if p.suffix.lower() in SUFFIXES)
     if not paths:
         raise SystemExit(f"No photos found in {photo_folder}")
