@@ -10,8 +10,8 @@ import numpy as np
 from src.pose import MarkerModel, marker_model
 
 ROOT = Path(__file__).resolve().parents[2]
-# Drawing in use: "A3" (one sheet) or "2xA4" (two sheets with a seam at x = 0, target of 15 Dec 2026).
-LAYOUT = os.environ.get("DECK5_LAYOUT", "A3")
+# Drawing in use: "2xA4" (two sheets with a seam at x = 0) or "A3" (one sheet, from a print shop).
+LAYOUT = os.environ.get("DECK5_LAYOUT", "2xA4")
 NOMINAL = ROOT / f"alvo/deck5/geometria_deck5_{LAYOUT}.json"
 HAS_SEAM = LAYOUT == "2xA4"
 MEASURED = ROOT / "calib/deck5/alvo_medido.json"

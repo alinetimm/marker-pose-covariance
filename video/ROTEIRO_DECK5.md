@@ -5,7 +5,7 @@ artigo) e à direita o deque. A narração é uma sugestão. Os números da tela
 
 ## Preparação
 
-1. Calibre antes: `python calib/calibrate.py --alvo deck5 --fotos data/raw/D_stills_A3`. Sem isso a demo usa o
+1. Calibre antes: `python calib/calibrate.py --alvo deck5 --fotos data/raw/D_stills_2xA4`. Sem isso a demo usa o
    desenho e avisa. Erro e NEES não valem para o artigo nesse caso.
 2. Rode `python scripts/deck/live_deck.py --exposure 40` (4 ms). Ponha luz forte e difusa. Se a imagem ficar
    escura, aumente a luz antes de aumentar a exposição.

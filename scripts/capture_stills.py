@@ -18,7 +18,7 @@ Run: .venv/bin/python scripts/capture_stills.py
 Then: .venv/bin/python calib/calibrate.py --fotos data/raw/E0_stills
 
 For the target with 5 markers, add --alvo deck5 to both commands; the photos go to
-data/raw/D_stills_A3. There the photos are taken by themselves: hold still for a moment in a
+data/raw/D_stills_2xA4. There the photos are taken by themselves: hold still for a moment in a
 view that is still missing, and a shutter sound confirms each one.
 """
 import argparse
@@ -436,7 +436,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--device", help="video device (default: first camera found)")
     ap.add_argument("--alvo", choices=["tabuleiro", "deck5"], default="tabuleiro", help="which printed target")
-    ap.add_argument("--out", type=Path, help="default: data/raw/E0_stills, or data/raw/D_stills_A3 for the deck")
+    ap.add_argument("--out", type=Path, help="default: data/raw/E0_stills, or data/raw/D_stills_2xA4 for the deck")
     ap.add_argument("--exposure", type=int, default=150, help="exposure_time_absolute, in units of 100 us")
     ap.add_argument("--gain", type=int, default=8)
     ap.add_argument("--white-balance", type=int, default=4000, help="colour temperature (K)")

@@ -75,3 +75,7 @@ montagens com folhas A4 o papel enrugou e o RMS da calibração ficou em 0.27 px
   resíduo além de 1.2 m caiu de 0.40 para 0.22 px.
 - A busca de referência a partir dos quadros passados podia encaixar no quadrado vizinho no A3
   (10 de 22 casos com salto forçado). Agora o desenho dentro das casas confirma o encaixe (0 casos).
+
+No mesmo dia a Aline avisou que não consegue imprimir em A3 agora. O 2xA4 voltou a ser o padrão, com
+as fotos em `data/raw/D_stills_2xA4`. `DECK5_LAYOUT=A3` seleciona o alvo de uma folha, se ele sair.
+Os resultados sintéticos do 2xA4 voltam a valer como desenho, mas são anteriores à janela de 5 px.
