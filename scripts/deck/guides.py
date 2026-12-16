@@ -51,6 +51,11 @@ class DeckScene(Guide):
         return (f"Tempo: {self.elapsed:.0f}/{self.target_s:.0f} s   Referencia: {self.rate('board'):.0%}   "
                 f"Marcadores: {0 if s is None else s.visible}/{N_MARKERS}", WHITE)
 
+    def headline(self):
+        if self.done:
+            return "COMPLETO: aperte ESPACO", GREEN
+        return self.lines()[-1] if self.recent else ("Comece", YELLOW)
+
     def common_lines(self):
         if self.needs_reference and self.recent and self.rate("board") < 0.8:
             return [("Referencia ChArUco falhando: aproxime, ilumine mais ou va mais devagar", YELLOW)]

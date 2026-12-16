@@ -180,3 +180,12 @@ def test_photo_guidance_needs_the_whole_target():
     first = cs.evaluate(still, geo, K, cs.Limits())
     assert cs.evaluate(still, geo, K, cs.Limits(), first.corners, 1 / 30).ok
     assert cs.evaluate(renderer.render(R, t, covers=[(*marker_rect(target, 0), 60)]), geo, K, cs.Limits()).corners is None
+
+
+@pytest.mark.parametrize("scene", sorted(guides.DECK_SCENES))
+def test_every_scene_has_a_large_order(scene):
+    guide = guides.DECK_SCENES[scene]()
+    for kw in ({}, {"distance_m": 1.5, "tilt": 5.0, "speed": 1.0}, {"visible": 0, "board": False, "marker": False}):
+        guide.update(sample(**kw))
+        text, colour = guide.headline()
+        assert text and len(colour) == 3
