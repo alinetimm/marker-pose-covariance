@@ -34,3 +34,8 @@ era viável. Em `D0_take01`, a mediana do movimento foi de 1.28 px/quadro. Agora
 até 2 px/quadro em cada uma das 12 faixas, em qualquer ordem e em mais de uma tomada. A referência dá a pose
 de cada quadro, então o alvo não precisa ficar imóvel. `D0_take01` completa 3 das 12 faixas.
 O artigo deve chamar a D0 de "quase parada" e informar o limite de velocidade.
+
+`D0_take02`: 6233 quadros, referência em 94%. A faixa "de frente" ia só até 12° e o guia insistia em
+"va para PERTO" com o alvo já perto. Agora "de frente" vai até 15° e perto começa em 0.45 m. As duas tomadas
+juntas completam 6 das 12 faixas (frente e 20° nas três distâncias). Faltam 40° e 60°. A soma fica em
+`data/raw/D0_progress.json` e continua entre uma execução e outra.

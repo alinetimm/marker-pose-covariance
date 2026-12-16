@@ -3,7 +3,9 @@
 Used by scripts/record_video.py. The rocking targets of D1 and D2 are the provisional
 values of the plan (decision D9) and live in one place: SLOW and FAST.
 """
+import json
 from collections import deque
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -62,8 +64,8 @@ class DeckStill(DeckScene):
     tremor only has to be slow. The time adds up, and a fast moment does not reset it.
     """
     scene, title = "D0", "D0: devagar, pode segurar na mao. Qualquer ordem"
-    distances = [(0.55, 1.05, "PERTO"), (1.05, 1.55, "MEIO"), (1.55, 2.1, "LONGE")]
-    tilts = [(0, 12, "de frente"), (12, 30, "20 graus"), (30, 50, "40 graus"), (50, 72, "60 graus")]
+    distances = [(0.45, 1.05, "PERTO"), (1.05, 1.55, "MEIO"), (1.55, 2.1, "LONGE")]
+    tilts = [(0, 15, "de frente"), (15, 30, "20 graus"), (30, 50, "40 graus"), (50, 72, "60 graus")]
     hold_s, max_speed = 5.0, 2.0              # max_speed: px per frame, about 1 px of blur at 15 ms
 
     def __init__(self):
@@ -72,6 +74,14 @@ class DeckStill(DeckScene):
 
     def carry(self, previous):
         self.time = previous.time.copy()
+
+    def load(self, folder):
+        path = Path(folder) / "D0_progress.json"
+        if path.exists():
+            self.time = np.array(json.loads(path.read_text())["seconds"], float)
+
+    def save(self, folder):
+        (Path(folder) / "D0_progress.json").write_text(json.dumps({"seconds": self.time.round(2).tolist()}))
 
     def cell(self, s):
         if s.distance_m is None or s.tilt is None:
@@ -99,21 +109,37 @@ class DeckStill(DeckScene):
         out = [(f"{name}: " + "   ".join(f"{t[2]} {'OK' if v >= self.hold_s else f'{v:.0f}/{self.hold_s:.0f} s'}"
                                          for t, v in zip(self.tilts, row)), GREEN if row.min() >= self.hold_s else WHITE)
                for (_, _, name), row in zip(self.distances, self.time)]
+        s = self.recent[-1] if self.recent else None
+        if s is not None and s.distance_m is not None:
+            out.append((f"Agora {s.distance_m:.2f} m, {s.tilt:.0f} graus, {s.visible}/{N_MARKERS} marcadores", WHITE))
+        return out
+
+    def headline(self):
         if self.done:
-            return out + [("As 12 faixas estao completas: aperte espaco para parar", GREEN)]
+            return "COMPLETO: aperte ESPACO", GREEN
         s = self.recent[-1] if self.recent else None
         if s is None or not s.board or s.distance_m is None:
-            return out + [("Referencia nao visivel: aproxime ou ponha o alvo inteiro na imagem", RED)]
+            return "NAO VEJO O ALVO INTEIRO", RED
+        near, far = self.distances[0][0], self.distances[-1][1]
+        if s.distance_m < near:
+            return "PERTO DEMAIS: AFASTE", YELLOW
+        if s.distance_m >= far:
+            return "LONGE DEMAIS: APROXIME", YELLOW
+        i = next(i for i, (a, b, _) in enumerate(self.distances) if s.distance_m < b)
+        if self.full[i].all():
+            j = min(np.flatnonzero(~self.full.all(1)), key=lambda j: abs(j - i))
+            return f"{'APROXIME' if j < i else 'AFASTE'}: va para {self.distances[j][2]}", YELLOW
         here = self.cell(s)
-        now = f"Agora {s.distance_m:.2f} m, {s.tilt:.0f} graus: "
         if here and not self.full[here]:
             if s.speed is not None and s.speed > self.max_speed:
-                return out + [(now + "mais devagar", YELLOW)]
-            return out + [(now + "CONTANDO, continue assim", GREEN)]
-        at = here or (int(np.argmin([abs(s.distance_m - (a + b) / 2) for a, b, _ in self.distances])),
-                      int(np.argmin([abs(s.tilt - (c + d) / 2) for c, d, _ in self.tilts])))
-        i, j = min(zip(*np.nonzero(~self.full)), key=lambda c: (abs(c[0] - at[0]), abs(c[1] - at[1])))
-        return out + [(now + f"va para {self.distances[i][2]} e {self.tilts[j][2]}", YELLOW)]
+                return "MAIS DEVAGAR", YELLOW
+            return f"CONTANDO {self.time[here]:.0f}/{self.hold_s:.0f} s: segure assim", GREEN
+        # The distance is fine: only the tilt changes. More tilt first, facing the camera last.
+        missing = [j for j in range(len(self.tilts)) if not self.full[i, j]]
+        steeper = [j for j in missing if self.tilts[j][0] > s.tilt]
+        j = steeper[0] if steeper else missing[-1]
+        goal = np.mean(self.tilts[j][:2]) if j else 0
+        return f"NAO SAIA DAI. INCLINE {'MAIS' if goal > s.tilt else 'MENOS'}: {s.tilt:.0f} -> {goal:.0f} graus", YELLOW
 
     def summary(self):
         return f"{int(self.full.sum())}/{self.full.size} faixas completas em {self.elapsed:.0f} s"

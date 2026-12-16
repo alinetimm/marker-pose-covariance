@@ -92,6 +92,15 @@ class Guide:
     def carry(self, previous):
         """Start from the progress of the take that just ended. Most scenes start again."""
 
+    def load(self, folder):
+        """Progress of earlier runs of the program, for the scenes that add up takes."""
+
+    def save(self, folder):
+        pass
+
+    def headline(self):
+        """One short order, (text, colour), written large enough to read from two metres."""
+
     def rate(self, attribute):
         if not self.recent:
             return 0.0
@@ -467,6 +476,15 @@ def observe(gray, geo, K, previous, dt):
     return sample, check
 
 
+def shout(view, text, colour):
+    """Large text at the bottom, as wide as the image allows."""
+    h, w = view.shape[:2]
+    width = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, 1.0, 2)[0][0]
+    scale = min(2.4, (w - 40) / width)
+    view[h - 100:] = (view[h - 100:] * 0.4).astype(np.uint8)
+    cv2.putText(view, text, (20, h - 30), cv2.FONT_HERSHEY_SIMPLEX, scale, colour, int(2 * scale) + 1, cv2.LINE_AA)
+
+
 def run(cap, guide_class, folder, geo, K, record=None):
     record = record or TakeRecord()
     analyse = geo.get("observe", observe)
@@ -474,6 +492,7 @@ def run(cap, guide_class, folder, geo, K, record=None):
     recorder.start()
     cv2.namedWindow(WINDOW, cv2.WINDOW_NORMAL)
     guide = guide_class()
+    guide.load(folder)
     previous, previous_stamp, count, take = None, None, 0, None
     try:
         while True:
@@ -508,6 +527,8 @@ def run(cap, guide_class, folder, geo, K, record=None):
                 if check.light:
                     lines.append((check.light, YELLOW))
             banner(frame, lines)
+            if recorder.recording and guide.headline():
+                shout(frame, *guide.headline())
             cv2.imshow(WINDOW, frame)
 
             key = cv2.waitKey(1) & 0xFF
@@ -517,6 +538,7 @@ def run(cap, guide_class, folder, geo, K, record=None):
                 if recorder.recording:
                     recorder.stop_take()
                     record.close(recorder, guide.summary())
+                    guide.save(folder)
                     print(f"{take.name}: {recorder.written} quadros, {recorder.late} atrasados. {guide.summary()}.")
                 else:
                     previous_take, guide = guide, guide_class()
@@ -530,6 +552,7 @@ def run(cap, guide_class, folder, geo, K, record=None):
         if recorder.recording:
             recorder.stop_take()
             record.close(recorder, guide.summary())
+            guide.save(folder)
             print(f"{take.name}: {recorder.written} quadros, {recorder.late} atrasados. {guide.summary()}.")
         recorder.running = False
         recorder.join(timeout=2)

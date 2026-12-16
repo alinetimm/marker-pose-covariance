@@ -111,10 +111,32 @@ def test_d0_adds_slow_time_in_any_order_and_never_resets():
             guide.update(sample(distance_m=distance, tilt=tilt, speed=8.0))
             guide.update(sample(distance_m=distance, tilt=tilt, speed=1.0, board=False))
             assert np.array_equal(before, guide.time)
-    assert guide.done and "12/12" in guide.summary() and "espaco" in tell(guide)
+    assert guide.done and "12/12" in guide.summary() and "ESPACO" in guide.headline()[0]
     after = guides.DECK_SCENES["D0"]()
     after.carry(guide)
     assert after.done
+
+
+def test_d0_says_what_to_change_and_remembers_between_runs(tmp_path):
+    guide = guides.DECK_SCENES["D0"]()
+
+    def say(distance, tilt, **kw):
+        guide.update(sample(distance_m=distance, tilt=tilt, speed=1.0, **kw))
+        return guide.headline()[0]
+
+    assert "CONTANDO" in say(0.7, 17)
+    guide.time[0] = [0, 5, 0, 5]
+    assert "INCLINE MAIS: 17 -> 40" in say(0.7, 17)               # near already: never "go near"
+    guide.time[0, 2] = 5
+    assert "INCLINE MENOS: 17 -> 0" in say(0.7, 17)
+    guide.time[0] = 5
+    assert "AFASTE: va para MEIO" in say(0.7, 17)
+    assert "PERTO DEMAIS" in say(0.40, 17) and "LONGE DEMAIS" in say(2.3, 17)
+    assert "NAO VEJO" in say(0.7, 17, board=False)
+    guide.save(tmp_path)
+    again = guides.DECK_SCENES["D0"]()
+    again.load(tmp_path)
+    assert np.allclose(again.time, guide.time, atol=0.01)
 
 
 def test_d4_counts_by_number_of_covered_markers():
