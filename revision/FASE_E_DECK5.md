@@ -9,11 +9,17 @@
 
 `paper/main.tex` e `revision/original/` não foram alterados.
 
-## Falta
+## Compilação
 
-- **PDF, contagem de páginas e latexdiff.** Não há LaTeX nesta máquina. O texto corrido tem cerca de 3200 palavras,
-  com 5 figuras e 3 tabelas. Se passar de 6 páginas, os primeiros candidatos a corte (D5) são a Seção VI-E (cantos e
-  tempo), a figura `one_marker` e a linha "Deck with filter" da Tabela II.
+| PDF | Conteúdo | Páginas |
+|---|---|---|
+| `paper/deck5.pdf` | artigo | 6 |
+| `revision/deck5_diff.pdf` | `latexdiff` contra `revision/original/main.tex` | 10 |
+
+- Compilados com tectonic 0.15.0, usando TeX Gyre Termes no lugar da Times. **Confirme as 6 páginas no Overleaf com
+  pdfLaTeX**, que é o compilador usual do modelo IEEE. Com a fonte padrão do tectonic, mais larga, o artigo vai a 7.
+- O diff marca só o texto. Tabelas e figuras aparecem na versão nova, sem marcação, porque o `latexdiff` quebra dentro
+  delas.
 
 ## Figuras que ligam o resultado ao momento gravado
 
@@ -46,7 +52,8 @@ diz deles vem de resumos. Kim 2024 é o trabalho mais próximo (descarta marcado
   1. How Much Can a Fiducial Deck Be Trusted? A Bench Study With One and Five Markers (em uso)
   2. From One Marker to Five: Pose Error and Consistency of a Fiducial Deck on the Bench
   3. A Fiducial Deck That Checks Its Own Pose: A Bench Study Toward HUAUV Deck Landing
-- **D5, cortes:** só depois da contagem de páginas.
+- **D5, cortes:** nenhum necessário com 6 páginas. Se o Overleaf passar disso, os candidatos são a Seção VI-E (cantos e
+  tempo) e a linha "Deck with filter" da Tabela II.
 - **D6:** nome do repositório ou release com DOI.
 - `% TODO(Aline)` no `.tex`: título, limites de 15° e 20 mm, repositório, agradecimentos.
 - As fotos de oclusão mostram o seu braço e a sua mão. Os rostos foram cortados.
