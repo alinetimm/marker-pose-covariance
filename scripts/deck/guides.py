@@ -56,10 +56,10 @@ class DeckScene(Guide):
 
 
 class DeckStill(StillPoses):
-    """D0: 12 poses, 5 s each."""
+    """D0: 12 poses, 5 s each. Beyond 2 m the reference stops decoding at 60 degrees."""
     scene = "D0"
     title = "D0: alvo APOIADO, sem tocar. Entre as poses, mova a WEBCAM"
-    poses = [(d, a) for d in (0.8, 1.4, 2.2) for a in (0, 20, 40, 60)]
+    poses = [(d, a) for d in (0.8, 1.3, 1.8) for a in (0, 20, 40, 60)]
     hold_s = 5.0
 
     def common_lines(self):

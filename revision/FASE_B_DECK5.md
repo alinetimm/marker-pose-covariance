@@ -23,3 +23,6 @@ até a Fase D.
 
 Para o artigo: informar o RMS e a emenda medidos, o paquímetro e o número de fotos.
 Pendente: a câmera da Seção III usa só k1 e k2; o efeito nos números dela não foi verificado.
+
+A Aline aprovou a Fase B em 16 de dezembro de 2026. Na D0, a distância maior passou de 2.2 para 1.8 m, porque a
+referência deixa de ser decodificada com 60° além de 2 m.
