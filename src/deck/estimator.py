@@ -173,7 +173,10 @@ def solve_marker(corners, model, camera):
     for rvec, tvec in zip(rvecs[:n], tvecs[:n]):
         if not np.isfinite(tvec).all() or tvec[2, 0] <= 0:
             continue
-        s = refine(model.points, corners, cv2.Rodrigues(rvec)[0], tvec.ravel(), camera)
+        try:
+            s = refine(model.points, corners, cv2.Rodrigues(rvec)[0], tvec.ravel(), camera)
+        except np.linalg.LinAlgError:              # degenerate corners: no pose from this solution
+            continue
         if s[1][2] > 0 and np.isfinite(s[2]):
             out.append(s)
     out.sort(key=lambda s: s[2])
@@ -246,7 +249,10 @@ class DeckEstimator:
         points, uv = np.vstack([self.points[i] for i in ids]), np.vstack([states[i].corners for i in ids])
         a = refine(points, uv, start[0], start[1], self.camera)
         R_mirror = mirrored(a[0], a[1])
-        b = refine(points, uv, R_mirror, a[1], self.camera)
+        try:
+            b = refine(points, uv, R_mirror, a[1], self.camera)
+        except np.linalg.LinAlgError:                # the mirrored pose degenerates, so it is no rival
+            return [a]
         same = np.trace(b[0].T @ a[0]) >= np.trace(b[0].T @ R_mirror)      # it came back to the first minimum
         return [a] if same or b[1][2] <= 0 else sorted((a, b), key=lambda s: s[2])
 
@@ -305,6 +311,12 @@ class DeckEstimator:
         (R, t, Sigma) of the deck from past frames, used only where the markers cannot decide.
         Returns a DeckPose, or None if no marker can be solved.
         """
+        try:
+            return self.solve(detections, speed, prediction)
+        except np.linalg.LinAlgError:                # no information in the corners: a frame without a pose
+            return None
+
+    def solve(self, detections, speed, prediction):
         c = self.config
         self.sigma, self.pose_sigma = c.sigma(speed), c.pose_sigma(speed)
         states = self.marker_states(detections, self.sigma)
