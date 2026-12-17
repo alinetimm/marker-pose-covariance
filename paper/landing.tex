@@ -13,9 +13,6 @@
 \begin{document}
 \bstctlcite{IEEEexample:BSTcontrol}
 
-% TODO(Aline): title. Alternatives:
-% 2. What a Landing Deck Asks of Its Markers: Size, Trust and Deck Motion
-% 3. From Bench Error to Simulated Landing: Requirements for a Fiducial Deck on a USV
 \title{Can a Fiducial Deck Guide the Landing of a\\
 Hybrid Aerial Underwater Vehicle?\\
 Target Size, Trust and Deck Motion}
@@ -30,7 +27,7 @@ Rio Grande, Brazil}}
 A hybrid unmanned aerial underwater vehicle (HUAUV) has to land on the moving deck of a surface vehicle. This work
 asks what a deck of fiducial markers, its camera and its link must provide for that landing. The error of a deck
 with five ArUco markers was measured on a bench against a coplanar reference, and five descents by hand were
-recorded. Over \abCTestFrames{} test frames, the deck gave a usable pose in \abCTestUsable\% and its centre marker
+recorded. Over \abCTestFrames{} test frames with a reference, the deck gave a usable pose in \abCTestUsable\% and its centre marker
 alone in \abATestUsable\%. With the images reduced to emulate distance, the deck kept a usable pose while its
 70\,mm markers had at least 20\,px of side. The measured detection and noise then fed \landTotal{} simulated
 landings. At 5\,m of initial height, the deck landed as well as the true pose within the uncertainty of the
@@ -127,9 +124,13 @@ The \recTakes{} recordings total \recMinutes\,min at \recNear{} to \recFar\,m, w
 hand. D0 is nearly still and D1 rocks slowly. D2 rocks fast, D3 has low light, D4 partial occlusion, D5 total
 occlusion and D6 glare. All parameters come from D0 and D1, with $(\sigma_0, c)$ of (\fitMarkerBase\,px,
 \fitMarkerGain) for a marker and (\fitDeckBase\,px, \fitDeckGain) for the joint pose. Recordings D2 to D6
-(\abCTestFrames{} frames) are the test set.
+are the test set. The exposure was \recDtwoExposure\,ms, and \recDthreeExposure\,ms in D3.
 
-A pose is usable when it is offered with an error below 15\,deg and 20\,mm. % TODO(Aline): confirm the wording of the 15 deg and 20 mm limits.
+The reference limits what can be tested. It was found in \recTestReference\% of the \recTestFrames{} frames of D2 to
+D6, and only these \abCTestFrames{} frames were evaluated. Over the \recTakes{} recordings, it was found in \recRefFast\% of the frames between 10 and 20\,px of motion and in \recRefFaster\% above that. The
+fastest frames are therefore mostly absent from the results.
+
+A pose is usable when it is offered with an error below 15\,deg and 20\,mm.
 These limits were set as a working tolerance for the Hydrone. The normalised estimation error squared (NEES) compares each error with
 its covariance~\cite{barshalom2001}. If the covariance is right, its median is \chiMedian{} and 95\% of the frames
 fall between \chiLow{} and \chiHigh.
@@ -336,7 +337,7 @@ camera and the calibrated sheet with the deck, so errors common to both are not 
 emulated.
 
 \section{Conclusion}
-A deck of five markers gave a usable pose in \abCTestUsable\% of the bench frames and, in simulation, landed within one
+A deck of five markers gave a usable pose in \abCTestUsable\% of the bench frames with a reference and, in simulation, landed within one
 point of the true pose. The size of the target gives the accuracy, and the five markers keep the pose when some are covered
 or out of view. In the simulated landings, sway above 9\,deg and delay without compensation mattered more than the
 error of the pose. Both can be measured before a flight. The next steps are to calibrate the camera of the Hydrone, to measure the
@@ -346,7 +347,6 @@ delay of the link and the sway of the Whiteboat, and then to land on its deck at
 Code and results are available at \url{https://github.com/alinetimm/marker-pose-covariance}.
 
 \section*{Acknowledgment}
-% TODO(Aline): confirm this statement and the funding.
 A large language model assistant (Claude, Anthropic) was used to write and test parts of the analysis code
 and to draft parts of the text. The author recorded the data and reviewed the code, the figures and every
 statement of the paper. This work was supported by FINEP through the Hydrone project (01.23.0481.00).

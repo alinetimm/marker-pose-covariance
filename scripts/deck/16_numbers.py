@@ -133,6 +133,9 @@ def recordings():
     put("recTakes", str(len(q))), put("recFrames", count(q.frames.sum()))
     put("recReferenced", count((q.frames * q.reference).round().sum()))
     put("recMinutes", f"{q.seconds.sum() / 60:.0f}")
+    test = q[~q["take"].str[:2].isin(["D0", "D1"])]
+    put("recTestFrames", count(test.frames.sum()))
+    put("recTestReference", percent((test.frames * test.reference).sum() / test.frames.sum(), 0))
     put("recNear", f"{q.distance_p5_mm.min() / 1000:.1f}"), put("recFar", f"{q.distance_p95_mm.max() / 1000:.1f}")
     for s, d in q.groupby(q["take"].str[:2]):
         put(f"rec{SCENES[s]}Seconds", f"{d.seconds.sum():.0f}"), put(f"rec{SCENES[s]}Frames", count(d.frames.sum()))
