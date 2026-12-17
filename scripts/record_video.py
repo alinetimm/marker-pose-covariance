@@ -1,4 +1,4 @@
-"""Record the evaluation videos E1..E5 and D0..D8 with live guidance for each scene of the protocol.
+"""Record the evaluation videos E1..E5 and D0..D9 with live guidance for each scene of the protocol.
 
 The camera JPEG of each frame is written as it arrives, so the video has no second
 compression. Output: data/raw/<scene>_take<NN>.mjpg, which cv2.VideoCapture reads,
@@ -11,7 +11,7 @@ Keys: SPACE starts and stops the recording, Q or ESC quits. Exposure, gain and w
 balance are locked as in capture_stills.py. The tilt and distance shown use a nominal
 K, so they are guidance, not results.
 
-D0 to D8 use the target with 5 markers (section 4 of revision/DECK5_PLANO.md).
+D0 to D9 use the target with 5 markers (section 4 of revision/DECK5_PLANO.md).
 
 Run: .venv/bin/python scripts/record_video.py E1
      .venv/bin/python scripts/record_video.py D3 --exposure 40
@@ -574,7 +574,7 @@ def scene_setup(name, focal_px):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cena", choices=[f"D{i}" for i in range(9)] + sorted(SCENES))
+    ap.add_argument("cena", choices=[f"D{i}" for i in range(10)] + sorted(SCENES))
     ap.add_argument("--device", help="video device (default: first camera found)")
     ap.add_argument("--out", type=Path, default=ROOT / "data/raw")
     ap.add_argument("--exposure", type=int, default=150, help="exposure_time_absolute, in units of 100 us")

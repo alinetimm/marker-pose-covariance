@@ -1,4 +1,4 @@
-"""On-screen guides for the recordings D0 to D8 (section 4 of revision/DECK5_PLANO.md).
+"""On-screen guides for the recordings D0 to D9 (section 4 of revision/DECK5_PLANO.md).
 
 Used by scripts/record_video.py. The rocking targets of D1 and D2 are the provisional
 values of the plan (decision D9) and live in one place: SLOW and FAST.
@@ -421,5 +421,46 @@ class FrontalView(DeckScene):
         return "frontal por " + ", ".join(f"{t:.0f} s a {d:.1f} m" for d, t in self.time.items())
 
 
+class Descent(DeckScene):
+    """D9: the camera comes down by hand on the target on the floor, from 1.8 m until it almost touches.
+
+    A descent counts when the camera was high and then low. Low is a distance under low_m, or no
+    marker in sight for 0.5 s after last_m. The distance is lost before the last marker is.
+    """
+    scene, title = "D9", "D9: alvo no CHAO. Desca devagar ate quase encostar, suba e repita"
+    goal, high_m, last_m, low_m = 5, 1.6, 0.9, 0.12
+    needs_reference = False
+
+    def __init__(self):
+        super().__init__()
+        self.count, self.down, self.last, self.lost_s = 0, False, None, 0.0
+
+    def observe(self, s):
+        self.lost_s = 0.0 if s.visible else self.lost_s + s.dt
+        if s.distance_m is not None:
+            self.last = s.distance_m
+        if self.last is None:
+            return
+        if not self.down and self.last >= self.high_m:
+            self.down = True
+        elif self.down and (self.last < self.low_m or (self.last < self.last_m and self.lost_s > 0.5)):
+            self.down, self.count = False, self.count + 1
+
+    @property
+    def done(self):
+        return self.count >= self.goal
+
+    def lines(self):
+        s = self.recent[-1] if self.recent else None
+        out = [self.rates(), (f"Descidas: {self.count}/{self.goal}", WHITE)]
+        at = "" if s is None or s.distance_m is None else f" (agora {s.distance_m:.2f} m)"
+        if self.down:
+            return out + [(f"DESCA devagar, ate quase encostar{at}", GREEN)]
+        return out + [(f"SUBA ate {self.high_m:.1f} m ou mais{at}", YELLOW)]
+
+    def summary(self):
+        return f"{self.elapsed:.0f} s, {self.count} descidas"
+
+
 DECK_SCENES = {c.scene: c for c in (DeckStill, SlowRocking, FastRocking, ExposureRocking, PartialOcclusion,
-                                    TotalOcclusion, DeckGlare, DistanceSweep, FrontalView)}
+                                    TotalOcclusion, DeckGlare, DistanceSweep, FrontalView, Descent)}
