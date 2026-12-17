@@ -216,8 +216,70 @@ def by_speed():
             put(f"speed{v}{tag}N", count(len(d)))
 
 
+def share(x):
+    """Share of 200 landings: one digit always, because the next one is not there."""
+    return "100" if x == 1 else f"{100 * x:.1f}"
+
+
+def landing():
+    """Numbers of paper/landing.tex: emulated distance, the recorded descents and the simulated landings."""
+    e, d = load(RESULTS / "emulation.json"), load(RESULTS / "descent.json")["D9_take01"]
+    names = {"(20, 25]": "Twenty", "(15, 20]": "Fifteen", "(12, 15]": "Twelve", "(10, 12]": "Ten", "(60, 100]": "Large"}
+    for r in e["far"]:
+        if r["variant"] in ("A", "C", "sheet") and r["band"] in names:
+            base = f"far{ {'A': 'One', 'C': 'Deck', 'sheet': 'Outer'}[r['variant']]}{names[r['band']]}"
+            put(base, percent(r["usable"]))
+            if r["pose"]:
+                put(base + "Rot", f"{r['deg']:.2f}")
+    put("farFrames", count(sum(r["frames"] for r in e["far"] if r["variant"] == "C") / 8)), put("farDetectHalf", f"{e['detection']['half_px']:.0f}")
+    focal = yaml.safe_load((ROOT / "calib/deck5/camera.yaml").read_text(encoding="utf-8"))["K"][0][0]
+    put("reachBench", f"{focal * 0.07 / 20:.1f}"), put("reachPerMetre", f"{20 / focal * 1000:.0f}")
+    for size, tag in ((1920, "Full"), (3840, "Four")):
+        put(f"reachWide{tag}", f"{size / 2 / np.tan(np.radians(50)) * 0.07 / 20:.1f}")
+    put("descFrames", count(d["frames"])), put("descSeconds", f"{d['seconds']:.0f}")
+    put("descGapMin", f"{min(d['gaps_s']):.1f}"), put("descGapMax", f"{max(d['gaps_s']):.1f}"), put("descGaps", str(len(d["gaps_s"])))
+    for b in d["bands"]:
+        tag = {0: "Last", 200: "TwentyCm", 250: "QuarterM", 300: "ThirtyCm", 350: "ThirtyFiveCm", 400: "FortyCm", 500: "HalfM", 700: "SeventyCm", 1000: "OneM"}[int(b["low"])]
+        for k in ("deck", "centre", "small"):
+            put(f"desc{k.capitalize()}{tag}", percent(b[k], 0))
+    put("descNearDeck", percent(d["near"]["deck"], 0)), put("descNearSmall", percent(d["near"]["small"], 0))
+    t = pd.read_csv(RESULTS / "landing.csv")
+    target = {"small": "Small", "large": "Large", "large x2": "Larger", "deck": "Deck", "deck x2": "Double", "nested": "Nested", "perfect": "True"}
+    for r in t[(t.test == "targets") & ~t.cover].itertuples():
+        put(f"land{target[r.target]}{r.sea.capitalize()}", share(r.good))
+    put("landRuns", str(int(t.runs.iloc[0])))
+    q = pd.read_csv(RESULTS / "requirements.csv")
+    put("landTotal", count(t.runs.sum() + q.runs.sum()))
+    put("landWorst", f"{100 * max((q.good_high - q.good_low) / 2):.0f}")
+    angle = {0: "Zero", 3: "Three", 6: "Six", 9: "Nine", 12: "Twelve", 15: "Fifteen"}
+    for r in q[q.test == "tilt"].itertuples():
+        put(f"sway{'True' if r.target == 'perfect' else r.rule.capitalize()}{angle[int(r.amplitude)]}", share(r.good))
+    late = {0.0: "Zero", 0.13: "One", 0.27: "Two", 0.4: "Three", 0.53: "Four", 0.8: "Six"}
+    for r in q[q.test == "delay"].itertuples():
+        put(f"delay{'With' if r.compensate else 'Without'}{late[round(r.delay, 2)]}", share(r.good))
+    for r in q[q.test == "gain"].itertuples():
+        put(f"gain{ {0.6: 'Slowest', 1.2: 'Slow'}[r.gain]}{late[round(r.delay, 2)]}", share(r.good))
+    for r in q[q.test == "stamp"].itertuples():
+        put(f"stamp{ {0.07: 'One', 0.13: 'Two', 0.2: 'Three', 0.27: 'Four'}[round(r.stamp, 2)]}", share(r.good))
+    for r in q[(q.test == "outage") & (q.target == "deck")].itertuples():
+        tag = f"loss{r.rule.capitalize()}{ {0.25: 'Quarter', 0.5: 'Half', 1.0: 'One', 2.0: 'Two', 4.0: 'Four'}[r.outage]}"
+        put(tag + "Good", share(r.good)), put(tag + "Bad", share(r.bad)), put(tag + "None", share(getattr(r, "none")))
+    for r in q[(q.test == "blind") & (q.sea == "moderate")].itertuples():
+        put(f"blind{ {300: 'Three', 400: 'Four', 500: 'Five', 600: 'Six'}[int(r.blind)]}", share(r.good))
+    for r in q[q.test == "camera"].itertuples():
+        put(f"cam{ {'C270': 'Bench', 'wide 1080p': 'Full', 'wide 4K': 'Four'}[r.camera]}{target[r.target]}{ {5000: 'Five', 10000: 'Ten'}[r.height]}", share(r.good))
+    for r in q[(q.test == "together") & (q.rule == "full")].itertuples():
+        put(f"both{target[r.target]}{r.sea.capitalize()}", share(r.good))
+    runs = pd.read_parquet(PROC / "landing_runs.parquet")
+    rough = runs[(runs.test == "targets") & (runs.sea == "rough") & ~runs.cover]
+    for k in ("deck", "perfect"):
+        put(f"roughTilt{target[k]}", percent((rough[rough.target == k].tilt >= 8).mean(), 0))
+    last = runs[(runs.test == "targets") & (runs.sea == "moderate") & ~runs.cover & (runs.target == "large x2")]
+    put("landLargerBlind", f"{last.blind_s.median():.1f}")
+
+
 def main():
-    one_marker(), calibration(), recordings(), ablation(), tests(), by_speed()
+    one_marker(), calibration(), recordings(), ablation(), tests(), by_speed(), landing()
     out = ROOT / "paper/numbers_deck.tex"
     lines = ["% Generated by scripts/deck/16_numbers.py. Do not edit."]
     lines += [rf"\newcommand{{\{k}}}{{{v}}}" for k, v in MACROS.items()]

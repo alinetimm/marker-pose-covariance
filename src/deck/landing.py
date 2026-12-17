@@ -3,11 +3,13 @@
 World: x and y horizontal, z down, mm and s. The camera looks down, fixed to the vehicle, so it
 tilts with the acceleration. The deck heaves, rolls, pitches and moves forward. In each processed
 frame the corners of the target are projected, lost or disturbed, and given to the estimator of the
-paper. The vehicle only knows those poses and its own attitude and acceleration.
+paper. The vehicle only knows those poses and its own attitude and acceleration. The images are
+processed on the boat, so the pose comes late and some frames never arrive.
 
 Everything in Scenario and Vehicle marked PROVISIONAL has no measurement of the Hydrone or of the
 Whiteboat behind it.
 """
+from collections import deque
 from dataclasses import dataclass, replace
 from types import SimpleNamespace
 
@@ -20,7 +22,7 @@ from src.geometry import exp_so3
 from src.pose import marker_model
 
 G = 9810.0
-IMAGE = (1280, 960)
+IMAGE = (1280, 960)                     # of the bench camera
 
 
 @dataclass
@@ -37,6 +39,9 @@ class Vehicle:
     attitude_deg: float = 1.0           # sd of the constant error of the attitude, per axis
     descent: float = 600.0              # above 1.5 m; half of it below
     touch: float = 350.0
+    delay_s: float = 0.0                # from the image to the command that uses it, whole frames
+    compensate: bool = True             # carries the late pose to the present with the stamps and the own acceleration
+    stamp_error_s: float = 0.0          # part of the delay that the stamps miss, whole frames
 
 
 @dataclass
@@ -50,6 +55,9 @@ class Scenario:
     cover_rate: float = 0.0             # events per second that hide a disc of the target (water, shade, glare)
     cover_s: float = 1.0
     cover_radius: float = 60.0
+    outage_rate: float = 0.0            # events per second in which no frame arrives (radio, spray, glare)
+    outage_s: float = 0.5               # mean duration of each one, exponential
+    blind_height: float = 0.0           # of the camera over the deck, below which no marker is seen
 
 
 SEAS = {"calm": Scenario("calm", 3.0, 50.0, 4.0, 0.0), "moderate": Scenario(),
@@ -95,13 +103,13 @@ def designs(target):
             "nested": make_target({**sheet, **{5 + i: double[i] for i in range(4)}})}
 
 
-def fit_height(target, camera, room=1.25):
+def fit_height(target, camera, room=1.25, image=IMAGE):
     """Height over which at least one marker, with its border, fits in the image of a centred camera.
 
     room: margin for the offset and for the tilt of the vehicle.
     """
     reach = [np.abs(c[:, :2]).max(0) + np.linalg.norm(c[1] - c[0]) / 8 for c in target.markers.values()]
-    return room * min(float((2 * r * camera.K[0, 0] / np.array(IMAGE)).max()) for r in reach)
+    return room * min(float((2 * r * camera.K[0, 0] / np.array(image)).max()) for r in reach)
 
 
 class Waves:
@@ -135,8 +143,8 @@ def tilt(R):
 class Eye:
     """What the camera gives: corners in px, with misses, noise and things that cover the target."""
 
-    def __init__(self, rng, target, camera, scenario, vision):
-        self.rng, self.target, self.camera, self.s, self.v = rng, target, camera, scenario, vision
+    def __init__(self, rng, target, camera, scenario, vision, image=IMAGE):
+        self.rng, self.target, self.camera, self.s, self.v, self.image = rng, target, camera, scenario, vision, image
         self.slow, self.before, self.cover, self.speed = {}, {}, None, 0.0
         self.extent = np.abs(np.vstack(list(target.markers.values()))[:, :2]).max(0)
 
@@ -156,7 +164,7 @@ class Eye:
             self.before[i] = uv
             side = np.linalg.norm(uv - np.roll(uv, -1, 0), axis=1).min()
             margin = side / 8                                        # white border the detector needs
-            if uv.min() < margin or (uv > np.array(IMAGE) - margin).any():
+            if uv.min() < margin or (uv > np.array(self.image) - margin).any():
                 continue
             if self.cover is not None:
                 low, high = c[:, :2].min(0), c[:, :2].max(0)
@@ -233,16 +241,16 @@ def predicted_tilt(history, ahead):
 
 
 def land(seed, target, camera, config, scenario, vision, vehicle=None, rule=None, limits=None, fps=15, trace=None,
-         perfect=False):
+         perfect=False, image=IMAGE):
     """One landing. Returns a dict with the outcome and the state at the touch.
 
     perfect: the vehicle is given the true pose in every frame, which leaves only the error of the control.
     """
     v, rule, limits = vehicle or Vehicle(), rule or Rule(), limits or Limits()
     rng = np.random.default_rng(seed)
-    deck, eye = Deck(rng, scenario), Eye(rng, target, camera, scenario, vision)
+    deck, eye = Deck(rng, scenario), Eye(rng, target, camera, scenario, vision, image)
     if rule.active:
-        rule = replace(rule, decide_height=max(rule.decide_height, fit_height(target, camera)))
+        rule = replace(rule, decide_height=max(rule.decide_height, fit_height(target, camera, image=image)))
     est, track = DeckEstimator(target, camera, config), Relative()
     dt, steps = 1 / fps, 4
     fine = dt / steps
@@ -251,6 +259,8 @@ def land(seed, target, camera, config, scenario, vision, vehicle=None, rule=None
     wrong = exp_so3(np.r_[np.radians(rng.normal(0, v.attitude_deg, 2)), 0])
     history, t, committed, climbs, climbing, touch_at = [], 0.0, False, 0, False, 0.0
     decay = np.exp(-fine / v.gust_s)
+    link, outage_end = np.random.default_rng([seed, 1]), 0.0          # its own draws: the sea is the same with and without outages
+    late, sent, now = round(v.delay_s / dt), deque(), None
     while t < rule.max_s:
         # ---- what is seen
         a = accel / G
@@ -258,23 +268,37 @@ def land(seed, target, camera, config, scenario, vision, vehicle=None, rule=None
         Rc, pc = Rv.T @ deck.R(t), Rv.T @ (deck.position(t) - pos)
         pose = None
         seen = eye(Rc, pc, t, dt)
-        if perfect:
+        blind = pc @ Rc[:, 2] < scenario.blind_height
+        if blind:
+            seen = {}
+        if perfect and not blind:
             pose = SimpleNamespace(R=Rc, t=pc, cov=np.eye(6) * 1e-4, accepted=[0, 1], ambiguous=False)
         elif seen:
             pose = est.estimate(seen, eye.speed)
-        track.predict(dt, accel)
+        if t >= outage_end and link.random() < scenario.outage_rate * dt:
+            outage_end = t + link.exponential(scenario.outage_s)
+        sent.append((t, None if t < outage_end else pose, Rv, accel.copy()))
+        if len(sent) > late:                                          # the frame that arrives now
+            taken, pose, Rv_then, accel_then = sent.popleft()
+            track.predict(dt, accel_then)
+        else:
+            pose = None
         if pose is not None and pose.t[2] > 0:
-            level = wrong @ Rv
+            level = wrong @ Rv_then
             S = level @ pose.cov[3:, 3:] @ level.T + np.eye(3) * (np.radians(v.attitude_deg) * pose.t[2]) ** 2
             track.update(level @ pose.t, S)
             sure = pose.accepted and not pose.ambiguous if config.gates else True
             if sure and np.degrees(np.sqrt(np.trace(pose.cov[:3, :3]))) < 5:
-                history.append((t, *(level @ pose.R)[:2, 2]))
-                history = [h for h in history if h[0] > t - 4]
+                history.append((taken, *(level @ pose.R)[:2, 2]))
+                history = [h for h in history if h[0] > taken - 4]
         # ---- what is decided
         want = np.zeros(3)
-        if track.x is not None:
-            rel, rel_v = track.x[:3], track.x[3:]
+        now = track.x
+        if now is not None and v.compensate:
+            for *_, own in list(sent)[round(v.stamp_error_s / dt):]:
+                now = np.r_[now[:3] + now[3:] * dt - own * dt ** 2 / 2, now[3:] - own * dt]
+        if now is not None:
+            rel, rel_v = now[:3], now[3:]
             # the velocity of the deck in the world: what is known of the vehicle plus the relative one
             height, off = rel[2], np.linalg.norm(rel[:2])
             want[:2] = vel[:2] + rel_v[:2] + v.gain * rel[:2]
@@ -301,7 +325,8 @@ def land(seed, target, camera, config, scenario, vision, vehicle=None, rule=None
                         want[2] = min(down, 1.5 * (height - rule.decide_height) + 100)
                     elif ok:
                         ahead = max(height - v.camera_height, 0) / v.touch + v.lag_s
-                        angle = predicted_tilt(history, ahead) if rule.use_angle and history and history[-1][0] > t - 0.5 else None
+                        fresh = history and history[-1][0] > t - 0.5 - v.delay_s
+                        angle = predicted_tilt(history, t + ahead - history[-1][0]) if rule.use_angle and fresh else None
                         committed = angle is not None and angle < rule.level_deg if rule.use_angle else True
                         touch_at = t + ahead
                         want[2] = rel_v[2] + vel[2] + 2.0 * (height - rule.decide_height + 50)

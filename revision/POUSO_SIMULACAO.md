@@ -8,7 +8,7 @@
 | Simulador do pouso | `src/deck/landing.py`, testes em `tests/test_deck_landing.py` |
 | Comparação, 87 casos de 200 pousos | `scripts/deck/21_landing.py` → `results/deck5/landing.csv` |
 
-Nada disto entrou no artigo.
+Atualizado em 17 de dezembro com o simulador final. O artigo novo está em `FASE_POUSO.md`.
 
 ## 1. O que os vídeos já gravados mostram
 
@@ -35,17 +35,17 @@ pontos perto de 50%.
 | Alvo | Mar calmo (3°) | Moderado (8°) | Agitado (15°) |
 |---|---|---|---|
 | Um marcador de 50 mm | 99.5% | 94.5% | 45.0% |
-| Um marcador de 260 mm | 97.5% | 93.0% | 52.5% |
-| Um marcador de 520 mm | 94.5% | 84.5% | 48.5% |
+| Um marcador de 260 mm | 97.5% | 94.0% | 53.0% |
+| Um marcador de 520 mm | 94.5% | 84.5% | 46.5% |
 | **Deque atual, 420 × 297 mm** | **99.0%** | **97.5%** | **55.5%** |
-| Deque com o dobro do tamanho | 96.0% | 94.5% | 49.5% |
-| Deque atual dentro de um maior, 9 marcadores | 97.0% | 91.0% | 51.5% |
+| Deque com o dobro do tamanho | 96.0% | 94.0% | 51.0% |
+| Deque atual dentro de um maior, 9 marcadores | 97.0% | 91.0% | 51.0% |
 | Pose perfeita (limite do controle) | 99.5% | 98.5% | 56.0% |
 
 - O deque atual fica a no máximo 1 ponto da pose perfeita nos três mares.
 - Nenhum alvo maior melhorou o pouso. O de 520 mm piora com mar moderado, porque sai da imagem e os últimos 1.9 s são às cegas.
-- No mar agitado, o que reprova é a inclinação do convés no toque: 45% dos pousos do deque e 44% com pose perfeita.
-- Esperar o convés nivelar leva os pousos bons de 45.5% para 53.3% no mar agitado (400 pousos, com cobertura, deque e
+- No mar agitado, o que reprova é a inclinação do convés no toque: 44% dos pousos do deque e 44% com pose perfeita.
+- Esperar o convés nivelar leva os pousos bons de 45.5% para 53.5% no mar agitado (400 pousos, com cobertura, deque e
   alvo de 9 marcadores juntos). Nos mares calmo e moderado não há ganho.
 - A 10 m, o marcador de 50 mm pousa bem em 61.5% dos casos, e o deque em 95%. A 12 m, o de 50 mm nunca pousa.
 - **Até 8 m, a simulação não separa o deque do marcador de 50 mm.** Para centrar o veículo basta a posição, e ela sai razoável
@@ -69,10 +69,7 @@ pontos perto de 50%.
   instante do toque em cerca de 0.3 s.
 - O controle e a regra foram ajustados com as sementes 1000 a 1199. A comparação usa as sementes 0 a 199.
 
-## 5. Ainda precisa gravar
+## 5. Gravações
 
-1. **Descida:** alvo no chão, câmera na mão de 2 m até quase encostar, 5 vezes. Testa o que a simulação supõe de perto: foco e
-   perda dos marcadores externos.
-2. **Distância:** câmera apoiada, alvo na parede, de 1 a 6 m na trena, 20 s por ponto. Confere a tabela da Seção 1.
-
-O marcador único grande pode ficar só com os dados emulados.
+A descida (D9) foi gravada em 17 de dezembro: ver `FASE_POUSO.md`. A de distância (1 a 6 m, na trena) continua opcional e conferiria
+a tabela da Seção 1.

@@ -115,7 +115,7 @@ def quality(take):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    videos = sorted(RAW.glob("D[0-9]_take*.mjpg"), key=lambda p: -p.stat().st_size)
+    videos = sorted(RAW.glob("D[0-8]_take*.mjpg"), key=lambda p: -p.stat().st_size)
     with ProcessPoolExecutor(8) as pool:
         for take in pool.map(process, videos):
             print(take, flush=True)

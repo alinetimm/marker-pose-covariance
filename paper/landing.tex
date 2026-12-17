@@ -1,0 +1,357 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{url}
+\graphicspath{{figures/deck5/}{../figures/deck5/}}
+
+\input{numbers_deck}
+
+\newcommand{\vect}[1]{\mathbf{#1}}
+
+\begin{document}
+\bstctlcite{IEEEexample:BSTcontrol}
+
+% TODO(Aline): title. Alternatives:
+% 2. What a Landing Deck Asks of Its Markers: Size, Trust and Deck Motion
+% 3. From Bench Error to Simulated Landing: Requirements for a Fiducial Deck on a USV
+\title{Can a Fiducial Deck Guide the Landing of a\\
+Hybrid Aerial Underwater Vehicle?\\
+Target Size, Trust and Deck Motion}
+
+\author{\IEEEauthorblockN{Aline Timm}
+\IEEEauthorblockA{PPGMC, Universidade Federal do Rio Grande (FURG)\\
+Rio Grande, Brazil}}
+
+\maketitle
+
+\begin{abstract}
+A hybrid unmanned aerial underwater vehicle (HUAUV) has to land on the moving deck of a surface vehicle. This work
+asks what a deck of fiducial markers, its camera and its link must provide for that landing. The error of a deck
+with five ArUco markers was measured on a bench against a coplanar reference, and five descents by hand were
+recorded. Over \abCTestFrames{} test frames, the deck gave a usable pose in \abCTestUsable\% and its centre marker
+alone in \abATestUsable\%. With the images reduced to emulate distance, the deck kept a usable pose while its
+70\,mm markers had at least 20\,px of side. The measured detection and noise then fed \landTotal{} simulated
+landings. At 5\,m of initial height, the deck landed as well as the true pose within the uncertainty of the
+simulation. Up to 6\,deg of sway, at least \swayFullSix\% of the landings were good, and \swayFullFifteen\% at 15\,deg. An uncompensated delay
+of 0.27\,s between image and command stopped the landings, and with compensation \delayWithTwo\% were good. The results are
+requirements for the choice of target, camera and link, and flight tests remain to be done.
+\end{abstract}
+
+\section{Introduction}
+A pilot approaching a rolling deck rarely acts on a single glance. When the scene shakes or blurs, the pilot
+looks again and waits for it to settle. What is seen comes with a sense of how much that view is worth.
+
+An unmanned aerial vehicle (UAV) landing on an unmanned surface vehicle (USV) faces the same problem without that
+sense built in. Visual landing pipelines estimate the pose of the platform at every frame, often from a fiducial
+marker, and pass it on to an estimator or a controller~\cite{polvara2018drones,baca2019,falanga2017}. The
+Hydrone is the hybrid unmanned aerial underwater vehicle (HUAUV) behind this
+study~\cite{drews2014hybrid,horn2020novel}. It leaves a catamaran USV, the Whiteboat, and has to land on the same
+deck. In the planned system the camera flies on the Hydrone and the images are processed on the Whiteboat. The pose
+therefore crosses a radio link, arrives late and is sometimes lost.
+
+The camera, the link and the target of that system are still to be chosen. This work asks what each of them must
+provide before a deck of markers can guide the landing. We contribute:
+\begin{enumerate}
+\item a bench test of a deck of five markers that checks its own pose, under fast motion, low light, occlusion and
+glare (Section~\ref{sec:bench});
+\item the range of heights at which the deck gives a pose, from reduced images and from recorded descents
+(Section~\ref{sec:reach});
+\item simulated landings that use the measured detection and noise, and the sway, delay, losses and lenses they
+tolerate (Section~\ref{sec:landing});
+\item a list of requirements for the target, the camera, the link and the decision to land
+(Section~\ref{sec:rules}).
+\end{enumerate}
+
+\section{Related Work}
+\textbf{Landing on a moving platform.} Marker pipelines have been used on the perturbed deck of a
+USV~\cite{polvara2018drones}, on a car at about 15\,km/h~\cite{baca2019} and with onboard sensing
+only~\cite{falanga2017}. Lv et al.~\cite{lv2024} place markers of different sizes on the board, so that one of
+them is visible at each height. We measure at which heights each size is seen and what the landing needs from it.
+
+\textbf{Accuracy of markers.} The error of square markers~\cite{garrido2014,olson2011} has been measured against
+distance and angle~\cite{abawi2004} and across marker families~\cite{kalaitzakis2021}. Adámek et
+al.~\cite{adamek2023} fit functions to the variance of marker poses, and Abbas et al.~\cite{abbas2019} model the
+error of AprilTag with a Gaussian process. Mangelson et al.~\cite{mangelson2016} propagate corner noise to the
+relative pose of two ships and check it by simulation. We carry the measured error into the landing itself.
+
+\textbf{More than one marker.} Maps of planar markers give one pose from all visible
+corners~\cite{munoz2018mapping}, and their placement changes the accuracy of localisation~\cite{hinderer2025}.
+Ch'ng et al.~\cite{chng2020} resolve the ambiguity of each marker by rotation averaging over many views. Kim et
+al.~\cite{kim2024} drop the markers of an array that disagree in space or time and average the others. Li and
+Waslander~\cite{li2019integrity} bring integrity monitoring from satellite navigation to visual localisation. Our
+deck applies both checks within one frame, in units of the corner noise.
+
+\section{A Deck That Checks Its Own Pose}\label{sec:deck}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{setup}
+\caption{Target and pipeline. (a) The five markers of the deck, outlined, and the normal of their joint pose. The
+pattern between them is the reference. (b) The shaded steps are the checks between markers. The reference (dashed)
+only measures the error.}
+\label{fig:setup}
+\end{figure*}
+
+\textbf{Poses and covariance.} The corners of each marker are intersections of lines fitted to its
+edges~\cite{romero2018}. IPPE~\cite{collins2014} gives up to two poses per marker, because a square seen nearly
+head-on admits both~\cite{schweighofer2006}. With $\vect{J}$ the Jacobian of the projected corners and $v$ their mean
+motion in px per frame, the covariance of a pose is
+\begin{equation}
+\boldsymbol{\Sigma} = \sigma^2(v)\,(\vect{J}^\top\vect{J})^{-1}, \qquad
+\sigma^2(v) = \sigma_0^2 + (c\,v)^2.\label{eq:cov}
+\end{equation}
+The static term $\sigma_0$ cannot come from the noise between frames. In a previous bench test with one marker, that
+noise was too small by a factor of \oneFactor{} in standard deviation. We fit $\sigma_0$ and $c$ by maximum
+likelihood on the pose errors.
+
+\textbf{Consensus.} Five markers give at most 32 combinations of poses. The estimator takes the one with the
+smallest sum of squared Mahalanobis distances between all pairs, plus the reprojection residuals. The distance of
+a pair is capped, so that one wrong marker cannot decide the sum.
+
+\textbf{Gates and joint pose.} The residual $\mathrm{RSS}_i/\sigma^2$ of each marker is compared with
+\gateResidual. The squared Mahalanobis distance between its pose and the joint pose of the others is compared with
+\gateConsensus. The worst marker leaves first, and the others are tested again. Levenberg-Marquardt then minimises
+the reprojection error of all accepted corners, from both sides of the planar ambiguity. The frame is declared
+ambiguous when the two residuals are too close.
+
+\section{Bench Test}\label{sec:bench}
+\subsection{Protocol}
+The target measures $420\times297$\,mm and is printed on two A4 sheets glued to a rigid foam board
+(Fig.~\ref{fig:setup}). Four 70\,mm markers sit near the corners and one of 50\,mm at the centre. The ChArUco
+pattern between them gives the reference pose. A Logitech C270 webcam records $1280\times960$ pixels at 30 frames
+per second. Its intrinsics and the 3D position of each corner were estimated from \calUsed{}
+photos~\cite{zhang2000}, with an RMS error of \calRms\,px.
+
+The \recTakes{} recordings total \recMinutes\,min at \recNear{} to \recFar\,m, with the target and the camera moved by
+hand. D0 is nearly still and D1 rocks slowly. D2 rocks fast, D3 has low light, D4 partial occlusion, D5 total
+occlusion and D6 glare. All parameters come from D0 and D1, with $(\sigma_0, c)$ of (\fitMarkerBase\,px,
+\fitMarkerGain) for a marker and (\fitDeckBase\,px, \fitDeckGain) for the joint pose. Recordings D2 to D6
+(\abCTestFrames{} frames) are the test set.
+
+A pose is usable when it is offered with an error below 15\,deg and 20\,mm. % TODO(Aline): confirm the wording of the 15 deg and 20 mm limits.
+These limits were set as a working tolerance for the Hydrone. The normalised estimation error squared (NEES) compares each error with
+its covariance~\cite{barshalom2001}. If the covariance is right, its median is \chiMedian{} and 95\% of the frames
+fall between \chiLow{} and \chiHigh.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{moments}
+\caption{One moment of each test recording and its result. Top, the analysed frame with the normal of the deck from the
+centre marker (blue) and from the deck (orange), accepted markers in orange and rejected ones dotted. Middle, the
+errors in the 3\,s before and after that frame. Lines stop where no pose or no reference was available. Bottom, usable
+poses and frames inside the 95\% interval over the whole recording. The moments were chosen to illustrate each
+condition.}
+\label{fig:moments}
+\end{figure*}
+\begin{table}[t]
+\caption{Estimators on D2 to D6, \abCTestFrames{} frames. Errors are medians, with the 95th percentile in brackets.}
+\label{tab:ablation}
+\centering
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{lrrrrr}
+\toprule
+ & Usable & Rotation & Translation & Med. & Inside \\
+Estimator & (\%) & (deg) & (mm) & NEES & (\%) \\
+\midrule
+Centre marker & \abATestUsable & \abATestRot{} [\abATestRotHigh] & \abATestTrans{} [\abATestTransHigh] & \abATestNees & \abATestInside \\
+Five, no checks & \abBTestUsable & \abBTestRot{} [\abBTestRotHigh] & \abBTestTrans{} [\abBTestTransHigh] & \abBTestNees & \abBTestInside \\
+Deck & \abCTestUsable & \abCTestRot{} [\abCTestRotHigh] & \abCTestTrans{} [\abCTestTransHigh] & \abCTestNees & \abCTestInside \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{What the five markers give}
+The deck gave a usable pose in almost every test frame (Table~\ref{tab:ablation}). The centre marker offered
+\abATestWrong{} poses beyond the limits and the deck offered \abCTestWrong. In the moments of D2 and D6 in
+Fig.~\ref{fig:moments}, the centre marker took the wrong side of the ambiguity. In low light the edges of each marker
+moved outwards by \edgeDarkMin{} to \edgeDarkMax\,px, and the centre marker seemed closer than it was. The deck
+takes its scale from the distance between markers, and its median error in D3 was \abCDthreeTrans\,mm against
+\abADthreeTrans\,mm.
+
+The accuracy comes from the size of the target. The outermost corners of the four corner markers were also solved as
+one marker of about $400\times277$\,mm. At 60 to 100\,px per 70\,mm marker, they gave a median rotation error of
+\farOuterLargeRot\,deg, against \farDeckLargeRot\,deg for the deck. This emulated marker needs its four corners in view. The
+deck needed only two visible markers for a usable pose in the recordings.
+
+The checks are a safeguard. They rejected \gateGood\% of the good markers in the fit set and barely changed the
+recordings. One marker per frame of D2 was then displaced by 5\,px in software. The median error was
+\shiftBFiveRot\,deg without checks and \shiftCFiveRot\,deg with them, and \shiftCFiveCaught\% of the displaced
+markers were rejected.
+
+\section{From How Far and How Close}\label{sec:reach}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{reach}
+\caption{Reach of the target. Top left, frames of the last descent by hand, with the detected markers of the deck
+outlined. (a) Frames with at least one marker detected, by height, over the five descents. (b) Usable poses when the
+images of D0 to D6 are reduced, by size of the 70\,mm marker and by the distance at which the bench camera gives that
+size.}
+\label{fig:reach}
+\end{figure*}
+\textbf{Far.} Every fifth frame with the five markers in view (\farFrames{} frames) was reduced up to 8 times and
+processed again. The limit of translation was scaled to 2\% of the distance, which is 20\,mm at 1\,m. The deck gave
+a usable pose in \farDeckTwenty\% of the frames with 20 to 25\,px per marker and in \farDeckTwelve\% with 12 to 15\,px
+(Fig.~\ref{fig:reach}b). The 50\,mm centre marker alone fell to \farOneTwenty\% in the first of these ranges. Reduction
+keeps the perspective of the short distance and averages the sensor noise. The result is therefore optimistic, and we take 20\,px as
+the design limit.
+
+With a focal length of $f$ pixels, a marker of side $s$ reaches 20\,px at a distance of $fs/20$. This is
+\reachBench\,m for the bench camera, or \reachPerMetre\,mm of marker per metre of height. Resolution alone does not
+decide it. An ideal lens of 100\,deg would reach \reachWideFull\,m at 1920 pixels of width and \reachWideFour\,m at
+3840.
+
+\textbf{Close.} The camera was lowered by hand five times over the target on the floor, in one recording of
+\descSeconds\,s. Below 0.35\,m the image held one or two markers in most frames. At least one was detected in \descDeckThirtyFiveCm\% of the
+frames between 0.35 and 0.40\,m, and in \descDeckTwentyCm\% between 0.20 and 0.25\,m (Fig.~\ref{fig:reach}a). Every descent
+ended with \descGapMin{} to \descGapMax\,s without any marker. In the frames we inspected, the marker had left the image. No reference was
+available there, so these numbers count detections and say nothing of the error.
+
+The small markers of the reference pattern stayed longer. Between 0.20 and 0.30\,m, at least one of them was seen in
+\descNearSmall\% of the frames, against \descNearDeck\% for the five markers of the deck. Markers of that size around the centre
+would extend the pose at the end of a descent.
+
+\section{Simulated Landings}\label{sec:landing}
+\subsection{Model}
+\begin{table}[t]
+\caption{Assumptions of the simulated landing. None was measured on the Hydrone or on the Whiteboat.}
+\label{tab:model}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{ll}
+\toprule
+Vehicle & 1.5\,m/s, 2.5\,m/s$^2$, velocity lag 0.35\,s \\
+Wind & acceleration of 0.3\,m/s$^2$ (SD), 1\,s of memory \\
+Attitude error & 1\,deg (SD) per axis, constant in each landing \\
+Camera & on the vehicle, 0.25\,m over the deck at touch \\
+Calm sea & sway 3\,deg, heave 0.05\,m, period 4\,s, at rest \\
+Moderate sea & 8\,deg, 0.15\,m, 3.5\,s, deck at 0.5\,m/s \\
+Rough sea & 15\,deg, 0.30\,m, 3\,s, deck at 0.5\,m/s \\
+Good landing & within 0.15\,m of the centre, deck below 8\,deg, \\
+ & slip below 0.4\,m/s \\
+\bottomrule
+\end{tabular}
+\end{table}
+The corners of the target are projected at 15 frames per second and given to the estimator of Section~\ref{sec:deck}.
+A marker is detected with a probability fitted on the reduced images, which is 50\% at \farDetectHalf\,px. The corner
+noise follows \eqref{eq:cov}, and half of its variance changes slowly, over 1\,s. A Kalman filter tracks the position of the
+deck relative to the vehicle. Table~\ref{tab:model} lists what had to be assumed. Sway and heave are sums of three sines
+with the amplitude and main period shown.
+
+The vehicle follows a trust rule. It descends while the pose is recent and the horizontal error is inside a cone. It
+holds after 0.4\,s without a pose and climbs after 2\,s. At 0.7\,m it waits until the forecast sway at touch is below 5\,deg,
+from two sines per axis fitted to the last 4\,s. Then it commits, and it finishes even if the target
+is lost. Without the rule, the vehicle goes down at the same speeds whatever it sees. The controller was tuned on
+other random seeds. Each case has \landRuns{} landings, and its 95\% interval is at most $\pm$\landWorst{} points.
+
+\subsection{Which target}
+\begin{table}[t]
+\caption{Good landings (\%) by target, from 5\,m.}
+\label{tab:targets}
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Target & Calm & Moderate & Rough \\
+\midrule
+One marker, 50\,mm & \landSmallCalm & \landSmallModerate & \landSmallRough \\
+One marker, 260\,mm & \landLargeCalm & \landLargeModerate & \landLargeRough \\
+One marker, 520\,mm & \landLargerCalm & \landLargerModerate & \landLargerRough \\
+Deck of five, $420\times297$\,mm & \landDeckCalm & \landDeckModerate & \landDeckRough \\
+Deck of five, twice the size & \landDoubleCalm & \landDoubleModerate & \landDoubleRough \\
+Both decks, nested & \landNestedCalm & \landNestedModerate & \landNestedRough \\
+\midrule
+True pose & \landTrueCalm & \landTrueModerate & \landTrueRough \\
+\bottomrule
+\end{tabular}
+\end{table}
+The deck of the bench was within one point of the true pose in the three seas (Table~\ref{tab:targets}). No larger target
+did better with the bench camera. The marker of 520\,mm left the image early, and its landings in the moderate sea ended with a median of
+\landLargerBlind\,s without a pose.
+
+At 5\,m, the simulation does not separate the deck from the marker of 50\,mm. Centring the vehicle needs only the
+position, which stays useful when the angle is wrong. At 10\,m the small marker fell to \camBenchSmallTen\% and the deck gave
+\camBenchDeckTen\%. The simulation draws each missed detection on its own, which favours small markers at long range.
+
+\subsection{Sway, delay and losses}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{requirements}
+\caption{What the landing tolerates, deck of five from 5\,m in the moderate sea, \landRuns{} landings per point. (a) Amplitude of
+roll and pitch. (b) Delay from the image to the command. (c) Frames lost in runs, one every 5\,s on average. Landings not
+completed are not counted as bad. (d) A good landing in the rough sea, chosen to illustrate the rule. The dashed line is the limit of sway at touch.}
+\label{fig:req}
+\end{figure*}
+\textbf{Sway.} With up to 6\,deg of sway, at least \swayFullSix\% of the landings were good
+(Fig.~\ref{fig:req}a). At 15\,deg the share was \swayFullFifteen\% with the rule and \swayNoneFifteen\% without it. The
+true pose gave \swayTrueFifteen\% there, so the limit is the motion of the deck. In the rough sea, \roughTiltDeck\% of the
+landings touched above 8\,deg with the deck and \roughTiltTrue\% with the true pose.
+
+\textbf{Delay.} The pose can be carried to the present with the time of the image and the acceleration of the vehicle
+since then. With this compensation, \delayWithThree\% of the landings were good at 0.40\,s of delay. Without it the share fell
+from \delayWithoutOne\% at 0.13\,s to \delayWithoutTwo\% at 0.27\,s (Fig.~\ref{fig:req}b). A position loop with about half
+the gain kept \gainSlowTwo\% at 0.27\,s, but gave \gainSlowZero\% without delay. The compensation must also be accurate. When
+the stamps missed 0.07\,s of a delay of 0.40\,s, \stampOne\% were good, and \stampTwo\% when they missed 0.13\,s.
+
+\textbf{Losses.} The rule trades bad landings for landings that are not completed. With losses of 4\,s on average,
+\lossNoneFourBad\% of the landings were bad without the rule and \lossFullFourBad\% with it (Fig.~\ref{fig:req}c). In
+exchange, \lossFullFourNone\% did not land within 90\,s. With losses of 0.5\,s or less, the rule made no clear
+difference.
+With the rule, a delay of 0.2\,s and losses of 0.5\,s together gave \bothDeckModerate\% of good landings in the
+moderate sea and \bothDeckRough\% in the rough sea.
+
+\textbf{The last metres.} The recorded descents lost the markers below 0.35\,m. To test this, no marker was shown to the
+vehicle below a given height. The share of good landings was \blindFour\% for 0.4\,m, \blindFive\% for 0.5\,m and \blindSix\%
+for 0.6\,m. The decision is taken at 0.7\,m, before the target is lost.
+
+\textbf{Lens.} The deck landed from 10\,m in \camFullDeckTen\% of the cases with an ideal lens of 100\,deg at
+$1920\times1080$, and in \camFourDeckTen\% at $3840\times2160$. The deck of twice the size gave \camFullDoubleTen\% with the first of them. The
+size of the target therefore depends on the camera.
+
+\section{Requirements and Limits}\label{sec:rules}
+\begin{table}[t]
+\caption{Requirements for a landing guided by a deck of markers, under the assumptions of Table~\ref{tab:model}.}
+\label{tab:rules}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lp{0.72\columnwidth}}
+\toprule
+Target & Markers with at least 20\,px of side at the height where the deck takes over the descent. Smaller ones
+around the centre for the last 0.35\,m. \\
+Camera & A focal length in pixels that meets the 20\,px. The lens must be calibrated, so image stabilisation stays off. \\
+Link & Each image stamped, with the delay known to about 0.07\,s. \\
+Decision & Taken at about 0.7\,m, before the target is lost, with a recent pose and a forecast of the sway. \\
+Sea & Sway up to 6\,deg, or up to 9\,deg with the rule. \\
+\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:rules} gathers what the landing asked for. For the bench camera, the present deck meets the first line up
+to about \reachBench\,m. Under these assumptions, a deck of this kind can guide the landing in calm and moderate seas.
+In the rough sea, a better pose would change little. A vehicle that tolerates a larger sway at touch, or a longer
+wait for a level deck, would change more.
+
+These results have limits. The landings are simulated, and the sea, the wind and the vehicle are assumptions. The
+waves are sums of sines and the forecast fits sines, which favours the rule. The time stamps, the lens of 100\,deg and the own
+acceleration were ideal. Ground effect, vibration, sunlight, spray and wet markers were left out. The reference of the bench shares the
+camera and the calibrated sheet with the deck, so errors common to both are not seen. Distances beyond \recFar\,m were
+emulated.
+
+\section{Conclusion}
+A deck of five markers gave a usable pose in \abCTestUsable\% of the bench frames and, in simulation, landed within one
+point of the true pose. The size of the target gives the accuracy, and the five markers keep the pose when some are covered
+or out of view. In the simulated landings, sway above 9\,deg and delay without compensation mattered more than the
+error of the pose. Both can be measured before a flight. The next steps are to calibrate the camera of the Hydrone, to measure the
+delay of the link and the sway of the Whiteboat, and then to land on its deck at rest and under way.
+
+% TODO(Aline): repository name or release with DOI.
+Code and results are available at \url{https://github.com/alinetimm/marker-pose-covariance}.
+
+\section*{Acknowledgment}
+% TODO(Aline): confirm this statement and the funding.
+A large language model assistant (Claude, Anthropic) was used to write and test parts of the analysis code
+and to draft parts of the text. The author recorded the data and reviewed the code, the figures and every
+statement of the paper. This work was supported by FINEP through the Hydrone project (01.23.0481.00).
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs_deck}
+
+\end{document}

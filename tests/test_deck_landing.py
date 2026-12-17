@@ -8,7 +8,7 @@ from src.deck.landing import (SEAS, Deck, Eye, Relative, Rule, Scenario, Vehicle
 from src.deck.target import CAMERA, MEASURED, load_target
 from src.deck.variants import configs
 from src.geometry import pose_error
-from src.pose import load_camera
+from src.pose import Camera, load_camera
 
 VISION = {"half_px": 11.1, "slope": 7.8, "base_px": 0.29, "gain": 0.06, "memory_s": 1.0}
 SHARP = {**VISION, "base_px": 1e-6, "gain": 0.0}
@@ -103,3 +103,34 @@ def test_a_singular_system_gives_no_pose_instead_of_stopping_the_program(bench, 
         monkeypatch.setattr(module, "refine", fails_on(limit))
         assert DeckEstimator(target, camera, bench[2]["C"]).estimate(seen) is None
     assert 20 in calls
+
+
+def test_a_compensated_delay_costs_little_and_an_uncompensated_one_does_not(bench):
+    still = Scenario("still", 0.0, 0.0, 4.0, 0.0)
+    offset = {c: np.median([land(s, bench[0]["deck"], bench[1], bench[2]["C"], still, VISION, perfect=True,
+                                 vehicle=Vehicle(delay_s=0.4, compensate=c))["offset"] for s in range(12)]) for c in (True, False)}
+    assert offset[True] < 120 < offset[False] or np.isnan(offset[False])
+
+
+def test_with_the_link_down_the_rule_does_not_land(bench):
+    cut = Scenario("cut", 3.0, 0.0, 4.0, 0.0, outage_rate=1e6, outage_s=1e6)
+    r = land(0, bench[0]["deck"], bench[1], bench[2]["C"], cut, VISION, rule=Rule(max_s=20), perfect=True)
+    assert r["outcome"] == "none"
+
+
+def test_a_wider_lens_fits_the_target_from_closer(bench):
+    wide = Camera(np.array([[805.0, 0, 959.5], [0, 805.0, 539.5], [0, 0, 1]]), np.zeros(5))
+    target = bench[0]["large"]
+    assert fit_height(target, wide, image=(1920, 1080)) < fit_height(target, bench[1])
+
+
+def test_stamps_that_miss_the_whole_delay_equal_no_compensation(bench):
+    runs = [land(1, bench[0]["deck"], bench[1], bench[2]["C"], SEAS["calm"], VISION, perfect=True, vehicle=v) for v in
+            (Vehicle(delay_s=0.2, stamp_error_s=0.2), Vehicle(delay_s=0.2, compensate=False))]
+    assert runs[0] == runs[1]
+
+
+def test_blind_below_a_height(bench):
+    sea = Scenario("calm", 0.0, 0.0, 4.0, 0.0, blind_height=500.0)
+    r = land(0, bench[0]["deck"], bench[1], bench[2]["C"], sea, VISION, Vehicle(gust=0.0), perfect=True)
+    assert r["outcome"] == "good" and r["blind_s"] > 0.4
