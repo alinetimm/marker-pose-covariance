@@ -19,7 +19,8 @@ from src.deck.variants import configs  # noqa: E402
 plt, save, STYLE, ROOT, PROC, RESULTS, TWO, INK, MUTED = (getattr(base, k) for k in "plt save STYLE ROOT PROC RESULTS TWO INK MUTED".split())
 NullLocator = base.NullLocator
 ORANGE, BLUE, GREEN = STYLE["C"]["color"], STYLE["A"]["color"], STYLE["B"]["color"]
-SHOTS = (800, 500, 280, 130)                 # heights of the photos of the descent, mm
+SHOTS = (1300, 800, 500, 280)                # heights of the photos between the highest and the lowest frame, mm
+PURPLE, SHADE = "#7b4fb0", "#d9d8d4"         # sway in (d) and the committed phase, apart from the series of (a) to (c)
 EXAMPLE = dict(seed=5, sea="rough")           # the landing drawn in (d)
 
 
@@ -32,16 +33,20 @@ def reach():
     d = pd.read_parquet(PROC / "descent/D9_take01.parquet")
     bands = pd.DataFrame(json.loads((RESULTS / "descent.json").read_text(encoding="utf-8"))["D9_take01"]["bands"])
     far = pd.DataFrame(json.loads((RESULTS / "emulation.json").read_text(encoding="utf-8"))["far"])
-    fig = plt.figure(figsize=(TWO, 2.75))
+    height = 3.45
+    fig = plt.figure(figsize=(TWO, height))
     last, video = 0, cv2.VideoCapture(str(ROOT / "data/raw/D9_take01.mjpg"))
-    late = d[d.time_s - d.time_s.iloc[0] > 193]              # the last of the five descents
-    picks = [int((late.height - h).abs().where(late.deck_ok).idxmin()) for h in SHOTS]
-    for k, index in enumerate(picks):
+    late = d[d.time_s - d.time_s.iloc[0] > 193].where(d.deck_ok)  # the last of the five descents, with a deck pose
+    picks = [int(late.height.idxmax())] + [int((late.height - h).abs().idxmin()) for h in SHOTS] + [int(late.height.idxmin())]
+    images = {}
+    for index in sorted(set(picks)):
         for _ in range(index - last):
             video.grab()
         last = index + 1
-        image = cv2.cvtColor(video.read()[1], cv2.COLOR_BGR2GRAY)
-        ax = fig.add_axes((0.005 + 0.1515 * k, 0.60, 0.147, 0.147 * TWO * 0.75 / 2.75))
+        images[index] = cv2.cvtColor(video.read()[1], cv2.COLOR_BGR2GRAY)
+    for k, index in enumerate(picks):
+        image, side = images[index], 0.158
+        ax = fig.add_axes((0.008 + 0.1655 * k, 0.665, side, side * TWO * 0.75 / height))
         ax.imshow(image, cmap="gray", vmin=0, vmax=255), ax.set_xticks([]), ax.set_yticks([]), ax.grid(False)
         for i in range(5):
             if d[f"m{i}_seen"][index]:
@@ -49,17 +54,17 @@ def reach():
                 ax.plot(*np.vstack([c, c[:1]]).T, color=ORANGE, lw=1.2)
         ax.set_xlim(0, 1280), ax.set_ylim(960, 0)
         ax.text(0.5, 1.03, f"{d.height[index] / 1000:.2f} m", transform=ax.transAxes, ha="center", va="bottom")
-    ax = fig.add_axes((0.065, 0.15, 0.535, 0.37))
+    ax = fig.add_axes((0.065, 0.115, 0.535, 0.40))
     x = (bands.low + bands.high) / 2
     x.iloc[0] = 170
     ax.plot(x, 100 * bands.small, color=GREEN, marker="^", ls=":", label="Any small marker of the reference")
     ax.plot(x, 100 * bands.deck, **{**STYLE["C"], "label": "Any of the five markers"})
     ax.plot(x, 100 * bands.centre, **{**STYLE["A"], "label": "Centre marker"})
-    ax.set_xscale("log"), ax.set_xlim(1500, 150), ax.set_ylim(0, 105), ax.xaxis.set_minor_locator(NullLocator())
-    ax.set_xticks([1300, 900, 600, 400, 300, 200], ["1.3", "0.9", "0.6", "0.4", "0.3", "0.2"])
+    ax.set_xscale("log"), ax.set_xlim(1750, 150), ax.set_ylim(0, 105), ax.xaxis.set_minor_locator(NullLocator())
+    ax.set_xticks([1600, 1300, 900, 600, 400, 300, 200], ["1.6", "1.3", "0.9", "0.6", "0.4", "0.3", "0.2"])
     ax.set_xlabel("Height over the deck (m), going down", labelpad=1), ax.set_ylabel("Frames (%)"), ax.legend(loc="lower left")
     letter(ax, "(a) Markers detected in the descents by hand")
-    ax = fig.add_axes((0.675, 0.15, 0.32, 0.72))
+    ax = fig.add_axes((0.675, 0.115, 0.32, 0.40))
     middle = far.band.str.extract(r"\((\d+), (\d+)\]").astype(float)
     far["px"] = np.sqrt(middle[0].clip(lower=6) * middle[1])
     for v, style in (("sheet", dict(color=GREEN, marker="^", ls=":", label="Outer corners")), ("C", STYLE["C"]), ("A", STYLE["A"])):
@@ -70,7 +75,7 @@ def reach():
     ax.set_xticks([80, 40, 20, 10], ["80", "40", "20", "10"]), ax.set_xlabel("Side of the 70 mm marker (px)", labelpad=1)
     ax.set_ylabel("Usable poses (%)"), ax.legend(loc="lower left", handlelength=1.6, borderaxespad=0.2)
     top = ax.secondary_xaxis("top", functions=(lambda p: 1426 * 0.07 / np.maximum(p, 1e-6), lambda m: 1426 * 0.07 / np.maximum(m, 1e-6)))
-    top.set_xticks([1.25, 2.5, 5, 10], ["1.25", "2.5", "5", "10"]), top.xaxis.set_minor_locator(NullLocator()), top.set_xlabel("(b) Equivalent distance (m)", labelpad=3)
+    top.set_xticks([1.25, 2.5, 5, 10], ["1.25", "2.5", "5", "10"]), top.xaxis.set_minor_locator(NullLocator()), top.set_xlabel("(b) Equivalent distance (m)", labelpad=2)
     save(fig, "reach")
 
 
@@ -103,8 +108,8 @@ def requirements():
     time, start = np.array(trace["t"]), trace["t"][int(np.argmax(trace["committed"]))]
     for k, (name, scale, label, ticks) in enumerate((("height", 1000, "Height (m)", [0, 2, 4]), ("tilt", 1, "Sway (deg)", [0, 8, 16]))):
         ax = fig.add_axes((0.757, 0.62 - 0.285 * k, 0.238, 0.255))
-        ax.plot(time, np.array(trace[name]) / scale, color=INK, lw=1.0)
-        ax.axvspan(start, time[-1], color=ORANGE, alpha=0.25, lw=0), ax.set_xlim(0, time[-1]), ax.set_yticks(ticks), ax.set_ylim(0, ticks[-1] * 1.25)
+        ax.plot(time, np.array(trace[name]) / scale, color=(INK, PURPLE)[k], lw=1.0)
+        ax.axvspan(start, time[-1], color=SHADE, alpha=0.8, lw=0), ax.set_xlim(0, time[-1]), ax.set_yticks(ticks), ax.set_ylim(0, ticks[-1] * 1.25)
         ax.set_ylabel(label, labelpad=2)
         if k:
             ax.axhline(8, color=INK, lw=0.7, ls=(0, (4, 2))), ax.set_xlabel("Time (s)", labelpad=1)
