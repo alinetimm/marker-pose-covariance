@@ -270,6 +270,8 @@ def landing():
         put(tag + "Good", share(r.good)), put(tag + "Bad", share(r.bad)), put(tag + "None", share(getattr(r, "none")))
     for r in q[(q.test == "blind") & (q.sea == "moderate")].itertuples():
         put(f"blind{ {300: 'Three', 400: 'Four', 500: 'Five', 600: 'Six'}[int(r.blind)]}", share(r.good))
+    rough = q[(q.test == "blind") & (q.sea == "rough")]
+    put("blindRoughMin", share(rough.good.min())), put("blindRoughMax", share(rough.good.max()))
     for r in q[q.test == "camera"].itertuples():
         put(f"cam{ {'C270': 'Bench', 'wide 1080p': 'Full', 'wide 4K': 'Four'}[r.camera]}{target[r.target]}{ {5000: 'Five', 10000: 'Ten'}[r.height]}", share(r.good))
     for r in q[(q.test == "together") & (q.rule == "full")].itertuples():

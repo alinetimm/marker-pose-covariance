@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PAPER = ROOT / "paper"
-FIGURES = {"deck5": ("setup", "one_marker", "moments", "speed", "visible"), "landing": ("setup", "moments", "reach", "requirements")}
+FIGURES = {"deck5": ("setup", "one_marker", "moments", "speed", "visible"), "landing": ("setup", "moments", "reach", "requirements", "link")}
 
 if __name__ == "__main__":
     paper = (sys.argv[1:] or ["deck5"])[0]

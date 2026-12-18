@@ -119,5 +119,23 @@ def requirements():
     save(fig, "requirements")
 
 
+def link():
+    """Good landings against the error of the time stamps and against the height where the markers leave the image."""
+    t = pd.read_csv(RESULTS / "requirements.csv")
+    fig, axes = plt.subplots(1, 2, figsize=(base.ONE, 1.55), gridspec_kw=dict(wspace=0.38, left=0.13, right=0.98, top=0.86, bottom=0.27))
+    q = t[t.test == "stamp"].sort_values("stamp")
+    axes[0].plot(q.stamp, 100 * q.good, **{**STYLE["C"], "label": None}, clip_on=False)
+    axes[0].set_xlabel("Error of the stamps (s)", labelpad=1), axes[0].set_xticks([0.07, 0.13, 0.2, 0.27], ["0.07", "0.13", "0.20", "0.27"])
+    letter(axes[0], "(a) Good landings (%)")
+    for sea, style in (("moderate", dict(STYLE["C"], label="Moderate sea")), ("rough", dict(color=INK, marker="s", ls="--", mfc="white", label="Rough sea"))):
+        q = t[(t.test == "blind") & (t.sea == sea)].sort_values("blind")
+        axes[1].plot(q.blind / 1000, 100 * q.good, clip_on=False, **style)
+    axes[1].set_xlabel("Height of the last pose (m)", labelpad=1), axes[1].set_xticks([0.3, 0.4, 0.5, 0.6])
+    axes[1].legend(loc="lower left", handlelength=1.8, borderaxespad=0.1), letter(axes[1], "(b) Good landings (%)")
+    for ax in axes:
+        ax.set_ylim(0, 105)
+    save(fig, "link")
+
+
 if __name__ == "__main__":
-    reach(), requirements()
+    reach(), requirements(), link()

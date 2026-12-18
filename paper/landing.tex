@@ -213,8 +213,8 @@ other random seeds. Each case has \landRuns{} landings, and its 95\% interval is
 
 Each factor was then varied for the deck of five from 5\,m in the moderate sea. The pose can be carried to the present with
 the time of the image and the acceleration of the vehicle since then. Delay was tested with and without this compensation,
-and with errors in the time stamps. To test the last metres, no marker was shown to the vehicle below a given height. Lenses
-were compared from 10\,m, as an ideal lens of 100\,deg at two resolutions.
+and with errors in the time stamps. To test the last metres, no marker was shown to the vehicle below a given height. Five targets
+were compared from 10\,m with the bench camera and with an ideal lens of 100\,deg at two resolutions.
 
 \section{Results}\label{sec:results}
 \subsection{What the five markers give}\label{sec:benchres}
@@ -320,7 +320,27 @@ True pose & \landTrueCalm & \landTrueModerate & \landTrueRough \\
 
 At 5\,m, the simulation does not separate the deck from the marker of 50\,mm. Centring the vehicle needs only the
 position, which stays useful when the angle is wrong. At 10\,m the small marker fell to \camBenchSmallTen\% and the deck gave
-\camBenchDeckTen\%. The simulation draws each missed detection on its own, which favours small markers at long range.
+\camBenchDeckTen\% (Table~\ref{tab:cameras}). The simulation draws each missed detection on its own, which favours small markers at long range.
+
+\begin{table}[t]
+\caption{Good landings (\%) from 10\,m in the moderate sea, by target and camera. The ideal lens has 100\,deg of
+horizontal field.}
+\label{tab:cameras}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr}
+\toprule
+ & Bench & \multicolumn{2}{c}{Ideal lens of 100\,deg} \\
+Target & camera & $1920\times1080$ & $3840\times2160$ \\
+\midrule
+One marker, 50\,mm & \camBenchSmallTen & \camFullSmallTen & \camFourSmallTen \\
+One marker, 260\,mm & \camBenchLargeTen & \camFullLargeTen & \camFourLargeTen \\
+Deck of five, $420\times297$\,mm & \camBenchDeckTen & \camFullDeckTen & \camFourDeckTen \\
+Deck of five, twice the size & \camBenchDoubleTen & \camFullDoubleTen & \camFourDoubleTen \\
+Both decks, nested & \camBenchNestedTen & \camFullNestedTen & \camFourNestedTen \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \textbf{Sway.} With up to 6\,deg of sway, at least \swayFullSix\% of the landings were good
 (Fig.~\ref{fig:req}a). At 15\,deg the share was \swayFullFifteen\% with the rule and \swayNoneFifteen\% without it. The
@@ -339,7 +359,8 @@ completed are not counted as bad. (d) A good landing in the rough sea, chosen to
 \textbf{Delay.} With compensation, \delayWithThree\% of the landings were good at 0.40\,s of delay. Without it the share fell
 from \delayWithoutOne\% at 0.13\,s to \delayWithoutTwo\% at 0.27\,s (Fig.~\ref{fig:req}b). A position loop with about half
 the gain kept \gainSlowTwo\% at 0.27\,s, but gave \gainSlowZero\% without delay. The compensation must also be accurate. When
-the stamps missed 0.07\,s of a delay of 0.40\,s, \stampOne\% were good, and \stampTwo\% when they missed 0.13\,s.
+the stamps missed 0.07\,s of a delay of 0.40\,s, \stampOne\% were good, and \stampTwo\% when they missed 0.13\,s
+(Fig.~\ref{fig:link}a). With an error of 0.20\,s, \stampThree\% were good.
 
 \textbf{Losses.} The rule trades bad landings for landings that are not completed. With losses of 4\,s on average,
 \lossNoneFourBad\% of the landings were bad without the rule and \lossFullFourBad\% with it (Fig.~\ref{fig:req}c). In
@@ -349,10 +370,20 @@ With the rule, a delay of 0.2\,s and losses of 0.5\,s together gave \bothDeckMod
 moderate sea and \bothDeckRough\% in the rough sea.
 
 \textbf{The last metres.} The recorded descents lost the markers below 0.35\,m. The share of good landings was \blindFour\% when
-the markers were hidden below 0.4\,m, \blindFive\% below 0.5\,m and \blindSix\% below 0.6\,m. The decision is taken at
+the markers were hidden below 0.4\,m, \blindFive\% below 0.5\,m and \blindSix\% below 0.6\,m. In the rough sea the share
+stayed between \blindRoughMin\% and \blindRoughMax\% for the four heights (Fig.~\ref{fig:link}b). The decision is taken at
 0.7\,m, before the target is lost.
 
-\textbf{Lens.} The deck landed from 10\,m in \camFullDeckTen\% of the cases with an ideal lens of 100\,deg at
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{link}
+\caption{What the link and the last metres ask, deck of five from 5\,m, \landRuns{} landings per point. (a) Error of the
+time stamps, for a compensated delay of 0.40\,s in the moderate sea. (b) Height below which no marker was shown to
+the vehicle.}
+\label{fig:link}
+\end{figure}
+
+\textbf{Lens.} Table~\ref{tab:cameras} gives each target with each camera. The deck landed from 10\,m in \camFullDeckTen\% of the cases with an ideal lens of 100\,deg at
 $1920\times1080$, and in \camFourDeckTen\% at $3840\times2160$. The deck of twice the size gave \camFullDoubleTen\% with the first of them. The
 size of the target therefore depends on the camera.
 
