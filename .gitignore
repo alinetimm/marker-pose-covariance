@@ -9,6 +9,9 @@ __pycache__/
 
 # Gravações da demo
 video/*.mp4
+!video/landing.mp4
 
 # Pacote gerado para o Overleaf
 paper/overleaf.zip
+paper/overleaf_deck5.zip
+paper/overleaf_*.zip

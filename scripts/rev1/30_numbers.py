@@ -60,6 +60,11 @@ def main():
         tag = model.replace(" ", "_").replace(",", "").replace(":", "")
         for k in ("median", "median_low", "median_high", "anees", "inside_95"):
             new[f"abl_{tag}_{rec}_{k}"] = ("", f"{r[k]:.4g}", "scripts/rev1/23_models.py", "main")
+    survival = pd.read_csv(OUT / "survival.csv")
+    for (limits, method, group), d in survival[survival.limits.str.startswith("15 deg")].groupby(["limits", "method", "group"]):
+        half = d[d.survival < 0.5].k
+        tag = "E5" if group == "E5" else "E2_E3"
+        new[f"usable_{method}_{tag}_frames_to_half"] = ("", str(half.min()) if len(half) else f">{d.k.max()}", "scripts/rev1/25_occlusion.py", f"survival, {limits}")
     rows = [(k, *v, recording(k) if not k.startswith(("cal_", "abl_")) else next(x for x in NAMES.values() if f"_{x}_" in k)) for k, v in new.items()]
     pd.DataFrame(rows, columns=["key", "old", "new", "script", "function", "recording"]).to_csv(ROOT / "revision/numbers_old_new.csv", index=False)
     t = pd.DataFrame(rows, columns=["key", "old", "new", "script", "function", "recording"])

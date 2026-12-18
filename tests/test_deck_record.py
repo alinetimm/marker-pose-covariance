@@ -177,6 +177,20 @@ def test_d6_d7_d8_progress():
     assert "mais de frente" in tell(other)
 
 
+def test_descents_are_counted_also_when_the_target_leaves_the_image():
+    guide = guides.DECK_SCENES["D9"]()
+    for k in range(5):
+        for d in np.linspace(1.8, 0.1 if k % 2 else 0.4, 100):
+            guide.update(sample(distance_m=d, tilt=5))
+        for _ in range(30):
+            guide.update(sample(distance_m=None, tilt=None, visible=0, board=False))
+        assert guide.count == k + 1
+        for d in np.linspace(0.4, 1.5, 50):                       # not high enough: the next one does not count yet
+            guide.update(sample(distance_m=d, tilt=5))
+        assert not guide.down and ("SUBA" in tell(guide) or guide.done)
+    assert guide.done
+
+
 def test_photo_guidance_needs_the_whole_target():
     target, geo = load_target(), guides.deck_geometry(K)
     renderer, (R, t) = DeckRenderer(K), view(1000, 25)

@@ -47,9 +47,19 @@ class Config:
     prior_dof: float = 8.0            # weight of the fixed noise in the combined covariance
     gates: bool = True
     consensus: bool = True
+    # Noise behind the covariance of the pose. The errors of the sheet do not average out over the
+    # markers, so the joint pose needs more than the noise of one marker. None: the same noise.
+    pose_base_px: float | None = None
+    pose_gain: float | None = None
+    online_scale: float = 1.0         # factor on the noise read from the joint residual
 
     def sigma(self, speed):
         return float(sigma_at_speed(speed, self.base_px, self.gain))
+
+    def pose_sigma(self, speed):
+        if self.pose_base_px is None:
+            return self.sigma(speed)
+        return float(sigma_at_speed(speed, self.pose_base_px, self.pose_gain))
 
 
 @dataclass
@@ -163,7 +173,10 @@ def solve_marker(corners, model, camera):
     for rvec, tvec in zip(rvecs[:n], tvecs[:n]):
         if not np.isfinite(tvec).all() or tvec[2, 0] <= 0:
             continue
-        s = refine(model.points, corners, cv2.Rodrigues(rvec)[0], tvec.ravel(), camera)
+        try:
+            s = refine(model.points, corners, cv2.Rodrigues(rvec)[0], tvec.ravel(), camera)
+        except np.linalg.LinAlgError:              # degenerate corners: no pose from this solution
+            continue
         if s[1][2] > 0 and np.isfinite(s[2]):
             out.append(s)
     out.sort(key=lambda s: s[2])
@@ -236,7 +249,10 @@ class DeckEstimator:
         points, uv = np.vstack([self.points[i] for i in ids]), np.vstack([states[i].corners for i in ids])
         a = refine(points, uv, start[0], start[1], self.camera)
         R_mirror = mirrored(a[0], a[1])
-        b = refine(points, uv, R_mirror, a[1], self.camera)
+        try:
+            b = refine(points, uv, R_mirror, a[1], self.camera)
+        except np.linalg.LinAlgError:                # the mirrored pose degenerates, so it is no rival
+            return [a]
         same = np.trace(b[0].T @ a[0]) >= np.trace(b[0].T @ R_mirror)      # it came back to the first minimum
         return [a] if same or b[1][2] <= 0 else sorted((a, b), key=lambda s: s[2])
 
@@ -295,8 +311,14 @@ class DeckEstimator:
         (R, t, Sigma) of the deck from past frames, used only where the markers cannot decide.
         Returns a DeckPose, or None if no marker can be solved.
         """
+        try:
+            return self.solve(detections, speed, prediction)
+        except np.linalg.LinAlgError:                # no information in the corners: a frame without a pose
+            return None
+
+    def solve(self, detections, speed, prediction):
         c = self.config
-        self.sigma = c.sigma(speed)
+        self.sigma, self.pose_sigma = c.sigma(speed), c.pose_sigma(speed)
         states = self.marker_states(detections, self.sigma)
         if not states:
             return None
@@ -326,7 +348,8 @@ class DeckEstimator:
 
     def with_covariance(self, R, t, rss, unit, dof, accepted, states, ambiguous, mirror_gap):
         """Step 5."""
-        c, fixed = self.config, self.sigma
+        c, fixed = self.config, self.pose_sigma
+        rss = rss * c.online_scale ** 2
         online = float(np.sqrt(rss / dof))
         sigma = {ONLINE: online, FIXED: fixed,
                  COMBINED: float(np.sqrt((c.prior_dof * fixed ** 2 + rss) / (c.prior_dof + dof)))}[c.covariance]

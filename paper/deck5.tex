@@ -1,0 +1,425 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{url}
+\graphicspath{{figures/deck5/}{../figures/deck5/}}
+
+\input{numbers_deck}
+
+\newcommand{\vect}[1]{\mathbf{#1}}
+
+\begin{document}
+\bstctlcite{IEEEexample:BSTcontrol}
+
+% TODO(Aline): decision D3, the title. Alternatives:
+% 2. From One Marker to Five: Pose Error and Consistency of a Fiducial Deck on the Bench
+% 3. A Fiducial Deck That Checks Its Own Pose: A Bench Study Toward HUAUV Deck Landing
+\title{How Much Can a Fiducial Deck Be Trusted?\\
+A Bench Study With One and Five Markers}
+
+\author{\IEEEauthorblockN{Aline Timm}
+\IEEEauthorblockA{PPGMC, Universidade Federal do Rio Grande (FURG)\\
+Rio Grande, Brazil}}
+
+\maketitle
+
+\begin{abstract}
+A hybrid unmanned aerial underwater vehicle (HUAUV) that lands on a moving deck needs the pose of the deck and
+a measure of how much that pose can be trusted. This work measures both on a bench, first with one ArUco marker
+and then with a deck of five. A coplanar pattern on the same sheet gives a reference in most frames, and the
+normalised estimation error squared (NEES) tests the covariance. With the corner noise measured between frames,
+the covariance of one marker is optimistic in all five recordings, with median NEES from \oneFixedMin{} to
+\oneFixedMax{} against an expected \chiMedian. The deck joins the corners of five markers, resolves the planar
+ambiguity by consensus and rejects markers that disagree. Over \abCTestFrames{} test frames with fast motion, low
+light, occlusion and glare, the centre marker alone gave a usable pose in \abATestUsable\% and the deck in
+\abCTestUsable\%. The median error fell from \abATestRot\,deg and \abATestTrans\,mm to \abCTestRot\,deg and
+\abCTestTrans\,mm. The share of frames inside the 95\% interval rose from \abATestInside\% to
+\abCTestInside\%. Marker rejection barely changed these numbers. It kept the error at \shiftCFiveRot\,deg when one
+marker was displaced by 5\,px, against \shiftBFiveRot\,deg without it.
+\end{abstract}
+
+\section{Introduction}
+A pilot approaching a rolling deck rarely acts on a single glance. When the scene shakes or blurs, the pilot
+looks again and waits for it to settle. What is seen comes with a sense of how much that view is worth.
+
+An unmanned aerial vehicle (UAV) landing on an unmanned surface vehicle (USV) faces the same problem without that
+sense built in. Visual landing pipelines estimate the pose of the platform at every frame, often from a fiducial
+marker, and pass it on to an estimator or a controller~\cite{polvara2018drones,baca2019,falanga2017}. The
+Hydrone is the hybrid unmanned aerial underwater vehicle (HUAUV) behind this
+study~\cite{drews2014hybrid,horn2020novel}. It leaves a catamaran USV, the Whiteboat, and has to land on the same
+deck. Markers on that deck are one of the options for the way back.
+
+Any estimator that weighs its measurements depends on their covariance. A Kalman filter uses it as the
+measurement noise and as the scale of its gates~\cite{barshalom2001}. The decision layer of the doctoral work
+behind this study follows Active Inference, where the weight is the inverse of the expected
+variance~\cite{parr2022}. If that covariance is too small, the vehicle acts with confidence on bad poses.
+
+One marker cannot tell when its own pose is bad. Its four corners give eight measurements for six parameters, and
+the two that remain say little about the noise of the frame. Seen nearly head-on, a square also admits two poses
+with similar reprojection error~\cite{schweighofer2006}. Five markers on one deck leave 34 degrees of freedom and
+can be compared with each other.
+
+This work asks how much is gained when the deck carries five markers that check each other. We contribute:
+\begin{enumerate}
+\item a frame-by-frame test of the covariance of one marker on real video, which splits the error it misses into
+a static part and a part that grows with speed (Section~\ref{sec:one});
+\item a deck estimator that resolves the ambiguity by consensus, rejects markers that disagree and carries a
+covariance with the same static and speed parts (Section~\ref{sec:deck});
+\item a comparison of one marker, five markers and five checked markers under fast motion, low light, occlusion
+and glare, with the parameters fitted on other recordings (Section~\ref{sec:results}).
+\end{enumerate}
+
+\section{Related Work}
+\textbf{Landing on a moving platform.} Marker pipelines have been used on the perturbed deck of a
+USV~\cite{polvara2018drones}, on a car at about 15\,km/h~\cite{baca2019} and with onboard sensing
+only~\cite{falanga2017}. Lv et al.~\cite{lv2024} place markers of different sizes on the board, so that one of
+them is visible at each height. These systems use the pose of the platform, and we measure how much it can be
+trusted.
+
+\textbf{Accuracy of markers.} The error of square markers~\cite{garrido2014,olson2011} has been measured against
+distance and angle~\cite{abawi2004} and across marker families~\cite{kalaitzakis2021}. Adámek et
+al.~\cite{adamek2023} fit functions to the variance of marker poses, and Abbas et al.~\cite{abbas2019} model the
+error of AprilTag with a Gaussian process. Mangelson et al.~\cite{mangelson2016} propagate corner noise to the
+relative pose of two ships and check it by simulation. Uncertainty per feature also enters PnP
+solvers~\cite{ferraz2014,vakhitov2021}. We test the covariance against a reference in each frame of real video.
+
+\textbf{More than one marker.} Maps of planar markers give one pose from all visible
+corners~\cite{munoz2018mapping}, and their number and placement change the accuracy of
+localisation~\cite{hinderer2025}. Ch'ng et al.~\cite{chng2020} resolve the ambiguity of each marker by rotation
+averaging over many views. Kim et al.~\cite{kim2024} drop the markers of an array that disagree in space or time
+and average the others. Li and Waslander~\cite{li2019integrity} bring integrity monitoring from satellite
+navigation to visual localisation. Our deck applies both checks within one frame, in units of the corner noise,
+and we measure what each step adds.
+
+\section{One Marker and Its Covariance}\label{sec:one}
+\subsection{Error, covariance and NEES}
+The first study used one 80\,mm ArUco marker beside a chessboard on the same A4 sheet. Each marker corner is the
+intersection of two lines fitted to the edges, the principle of the line refinement of the ArUco
+library~\cite{romero2018}. IPPE~\cite{collins2014} gives two poses, and the one of lower reprojection error is
+refined by Levenberg-Marquardt. The 40 chessboard corners give the reference pose $(\vect{R}_e,\vect{t}_e)$. The
+error $\vect{e} = [\delta\boldsymbol{\theta}^\top, \delta\vect{t}^\top]^\top$ is defined by
+$\vect{R} = \exp([\delta\boldsymbol{\theta}]_\times)\vect{R}_e$ and $\vect{t} = \vect{t}_e + \delta\vect{t}$.
+With $\vect{J}$ the Jacobian of the projected corners and $\sigma$ the corner noise in pixels,
+\begin{equation}
+\boldsymbol{\Sigma} = \sigma^2 (\vect{J}^\top\vect{J})^{-1}, \qquad
+\epsilon = \vect{e}^\top(\boldsymbol{\Sigma} + \boldsymbol{\Sigma}_e)^{-1}\vect{e},\label{eq:nees}
+\end{equation}
+where $\boldsymbol{\Sigma}_e$ is the covariance of the reference. If both are right, the NEES $\epsilon$ follows
+$\chi^2_6$, with mean 6, median \chiMedian{} and 95\% of the frames between \chiLow{} and
+\chiHigh~\cite{barshalom2001}.
+
+Four noise models were compared. Fixed noise is measured between consecutive frames (\oneNoiseMjpg{} and
+\oneNoiseVpeight\,px for the two codecs). Residual noise comes from the frame itself. Effective noise is the fixed
+noise of E1 times the factor that brings its median NEES to \chiMedian. Speed noise follows
+\begin{equation}
+\sigma^2(v) = \sigma_0^2 + (c\,v)^2,\label{eq:speed}
+\end{equation}
+where $v$ is the mean motion of the corners since the previous frame. It is fitted on E1 by maximum likelihood,
+with $\sigma_0 = \oneBase$\,px and $c = \oneGain$. E1 combines still poses and motion, Far is mostly frontal at
+1.67\,m, E2 rocks slowly, E3 reaches strong tilts and E5 has occlusions by a hand.
+
+\subsection{What the covariance misses}
+\begin{table}[t]
+\caption{One marker: median error, median NEES with four noise models, and frames inside the 95\% interval with
+speed noise. E1 is the fit recording.}
+\label{tab:one}
+\centering
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{Error} & \multicolumn{4}{c}{Median NEES (expected \chiMedian)} & Inside \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-7}
+ & deg & mm & Fixed & Residual & Effective & Speed & (\%) \\
+\midrule
+E1 & \oneEoneRot & \oneEoneTrans & \oneEoneFixed & \oneEoneResidual & \oneEoneEffective & \oneEoneSpeed & \oneEoneSpeedInside \\
+Far & \oneEfarRot & \oneEfarTrans & \oneEfarFixed & \oneEfarResidual & \oneEfarEffective & \oneEfarSpeed & \oneEfarSpeedInside \\
+E2 & \oneEtwoRot & \oneEtwoTrans & \oneEtwoFixed & \oneEtwoResidual & \oneEtwoEffective & \oneEtwoSpeed & \oneEtwoSpeedInside \\
+E3 & \oneEthreeRot & \oneEthreeTrans & \oneEthreeFixed & \oneEthreeResidual & \oneEthreeEffective & \oneEthreeSpeed & \oneEthreeSpeedInside \\
+E5 & \oneEfiveRot & \oneEfiveTrans & \oneEfiveFixed & \oneEfiveResidual & \oneEfiveEffective & \oneEfiveSpeed & \oneEfiveSpeedInside \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{one_marker}
+\caption{One marker, recordings E2, E3 and E5. The two frames of E2 on the left belong to the speed ranges marked
+1 and 2. The noise between frames misses an error that is already there at low speed and grows with it.}
+\label{fig:one}
+\end{figure}
+
+The noise between frames gives an optimistic covariance in every recording (Table~\ref{tab:one}). The inflation
+needed on E1 is \oneFactor{} in standard deviation, relative to a reference that shares the image and the
+calibration. A refit of the camera with a third radial term gives \oneFactorKthree, so the lens model does not
+explain the gap. Over five calibrations from cross-validation, the median NEES of the five recordings stayed
+between \oneCalMin{} and \oneCalMax.
+
+Much of the gap is static. E1 has \oneRestPoses{} still poses. The scatter around the mean of each pose has
+a median NEES of \oneRestScatter, and the mean error of each pose has \oneRestBias. This part changes from pose to
+pose and never appears between frames. Four chessboard corners used as a pseudo-marker need an inflation of only
+\onePseudoLow{} to \onePseudoHigh. This points to the corners of the marker, although the pseudo-marker lies inside
+the reference and may share its errors.
+
+Motion adds a second part (Fig.~\ref{fig:one}). The speed model lowers the median NEES of the four test recordings to
+between \oneSpeedMin{} and \oneSpeedMax, with \oneInsideMin\% to \oneInsideMax\% of their frames inside the
+interval. The rolling shutter~\cite{oth2013,aitaider2006} of the camera, with row times of \oneTauMin{} to
+\oneTauMax\,\textmu s, explains a share of it. Undoing it changes the median NEES from \oneEtwoSpeed{} to \oneEtwoShutter{} in E2 and from \oneEthreeSpeed{} to
+\oneEthreeShutter{} in E3.
+
+The ambiguity explains part of the failure of Far. Below 10\,deg of tilt, the other IPPE pose was closer to the
+reference in \oneWrongFar\% of its frames. A gate on the ratio of the two reprojection errors, with a limit of 3,
+removed \oneRatioWrong\% of those frames and \oneRatioRight\% of the correct ones. One marker can therefore flag
+the ambiguity but pays for it with good poses. In E5, a 99\% gate on the residual lowered the mean NEES from
+\oneEfiveSpeedAnees{} to \oneGateAnees.
+
+\section{A Deck of Five Markers}\label{sec:deck}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{setup}
+\caption{Target and pipeline. (a) The five markers of the deck, outlined, and the normal of their joint pose. The
+pattern between them is the reference. (b) The shaded steps are the checks between markers. The reference (dashed)
+only measures the error.}
+\label{fig:setup}
+\end{figure*}
+
+\textbf{Two poses per marker.} Each detected marker $i$ gives up to two deck poses, each with a covariance from
+\eqref{eq:nees} and \eqref{eq:speed}. The known position of the marker on the deck carries both to the deck frame.
+
+\textbf{Consensus.} Five markers give at most 32 combinations of poses. The estimator takes the one with the
+smallest sum of squared Mahalanobis distances between all pairs, plus the reprojection residuals. The distance of
+a pair is capped, so that one wrong marker cannot decide the sum.
+
+\textbf{Gates.} Two tests are applied to each marker. Its residual $\mathrm{RSS}_i/\sigma^2$ is compared with
+\gateResidual. The squared Mahalanobis distance between its pose and the joint pose of the other markers is
+compared with \gateConsensus. The worst marker leaves first, and the others are tested again without it.
+
+\textbf{Joint pose.} Levenberg-Marquardt minimises the reprojection error of all accepted corners. A planar deck
+also has a mirrored minimum when seen from afar. Both minima are computed, and the frame is declared ambiguous when
+their residuals are too close.
+
+\textbf{Covariance.} The joint pose has its own noise in \eqref{eq:speed}, fitted on its errors. Errors in the
+shape of the sheet are shared by neighbouring corners, so they do not average out as independent noise would. A
+second variant reads the noise from the joint residual, $\hat\sigma^2 \propto \mathrm{RSS}/(2N-6)$ for $N$
+corners.
+
+\textbf{Losses.} A constant-velocity Kalman filter on $SE(3)$ predicts the deck while no marker is detected.
+
+\section{Bench and Protocol}
+\textbf{Target.} The deck measures $420\times297$\,mm and is printed on two A4 sheets glued to a rigid foam board
+(Fig.~\ref{fig:setup}). Four 70\,mm markers sit near the corners and one of 50\,mm at the centre. The space between
+them holds a ChArUco pattern with 30\,mm squares, and its X-shaped corners give the reference. When blur stops the pattern
+from decoding, its corners are predicted from the previous reference poses and located again in the image.
+
+\textbf{Calibration.} A Logitech C270 webcam records $1280\times960$ pixels at 30 frames per second. Its
+intrinsics, three radial terms and the 3D position of each corner were estimated
+from photos~\cite{zhang2000}. The \calUsed{} photos cover \calNear{} to \calFar\,m and up to \calTilt\,deg of tilt. The RMS error was \calRms\,px, and \calHeldLow{} to
+\calHeldHigh\,px on held-out photos. The two sheets were \calSeam\,mm from their nominal alignment, which the
+calibration measures. On held-out photos the deck corners were predicted with a median error of \calMeasured\,px,
+against \calNominal\,px for the printed design.
+
+\textbf{Recordings.} The \recTakes{} recordings used total \recMinutes\,min, with the JPEG of each frame and a logged
+exposure. The target and the camera were moved by hand, at \recNear{} to \recFar\,m. D0 is nearly still and D1
+rocks slowly. D2 rocks fast. D3 repeats D2 in low light, at \recDthreeExposure\,ms of exposure instead of
+\recDtwoExposure\,ms. In D4 one or more markers are covered, in D5 the whole target, and D6 has glare. One recording
+of D3 and one of D5 were discarded for lack of reference, and 8\,s of D4 because a second printed copy of the target
+was in view.
+
+\textbf{Fit and test.} All parameters come from D0 and D1 (\abCFitFrames{} frames). Maximum likelihood gives
+$(\sigma_0, c)$ of (\fitMarkerBase\,px, \fitMarkerGain) for a marker and (\fitCentreBase\,px, \fitCentreGain) for the
+centre marker. The joint pose has (\fitDeckBase\,px, \fitDeckGain). The gate limits reject at least 98\% of
+markers displaced by 5\,px at the lowest cost in good markers, which was \gateGood\%. Recordings D2 to D6
+(\abCTestFrames{} frames) are the test set.
+
+\textbf{Metrics.} A pose is usable when it is offered with an error below 15\,deg and 20\,mm. % TODO(Aline): confirm the wording of the 15 deg and 20 mm limits.
+These limits were set
+as a working tolerance for the Hydrone. Percentages count all frames with a reference. Intervals of medians come
+from a bootstrap over blocks of 2\,s.
+
+\section{Results}\label{sec:results}
+\begin{table*}[t]
+\caption{Estimators on the test recordings D2 to D6, \abCTestFrames{} frames. The $\chi^2_6$ median is
+\chiMedian, the mean NEES (ANEES) should be 6 and 95\% of the frames should fall inside the interval. Errors are
+medians and 95th percentiles of the offered poses.}
+\label{tab:ablation}
+\centering
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+ & Offered & Usable & \multicolumn{2}{c}{Rotation (deg)} & \multicolumn{2}{c}{Translation (mm)} & Median NEES & ANEES & Inside \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Estimator & (\%) & (\%) & median & 95th & median & 95th & [95\% interval] & & (\%) \\
+\midrule
+Centre marker & \abATestOffered & \abATestUsable & \abATestRot & \abATestRotHigh & \abATestTrans & \abATestTransHigh & \abATestNees{} [\abATestNeesLow, \abATestNeesHigh] & \abATestAnees & \abATestInside \\
+Centre marker, gates of Section~\ref{sec:one} & \abAgTestOffered & \abAgTestUsable & \abAgTestRot & \abAgTestRotHigh & \abAgTestTrans & \abAgTestTransHigh & \abAgTestNees{} [\abAgTestNeesLow, \abAgTestNeesHigh] & \abAgTestAnees & \abAgTestInside \\
+Five markers, no checks & \abBTestOffered & \abBTestUsable & \abBTestRot & \abBTestRotHigh & \abBTestTrans & \abBTestTransHigh & \abBTestNees{} [\abBTestNeesLow, \abBTestNeesHigh] & \abBTestAnees & \abBTestInside \\
+Deck (consensus and gates) & \abCTestOffered & \abCTestUsable & \abCTestRot & \abCTestRotHigh & \abCTestTrans & \abCTestTransHigh & \abCTestNees{} [\abCTestNeesLow, \abCTestNeesHigh] & \abCTestAnees & \abCTestInside \\
+Deck, noise of the frame & \abDTestOffered & \abDTestUsable & \abDTestRot & \abDTestRotHigh & \abDTestTrans & \abDTestTransHigh & \abDTestNees{} [\abDTestNeesLow, \abDTestNeesHigh] & \abDTestAnees & \abDTestInside \\
+Deck with filter & \abEcTestOffered & \abEcTestUsable & \abEcTestRot & \abEcTestRotHigh & \abEcTestTrans & \abEcTestTransHigh & \abEcTestNees{} [\abEcTestNeesLow, \abEcTestNeesHigh] & \abEcTestAnees & \abEcTestInside \\
+\bottomrule
+\end{tabular}
+\end{table*}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{moments}
+\caption{One moment of each test recording and its result. Top, the analysed frame with the normal of the deck from the
+centre marker (blue) and from the deck (orange), accepted markers in orange and rejected ones dotted. Middle, the
+errors in the 3\,s before and after that frame. Lines stop where no pose or no reference was available. Bottom, usable
+poses and frames inside the 95\% interval over the whole recording. The moments were chosen to illustrate each
+condition.}
+\label{fig:moments}
+\end{figure*}
+
+\subsection{One marker against five}
+Five markers gave a usable pose in almost every frame. The centre marker was usable in \abATestUsable\% of the test
+frames and offered \abATestWrong{} poses beyond the limits (Table~\ref{tab:ablation}). The deck was usable in
+\abCTestUsable\% and offered \abCTestWrong. Its median rotation error was about a quarter of that of the centre
+marker, and its median translation error about a third.
+
+The size of the centre marker explains little of this difference. The best 70\,mm marker alone was usable in
+\bestCornerUsable\% of the frames, with errors measured at its own centre. Part of the gain comes from seeing at
+least one marker in almost every frame, and the rest from corners spread over the deck.
+
+The covariance of the deck is closer to its error. The share of frames inside the 95\% interval was
+\abCTestInside\% for the deck and \abATestInside\% for the centre marker. The median NEES of the centre marker is
+still near the expected value (Fig.~\ref{fig:speed}). The inconsistency of one marker therefore lies in the spread of its errors. Its ANEES
+was \abATestAnees, against \abCTestAnees{} for the deck.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{speed}
+\caption{Consistency against speed in the test recordings, with noise fitted on D0 and D1. Dashed, the expected
+values.}
+\label{fig:speed}
+\end{figure}
+
+\subsection{Motion, light and glare}
+Fast motion separates the two estimators in consistency. In the moment of D2 in Fig.~\ref{fig:moments}, the centre
+marker alone took the wrong pose of the ambiguity. Between 5 and 10\,px per frame, \speedAFastInside\% of the
+frames of the centre marker and \speedCFastInside\% of those of the deck fell inside the interval
+(Fig.~\ref{fig:speed}).
+
+Low light biased the distance from one marker. In D3 the median translation error was \abADthreeTrans\,mm for the
+centre marker and \abCDthreeTrans\,mm for the deck (Fig.~\ref{fig:moments}). The edges of the markers appeared
+\edgeDarkMin{} to \edgeDarkMax\,px further out than predicted, and a marker that looks larger seems closer. In the deck the scale
+comes from the distance between markers, which this effect does not change. The exposure of
+\recDthreeExposure\,ms also reduced blur, so this recording does not separate the two effects.
+
+Glare exposed the ambiguity. In the moment of D6 in Fig.~\ref{fig:moments}, the pose of the centre marker switches
+between its two solutions. Over the recording, the 95th percentile of the rotation error was \abADsixRotHigh\,deg for the centre
+marker and \abCDsixRotHigh\,deg for the deck. The frames beyond the limits were \abADsixWrong{} and \abCDsixWrong.
+Over the test set, the first IPPE pose of \gateFlipped{} markers was beyond the usable limits, and the consensus
+corrected \gateSolved{} of them.
+
+\subsection{Occlusion}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{visible}
+\caption{Top, frames of D4 with 2 to 5 markers detected. (a) Usable poses in D2 to D6 against the number of markers
+detected. (b) Error of the deck when only some of the five markers of D2 are given to it.}
+\label{fig:visible}
+\end{figure}
+Two visible markers were enough for a usable pose in the recordings (Fig.~\ref{fig:visible}a). When detections of D2
+were removed by software, the median error grew from \subCFiveRot\,deg with five markers to \subCTwoRot\,deg with two
+(Fig.~\ref{fig:visible}b). With one marker it was \subCOneRot\,deg. A pose was then offered in \subCOneOffered\% of the
+cases, and the others were withheld as ambiguous.
+
+The filter bridged only short losses. After 0.25\,s without detections, its prediction was usable in
+\lostDoneQuarter\% of the trials in slow rocking (D1) and \lostDtwoQuarter\% in fast rocking (D2). After 0.5\,s these
+shares were \lostDoneHalf\% and \lostDtwoHalf\%. Only \lostInsideMin\% to \lostInsideMax\% of the predictions fell
+inside the 95\% interval, so its covariance is optimistic during a loss.
+
+\subsection{What the checks add}
+\begin{table}[t]
+\caption{One marker of D2 displaced by software, \shiftFrames{} frames. Median rotation error, median NEES and usable
+poses without and with the checks, and displaced markers rejected.}
+\label{tab:shift}
+\centering
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{rrrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Five, no checks} & \multicolumn{4}{c}{Deck} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-8}
+px & deg & NEES & Us. (\%) & deg & NEES & Us. (\%) & Rej. (\%) \\
+\midrule
+0 & \shiftBZeroRot & \shiftBZeroNees & \shiftBZeroUsable & \shiftCZeroRot & \shiftCZeroNees & \shiftCZeroUsable & \shiftCZeroCaught \\
+3 & \shiftBThreeRot & \shiftBThreeNees & \shiftBThreeUsable & \shiftCThreeRot & \shiftCThreeNees & \shiftCThreeUsable & \shiftCThreeCaught \\
+5 & \shiftBFiveRot & \shiftBFiveNees & \shiftBFiveUsable & \shiftCFiveRot & \shiftCFiveNees & \shiftCFiveUsable & \shiftCFiveCaught \\
+10 & \shiftBTenRot & \shiftBTenNees & \shiftBTenUsable & \shiftCTenRot & \shiftCTenNees & \shiftCTenUsable & \shiftCTenCaught \\
+20 & \shiftBTwentyRot & \shiftBTwentyNees & \shiftBTwentyUsable & \shiftCTwentyRot & \shiftCTwentyNees & \shiftCTwentyUsable & \shiftCTwentyCaught \\
+\bottomrule
+\end{tabular}
+\end{table}
+The checks did not improve the recordings as they were made. The deck with and without them had nearly the same
+usable share and median error (Table~\ref{tab:ablation}). The reason is the rarity of wrong corners. Of \gateMarkers{}
+detected markers, \gateWrong{} had a corner more than 5\,px from the reference, and \gateWrongRejected{} of them were
+rejected. Judged by the pose of each marker alone, \gateBeyond{} were beyond the usable limits. The gates rejected
+\gateBeyondRejected{} of these, in \gateRejected{} rejections.
+
+The checks protect against a marker that is detected in the wrong place. One marker per frame of D2 was displaced by
+software in a random direction (Table~\ref{tab:shift}). Without checks, a displacement of 5\,px raised the median
+error to \shiftBFiveRot\,deg and the median NEES to \shiftBFiveNees. With them, \shiftCFiveCaught\% of the displaced
+markers were rejected and the error stayed at \shiftCFiveRot\,deg. A dirty, bent or partly covered marker on a real
+deck could produce such a displacement.
+
+Reading the noise from each frame was worse than the fitted noise. It placed \abDFitInside\% of the fit frames inside the
+interval, against \abCFitInside\% for the fitted noise. On the test set the order was reversed, with
+\abDTestInside\% against \abCTestInside\%, and in D3 it fell to \abDDthreeInside\%.
+
+\subsection{Corners and processing time}
+The L-shaped corners of the ArUco markers shook less than the X-shaped corners of the reference. In the slow frames
+of D0, the jitter was \cornerLJitterMin{} to \cornerLJitterMax\,px for L and \cornerXJitterMin{} to
+\cornerXJitterMax\,px for X. The static error showed the opposite, with \cornerLStaticMin{} to
+\cornerLStaticMax\,px for L and \cornerXStaticMin{} to \cornerXStaticMax\,px for X. It was larger for L in all
+\cornerCells{} ranges of distance and tilt with data. This agrees with the static part found in
+Section~\ref{sec:one} and with the known bias of some calibration patterns~\cite{mallon2007}. A residual error in
+the position of the L corners on the sheet could also contribute.
+
+Detection and deck estimation took \timeTotal\,ms per frame on one core of a Ryzen 7 8700G, of which
+\timeDetect\,ms were detection. This leaves room for 30 frames per second on that computer. Time on an
+embedded computer was not measured.
+
+\section{Discussion}
+The gain comes from the number and spread of the markers. Five markers remove the planar ambiguity in practice, keep
+a pose when some are covered and take the scale from distances that light does not change. For a landing deck, this
+suggests spreading markers over the area. One marker as large as the whole deck was not tested.
+
+The checks are a safeguard. They cost \gateGood\% of the good markers and barely changed the error. They matter only
+when a marker is wrong. The bench produced few such markers without help. A wet or dirty deck at sea may produce
+more, which remains to be recorded.
+
+The error of a marker has a static part that no measurement between frames reveals. This held for one marker on the
+first bench and for L-shaped corners on the second. A filter that takes its measurement noise from a still image
+will trust the deck too much. The noise should start from the error on held-out calibration photos and grow with the
+speed of the marker in the image. For the Hydrone, the number of accepted markers and the time since the last
+detection are two further signals available on board.
+
+These results have limits. The reference shares the camera, the image and the calibrated sheet with the deck.
+Errors common to both are not seen, so the true error can be larger. Only frames
+with a reference count. The reference was found in \recRefFast\% of the frames between 10 and 20\,px per frame
+and in \recRefFaster\% above that. Conclusions about speed therefore stop near 10\,px per frame. The test used one
+camera, one target, one room and manual motion, at up to about \recFar\,m. The frontal view from farther away was not
+recorded. The displaced markers were simulated. The two studies also differ in target and codec, so
+Table~\ref{tab:one} and Table~\ref{tab:ablation} should not be compared row by row.
+
+\section{Conclusion}
+A deck of five markers gave a usable pose in \abCTestUsable\% of the test frames, where its centre marker alone gave
+one in \abATestUsable\%. Its median error was \abCTestRot\,deg and \abCTestTrans\,mm, and its covariance held
+\abCTestInside\% of the frames inside the 95\% interval. The noise between frames made the covariance of one marker
+optimistic by a factor of \oneFactor{} in standard deviation, relative to a coplanar reference. Checks between
+markers barely changed the recorded frames and rejected \shiftCFiveCaught\% of the markers displaced by 5\,px. The next
+steps are an independent reference, longer distances, an embedded computer and the deck of the Whiteboat, first at
+rest and then under way.
+
+% TODO(Aline): decision D6, repository name or release with DOI.
+Code and results are available at \url{https://github.com/alinetimm/marker-pose-covariance}.
+
+\section*{Acknowledgment}
+% TODO(Aline): confirm this statement and the funding.
+A large language model assistant (Claude, Anthropic) was used to write and test parts of the analysis code
+and to draft parts of the text. The author recorded the data and reviewed the code, the figures and every
+statement of the paper. This work was supported by FINEP through the Hydrone project (01.23.0481.00).
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs_deck}
+
+\end{document}

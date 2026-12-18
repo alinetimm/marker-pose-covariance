@@ -67,7 +67,9 @@ def solve_in_front(points, image_points, K, dist):
     solvePnP does return the second one, mostly for far, frontal targets.
     """
     points, image_points = np.asarray(points, float), np.asarray(image_points, float)
-    ok, rvec, tvec = cv2.solvePnP(points, image_points, K, dist)
+    # the default solver needs 6 points unless the 4 are exactly coplanar; one measured marker is not
+    flags = cv2.SOLVEPNP_ITERATIVE if len(points) >= 6 else cv2.SOLVEPNP_SQPNP
+    ok, rvec, tvec = cv2.solvePnP(points, image_points, K, dist, flags=flags)
     if ok and tvec[2, 0] < 0:
         mirrored = cv2.Rodrigues(cv2.Rodrigues(rvec)[0] @ np.diag([-1.0, -1.0, 1.0]))[0]
         ok, rvec, tvec = cv2.solvePnP(points, image_points, K, dist, mirrored, -tvec, useExtrinsicGuess=True)
