@@ -36,12 +36,15 @@ requirements for the choice of target, camera and link, and flight tests remain 
 \end{abstract}
 
 \section{Introduction}
-A pilot approaching a rolling deck rarely acts on a single glance. When the scene shakes or blurs, the pilot
-looks again and waits for it to settle. What is seen comes with a sense of how much that view is worth.
+A helicopter pilot landing on a ship relies on external visual cues, in particular in the last phases of the
+landing~\cite{tusl2020}. The pilot must also judge whether the heave of the deck allows a safe touchdown, and when
+to start it~\cite{thomas2023}. What is seen therefore decides both where and when to land.
 
-An Unmanned Aerial Vehicle (UAV) landing on an Unmanned Surface Vehicle (USV) faces the same problem without that
-sense built in. Visual landing pipelines estimate the pose of the platform at every frame, often from a fiducial
-marker, and pass it on to an estimator or a controller~\cite{polvara2018drones,baca2019,falanga2017}. The
+An Unmanned Aerial Vehicle (UAV) landing on an Unmanned Surface Vehicle (USV) has to make the same decision from its own
+camera. Visual landing pipelines estimate the pose of the platform at every frame, often from a fiducial
+marker~\cite{polvara2018drones,baca2019,falanga2017}. In Polvara et al.~\cite{polvara2018drones}, the marker pose
+goes straight to the controller while the marker is in view. In Falanga et al.~\cite{falanga2017}, each tag
+detection corrects a Kalman filter, and no confidence is derived for each detection. The
 Hydrone is the Hybrid Unmanned Aerial Underwater Vehicle (HUAUV) behind this
 study~\cite{drews2014hybrid,horn2020novel}. It leaves a catamaran USV, the Whiteboat, and has to land on the same
 deck. In the planned system the camera flies on the Hydrone and the images are processed on the Whiteboat. The pose
