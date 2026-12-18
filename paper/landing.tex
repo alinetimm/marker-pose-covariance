@@ -122,11 +122,34 @@ pattern between them gives the reference pose. A Logitech C270 webcam records $1
 per second. Its intrinsics and the 3D position of each corner were estimated from \calUsed{}
 photos~\cite{zhang2000}, with an RMS error of \calRms\,px.
 
-The \recTakes{} recordings total \recMinutes\,min at \recNear{} to \recFar\,m, with the target and the camera moved by
-hand. D0 is nearly still and D1 rocks slowly. D2 rocks fast, D3 has low light, D4 partial occlusion, D5 total
-occlusion and D6 glare. All parameters come from D0 and D1, with $(\sigma_0, c)$ of (\fitMarkerBase\,px,
-\fitMarkerGain) for a marker and (\fitDeckBase\,px, \fitDeckGain) for the joint pose. Recordings D2 to D6
-are the test set. The exposure was \recDtwoExposure\,ms, and \recDthreeExposure\,ms in D3.
+The \recTakes{} bench recordings total \recMinutes\,min at \recNear{} to \recFar\,m, with the target and the camera
+moved by hand. Table~\ref{tab:recordings} gives the condition of each one. All parameters come from D0 and D1, with
+$(\sigma_0, c)$ of (\fitMarkerBase\,px, \fitMarkerGain) for a marker and (\fitDeckBase\,px, \fitDeckGain) for the joint
+pose. Recordings D2 to D6 are the test set.
+
+\begin{table}[t]
+\caption{Recordings. Each frame is stored as a JPEG with the exposure logged. The reference is the share of frames in which
+the ChArUco pattern gave a pose.}
+\label{tab:recordings}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrrrl}
+\toprule
+ & & & Time & & Ref. & Exp. & \\
+ID & Condition & Rec. & (s) & Frames & (\%) & (ms) & Role \\
+\midrule
+D0 & nearly still & \recDzeroTakes & \recDzeroSeconds & \recDzeroFrames & \recDzeroReference & \recDzeroExposure & fit \\
+D1 & slow rocking & \recDoneTakes & \recDoneSeconds & \recDoneFrames & \recDoneReference & \recDoneExposure & fit \\
+D2 & fast rocking & \recDtwoTakes & \recDtwoSeconds & \recDtwoFrames & \recDtwoReference & \recDtwoExposure & test \\
+D3 & low light & \recDthreeTakes & \recDthreeSeconds & \recDthreeFrames & \recDthreeReference & \recDthreeExposure & test \\
+D4 & partial occlusion & \recDfourTakes & \recDfourSeconds & \recDfourFrames & \recDfourReference & \recDfourExposure & test \\
+D5 & total occlusion & \recDfiveTakes & \recDfiveSeconds & \recDfiveFrames & \recDfiveReference & \recDfiveExposure & test \\
+D6 & glare & \recDsixTakes & \recDsixSeconds & \recDsixFrames & \recDsixReference & \recDsixExposure & test \\
+\midrule
+D9 & descent by hand & 1 & \descSeconds & \descFrames & & \descExposure & reach \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 The reference limits what can be tested. It was found in \recTestReference\% of the \recTestFrames{} frames of D2 to
 D6, and only these \abCTestFrames{} frames were evaluated. Over the \recTakes{} recordings, it was found in \recRefFast\% of the frames between 10 and 20\,px of motion and in \recRefFaster\% above that. The

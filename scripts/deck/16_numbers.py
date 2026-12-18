@@ -140,7 +140,8 @@ def recordings():
     for s, d in q.groupby(q["take"].str[:2]):
         put(f"rec{SCENES[s]}Seconds", f"{d.seconds.sum():.0f}"), put(f"rec{SCENES[s]}Frames", count(d.frames.sum()))
         put(f"rec{SCENES[s]}Reference", percent((d.frames * d.reference).sum() / d.frames.sum(), 0))
-        put(f"rec{SCENES[s]}Exposure", f"{d.exposure_ms.iloc[0]:.0f}")
+        put(f"rec{SCENES[s]}Exposure", f"{d.exposure_ms.iloc[0]:.0f}"), put(f"rec{SCENES[s]}Takes", str(len(d)))
+    put("descExposure", f"{json.load(open(ROOT / 'data/raw/D9_take01.json'))['exposure_ms']:.0f}")      # log of the descent
     for band, tag in (("1-3", "Slow"), ("10-20", "Fast"), ("20+", "Faster")):
         n = q[f"n_{band}"]
         put(f"recRef{tag}", percent((n * q[f"ref_{band}"].fillna(0)).sum() / n.sum(), 0))
