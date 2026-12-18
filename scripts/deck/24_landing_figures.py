@@ -33,7 +33,7 @@ def reach():
     d = pd.read_parquet(PROC / "descent/D9_take01.parquet")
     bands = pd.DataFrame(json.loads((RESULTS / "descent.json").read_text(encoding="utf-8"))["D9_take01"]["bands"])
     far = pd.DataFrame(json.loads((RESULTS / "emulation.json").read_text(encoding="utf-8"))["far"])
-    height = 3.45
+    height = 3.0
     fig = plt.figure(figsize=(TWO, height))
     last, video = 0, cv2.VideoCapture(str(ROOT / "data/raw/D9_take01.mjpg"))
     late = d[d.time_s - d.time_s.iloc[0] > 193].where(d.deck_ok)  # the last of the five descents, with a deck pose
@@ -81,7 +81,7 @@ def reach():
 
 def requirements():
     t = pd.read_csv(RESULTS / "requirements.csv")
-    fig = plt.figure(figsize=(TWO, 1.95))
+    fig = plt.figure(figsize=(TWO, 1.8))
     axes = [fig.add_axes((0.052 + 0.232 * k, 0.335, 0.185, 0.54)) for k in range(3)]
 
     def line(ax, d, x, scale=1, what="good", **style):
@@ -122,7 +122,7 @@ def requirements():
 def link():
     """Good landings against the error of the time stamps and against the height where the markers leave the image."""
     t = pd.read_csv(RESULTS / "requirements.csv")
-    fig, axes = plt.subplots(1, 2, figsize=(base.ONE, 1.55), gridspec_kw=dict(wspace=0.38, left=0.13, right=0.98, top=0.86, bottom=0.27))
+    fig, axes = plt.subplots(1, 2, figsize=(base.ONE, 1.3), gridspec_kw=dict(wspace=0.38, left=0.13, right=0.98, top=0.86, bottom=0.27))
     q = t[t.test == "stamp"].sort_values("stamp")
     axes[0].plot(q.stamp, 100 * q.good, **{**STYLE["C"], "label": None}, clip_on=False)
     axes[0].set_xlabel("Error of the stamps (s)", labelpad=1), axes[0].set_xticks([0.07, 0.13, 0.2, 0.27], ["0.07", "0.13", "0.20", "0.27"])

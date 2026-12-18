@@ -5,6 +5,7 @@
 \usepackage{cite}
 \usepackage{url}
 \usepackage{flafter}
+\usepackage{xcolor}
 \setcounter{dbltopnumber}{2}
 \renewcommand{\dbltopfraction}{0.85}
 \renewcommand{\topfraction}{0.85}
@@ -13,6 +14,7 @@
 \input{numbers_deck}
 
 \newcommand{\vect}[1]{\mathbf{#1}}
+\newcommand{\citekaua}{\textcolor{red}{[citar tcc Kauã]}} % TODO-ALINE: entrada bib do TCC
 
 \begin{document}
 \bstctlcite{IEEEexample:BSTcontrol}
@@ -54,6 +56,11 @@ study~\cite{drews2014hybrid,horn2020novel}. It leaves a catamaran USV, the White
 deck. In the planned system the camera flies on the Hydrone and the images are processed on the Whiteboat. The pose
 therefore crosses a radio link, arrives late and is sometimes lost.
 
+The full landing of the Hydrone on the Whiteboat has been simulated in Gazebo, from takeoff to touchdown~\citekaua.
+That simulation detects a board of 17 ArUco markers on the deck and touches down with a lateral error of 2.1 to
+3.9\,cm~\citekaua. % TODO-ALINE: conferir os números no texto do TCC
+This work complements it with real images and a covariance for each pose.
+
 The camera, the link and the target of that system are still to be chosen. This work asks what each of them must
 provide before a deck of markers can guide the landing. We contribute:
 \begin{enumerate}
@@ -71,7 +78,8 @@ tolerate (Sections~\ref{sec:model} and~\ref{sec:landing});
 \textbf{Landing on a moving platform.} Marker pipelines have been used on the perturbed deck of a
 USV~\cite{polvara2018drones}, on a car at about 15\,km/h~\cite{baca2019} and with onboard sensing
 only~\cite{falanga2017}. Lv et al.~\cite{lv2024} place markers of different sizes on the board, so that one of
-them is visible at each height. We measure the heights at which each marker size is detected and derive what the landing requires from that size.
+them is visible at each height. A Gazebo simulation of the Hydrone adds wind, deck motion and a state machine for the
+landing~\citekaua. We measure the heights at which each marker size is detected and derive what the landing requires from that size.
 
 \textbf{Accuracy of markers.} The error of square markers~\cite{garrido2014,olson2011} has been measured against
 distance and angle~\cite{abawi2004} and across marker families~\cite{kalaitzakis2021}. Adámek et
@@ -119,7 +127,8 @@ a pair is capped, so that one wrong marker cannot decide the sum.
 \gateResidual. The squared Mahalanobis distance between its pose and the joint pose of the others is compared with
 \gateConsensus. The worst marker leaves first, and the others are tested again. Levenberg-Marquardt then minimises
 the reprojection error of all accepted corners, from both sides of the planar ambiguity. The frame is declared
-ambiguous when the two residuals are too close.
+ambiguous when the two residuals are too close. The simulated pipeline of~\citekaua{} accepts a pose below fixed limits of
+8\,px of reprojection, 35\,deg of tilt and 0.5\,m of jump. Here the limits scale with the corner noise of \eqref{eq:cov}.
 
 \section{Experimental Setup}\label{sec:setup}
 \subsection{Bench test}\label{sec:bench}
@@ -182,7 +191,8 @@ processed again. The limit of translation was scaled to 2\% of the distance, whi
 The corners of the target are projected at 15 frames per second and given to the estimator of Section~\ref{sec:deck}.
 A marker is detected with a probability fitted on the reduced images, which is 50\% at \farDetectHalf\,px. The corner
 noise follows \eqref{eq:cov}, and half of its variance changes slowly, over 1\,s. A Kalman filter tracks the position of the
-deck relative to the vehicle. Table~\ref{tab:model} lists what had to be assumed. Sway and heave are sums of three sines
+deck relative to the vehicle. Table~\ref{tab:model} lists what had to be assumed. The vehicle is a simple kinematic model, and its full
+dynamics were simulated in Gazebo in~\citekaua. Sway and heave are sums of three sines
 with the amplitude and main period shown.
 
 \begin{table}[t]
@@ -267,7 +277,7 @@ markers were rejected.
 a usable pose in \farDeckTwenty\% of the frames with 20 to 25\,px per marker and in \farDeckTwelve\% with 12 to 15\,px
 (Fig.~\ref{fig:reach}b). The 50\,mm centre marker alone fell to \farOneTwenty\% in the first of these ranges. Reduction
 keeps the perspective of the short distance and averages the sensor noise. The result is therefore optimistic, and we take 20\,px as
-the design limit.
+the design limit. The simulated pipeline of~\citekaua{} asks 40\,px of side when a single marker is seen.
 
 \begin{figure*}[t]
 \centering
@@ -389,7 +399,7 @@ size of the target therefore depends on the camera.
 
 \section{Requirements and Limits}\label{sec:rules}
 \begin{table}[t]
-\caption{Requirements for a landing guided by a deck of markers, under the assumptions of Table~\ref{tab:model}.}
+\caption{Requirements of the landing, under the assumptions of Table~\ref{tab:model}.}
 \label{tab:rules}
 \centering
 \setlength{\tabcolsep}{4pt}
@@ -410,6 +420,8 @@ In the rough sea, a better pose would change little. A vehicle that tolerates a 
 wait for a level deck, would change more.
 
 These results have limits. The landings are simulated, and the sea, the wind and the vehicle are assumptions. The
+simulation of~\citekaua{} uses rendered images, and this one uses the noise measured on the bench. Neither was tested
+on the Whiteboat. The
 waves are sums of sines and the forecast fits sines, which favours the rule. The time stamps, the lens of 100\,deg and the own
 acceleration were ideal. Ground effect, vibration, sunlight, spray and wet markers were left out. The reference of the bench shares the
 camera and the calibrated sheet with the deck, so errors common to both are not seen. Distances beyond \recFar\,m were
@@ -419,7 +431,8 @@ emulated.
 A deck of five markers gave a usable pose in \abCTestUsable\% of the bench frames with a reference and, in simulation, landed within one
 point of the true pose. The size of the target gives the accuracy, and the five markers keep the pose when some are covered
 or out of view. In the simulated landings, sway above 9\,deg and delay without compensation mattered more than the
-error of the pose. Both can be measured before a flight. The next steps are to calibrate the camera of the Hydrone, to measure the
+error of the pose. Both can be measured before a flight. The values of $\sigma_0$ and $c$ fitted here can set the measurement noise
+of the filter in~\citekaua. The next steps are to calibrate the camera of the Hydrone, to measure the
 delay of the link and the sway of the Whiteboat, and then to land on its deck at rest and under way.
 
 % TODO(Aline): repository name or release with DOI.
